@@ -6,13 +6,13 @@ const formatDate = (d) =>
 
 export function shouldPostToTelegram(job) {
     return Boolean(job?.forceTelegram)
-        || (job?.level === "fresher" && isPopularCompany(job?.company));
+        || (["fresher", "internship"].includes(job?.level) && isPopularCompany(job?.company));
 }
 
 export function getTelegramSkipReason(job) {
     if (job?.forceTelegram) return "";
     if (!isPopularCompany(job?.company)) return "company is not on the popular list";
-    if (job?.level !== "fresher") return "job level is not fresher";
+    if (!["fresher", "internship"].includes(job?.level)) return "job level is not fresher or internship";
     return "";
 }
 

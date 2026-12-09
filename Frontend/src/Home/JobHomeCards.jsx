@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
     MapPin, ArrowRight,
@@ -9,10 +9,10 @@ import {
     Bookmark, GraduationCap, BriefcaseBusiness, Compass
 } from 'lucide-react';
 import { baseUrl } from '../Baseurl';
-import HeroBlog from './HeroBlog';
 import { jobListFaqs } from '../Content/faqs';
 import { getActiveJobLocations, matchesJobLocation } from '../components/Common/Filterbar';
 import SocialFollowCard from '../components/Common/SocialFollowCard';
+import { LearningResourcesHub } from '../Learn/LearnConnections';
 const HOME_JOBS_PAGE_SIZE = 10;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -107,12 +107,12 @@ const matchSalary = (jobSalaryStr, filterOpt) => {
 // CARD GRADIENTS
 // ─────────────────────────────────────────────────────────────────────────────
 const CARD_GRADS = [
-    { bg: 'from-emerald-600 to-green-700' },
-    { bg: 'from-cyan-600 to-teal-600' },
-    { bg: 'from-blue-600 to-sky-500' },
-    { bg: 'from-teal-600 to-cyan-600' },
-    { bg: 'from-sky-600 to-blue-500' },
-    { bg: 'from-teal-600 to-cyan-700' },
+    { bg: 'thumbnail-gradient-green' },
+    { bg: 'thumbnail-gradient-cyan' },
+    { bg: 'thumbnail-gradient-blue' },
+    { bg: 'thumbnail-gradient-teal' },
+    { bg: 'thumbnail-gradient-emerald' },
+    { bg: 'thumbnail-gradient-deep-blue' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -164,7 +164,7 @@ const FilterDropdown = ({ label, options, value, onChange, counts }) => {
 // SKELETONS
 // ─────────────────────────────────────────────────────────────────────────────
 const SkeletonCard = () => (
-    <div className="animate-pulse bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
         <div className="h-44 bg-gray-200 dark:bg-gray-800" />
         <div className="p-5 space-y-3">
             <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded w-1/4" />
@@ -195,12 +195,11 @@ const JobCard = ({ job, index, onClick, saved, onToggleSave }) => {
             className="group cursor-pointer bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-gray-800 overflow-hidden hover:shadow-xl hover:border-blue-200 dark:hover:border-blue-800 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full"
         >
             <div className={`relative min-h-[218px] overflow-hidden bg-gradient-to-br ${bg} p-5 text-white`}>
-                <div aria-hidden="true" className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px)', backgroundSize: '16px 16px' }} />
                 <div aria-hidden="true" className="absolute -right-5 -top-14 h-36 w-36 rounded-full border-[24px] border-white/10" />
                 <div className="relative flex items-center gap-2">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg font-black text-blue-700 shadow">{(job.company || 'C').slice(0, 1).toUpperCase()}</span>
                     <span className="min-w-0 flex-1 truncate text-sm font-bold">{job.company}</span>
-                    {isNewlyPosted(job) && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-600">New</span>}
+                    {isNewlyPosted(job) && <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-700"><Sparkles aria-hidden="true" className="h-3 w-3" />New</span>}
                     <button type="button" onClick={event => { event.stopPropagation(); onToggleSave(job); }} aria-label={saved ? 'Remove saved job' : 'Save job'} aria-pressed={saved} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 focus-visible:outline-white">
                         <Bookmark className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
                     </button>
@@ -237,6 +236,8 @@ const JobsHeroSection = () => {
         catch { return []; }
     });
     const [stats, setStats] = useState(null);
+    const [learnStats, setLearnStats] = useState(null);
+    const [totalVisitors, setTotalVisitors] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const [search, setSearch] = useState('');
@@ -251,9 +252,11 @@ const JobsHeroSection = () => {
     useEffect(() => {
         const fetchJobs = async () => {
             try {
-                const [jobsResult, statsResult] = await Promise.allSettled([
+                const [jobsResult, statsResult, learnResult, visitorsResult] = await Promise.allSettled([
                     axios.get(`${baseUrl}/job`, { params: { sort: 'newest' } }),
                     axios.get(`${baseUrl}/job/stats`),
+                    axios.get(`${baseUrl}/api/learn/home`),
+                    axios.get(`${baseUrl}/visitor`),
                 ]);
                 if (jobsResult.status === 'fulfilled') {
                     const jobs = jobsResult.value.data;
@@ -266,6 +269,17 @@ const JobsHeroSection = () => {
                 } else {
                     console.error('Could not load job statistics:', statsResult.reason);
                 }
+                if (learnResult.status === 'fulfilled') {
+                    const learnData = learnResult.value.data;
+                    setLearnStats(learnData?.totals ? {
+                        ...learnData.totals,
+                        featuredCheatSheet: learnData.cheatSheets?.[0]?.title,
+                        featuredRoadmap: learnData.roadmaps?.[0]?.title,
+                    } : null);
+                }
+                else console.error('Could not load learning-resource totals:', learnResult.reason);
+                if (visitorsResult.status === 'fulfilled') setTotalVisitors(Number(visitorsResult.value.data?.totalVisitors || 0));
+                else console.error('Could not load total visitor count:', visitorsResult.reason);
             } catch (err) {
                 console.error('Unexpected error while loading homepage jobs:', err);
             } finally {
@@ -316,6 +330,10 @@ const JobsHeroSection = () => {
                 : allJobs.filter((job) => matchesJobLocation(job, location)).length,
         ])
     ), [allJobs, locationOptions]);
+    const popularCityLinks = useMemo(
+        () => cityLinks.filter((city) => locationCounts[city] > 5),
+        [cityLinks, locationCounts],
+    );
     const typeCounts = useMemo(() => Object.fromEntries(
         JOB_TYPE_OPTIONS.map((type) => [
             type,
@@ -477,14 +495,14 @@ const JobsHeroSection = () => {
 
                     </div>
 
-                    <div className="home-hero-enter relative mx-auto w-full max-w-lg lg:ml-auto" style={{ animationDelay: '140ms' }}>
-                        <div className="home-hero-float relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-xl shadow-blue-950/10 dark:border-gray-800 dark:bg-gray-900 sm:p-7">
+                    <div className="home-hero-float relative mx-auto w-full max-w-lg lg:ml-auto" style={{ animationDelay: '140ms' }}>
+                        <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-xl shadow-blue-950/10 dark:border-gray-800 dark:bg-gray-900 sm:p-7">
                             <div className="flex items-center justify-between gap-3">
                                 <div>
                                     <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-sky-700 dark:text-sky-300">Live listings</p>
                                     <p className="mt-1 text-sm text-slate-500 dark:text-gray-400">Opportunities, updated regularly</p>
                                 </div>
-                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-900 text-white dark:bg-blue-900/40 dark:text-blue-300">
                                     <TrendingUp className="h-5 w-5" />
                                 </div>
                             </div>
@@ -505,13 +523,21 @@ const JobsHeroSection = () => {
                                 </div>
                             </div>
 
-                            <div className="mt-5 grid grid-cols-2 gap-3">
+                            <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Live listing and learning resource details">
                                 {[
-                                    { value: stats ? Number(stats.addedLast48Hours || 0).toLocaleString('en-IN') : '—', label: 'Added recently' },
-                                    { value: stats ? Number(stats.distinctCompanies || 0).toLocaleString('en-IN') : '—', label: 'Companies' },
-                                    { value: stats ? Number(stats.byCity?.length || 0).toLocaleString('en-IN') : '—', label: 'Cities' },
-                                    { value: 'Free', label: 'No fees, ever' },
-                                ].map((item, index) => <div key={item.label} className="home-hero-stat rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-gray-700 dark:bg-gray-800" style={{ animationDelay: `${220 + index * 90}ms` }}><p className="text-2xl font-extrabold text-slate-900 dark:text-white">{item.value}</p><p className="mt-1 text-xs text-slate-500 dark:text-gray-400">{item.label}</p></div>)}
+                                    { value: stats ? Number(stats.addedLast48Hours || 0).toLocaleString('en-IN') : '—', label: 'Added recently', id: 'recent', surface: 'border-slate-700 bg-slate-900' },
+                                    { value: stats ? Number(stats.distinctCompanies || 0).toLocaleString('en-IN') : '—', label: 'Companies', id: 'companies', surface: 'border-cyan-800 bg-cyan-900' },
+                                    { value: stats ? Number(stats.byCity?.length || 0).toLocaleString('en-IN') : '—', label: 'Cities', id: 'cities', surface: 'border-blue-800 bg-blue-900' },
+                                    { value: totalVisitors === null ? '—' : totalVisitors.toLocaleString('en-IN'), label: 'Total visits', id: 'visits', surface: 'border-emerald-800 bg-emerald-900' },
+                                ].map((item, index) => <div key={item.label} className={`home-hero-stat home-hero-stat--${item.id} min-w-0 rounded-2xl border p-3 ${item.surface}`} style={{ animationDelay: `${220 + index * 90}ms` }}><p className="text-2xl font-extrabold text-white">{item.value}</p><p className="mt-1 text-xs text-white/75">{item.label}</p></div>)}
+                                <Link to="/cheatsheet" className="home-hero-stat home-hero-stat--cheatsheet min-w-0 rounded-2xl border border-teal-800 bg-teal-900 p-3 text-white transition hover:border-teal-700">
+                                    <p className="text-lg font-extrabold text-white">{learnStats ? Number(learnStats.cheatSheets || 0).toLocaleString('en-IN') : '—'}</p>
+                                    <p className="mt-1 text-xs font-semibold text-white/75">Cheatsheet</p>
+                                </Link>
+                                <Link to="/learn/roadmaps" className="home-hero-stat home-hero-stat--roadmaps min-w-0 rounded-2xl border border-sky-800 bg-sky-900 p-3 text-white transition hover:border-sky-700">
+                                    <p className="text-lg font-extrabold text-white">{learnStats ? Number(learnStats.roadmaps || 0).toLocaleString('en-IN') : '—'}</p>
+                                    <p className="mt-1 text-xs font-semibold text-white/75">Roadmap</p>
+                                </Link>
                             </div>
                             <p className="mt-4 flex items-center gap-2 text-xs leading-relaxed text-slate-500 dark:text-gray-400">
                                 <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-300" />
@@ -524,13 +550,13 @@ const JobsHeroSection = () => {
 
             <section className="relative z-10 mx-auto -mt-7 grid max-w-7xl grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-3" aria-label="Browse job categories">
                 {[
-                    { title: 'Fresher jobs', subtitle: 'Entry-level and graduate roles', type: 'Freshers', icon: GraduationCap, color: 'from-emerald-500 to-green-600', countColor: 'text-emerald-600' },
-                    { title: 'Experienced jobs', subtitle: 'Mid-level and senior roles', type: 'Experienced', icon: BriefcaseBusiness, color: 'from-blue-500 to-blue-600', countColor: 'text-blue-600' },
-                    { title: 'Internships', subtitle: 'Roles for students and trainees', type: 'Internship', icon: Compass, color: 'from-teal-500 to-cyan-600', countColor: 'text-teal-700' },
-                ].map(item => <button key={item.type} type="button" onClick={() => applyQuickFilter({ type: item.type })} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
-                    <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-white`}><item.icon className="h-6 w-6" /></span>
-                    <span className="min-w-0 flex-1"><span className="block text-lg font-extrabold text-slate-900 dark:text-white">{item.title}</span><span className="mt-1 block text-sm text-slate-500 dark:text-gray-400">{item.subtitle}</span></span>
-                    <span className={`text-xl font-extrabold ${item.countColor}`}>{(typeCounts[item.type] || 0).toLocaleString('en-IN')}<span className="block text-right text-[10px] font-medium text-slate-500">open</span></span>
+                    { title: 'Fresher jobs', subtitle: 'Entry-level and graduate roles', type: 'Freshers', icon: GraduationCap, color: 'bg-emerald-800', surface: 'border-emerald-800 bg-emerald-900 dark:border-emerald-800 dark:bg-emerald-900', countColor: 'text-white' },
+                    { title: 'Experienced jobs', subtitle: 'Mid-level and senior roles', type: 'Experienced', icon: BriefcaseBusiness, color: 'bg-blue-800', surface: 'border-blue-800 bg-blue-900 dark:border-blue-800 dark:bg-blue-900', countColor: 'text-white' },
+                    { title: 'Internships', subtitle: 'Roles for students and trainees', type: 'Internship', icon: Compass, color: 'bg-teal-800', surface: 'border-teal-800 bg-teal-900 dark:border-teal-800 dark:bg-teal-900', countColor: 'text-white' },
+                ].map(item => <button key={item.type} type="button" onClick={() => applyQuickFilter({ type: item.type })} className={`flex items-center gap-4 rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg ${item.surface}`}>
+                    <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${item.color} text-white`}><item.icon className="h-6 w-6" /></span>
+                    <span className="min-w-0 flex-1"><span className="block text-lg font-extrabold text-white">{item.title}</span><span className="mt-1 block text-sm text-white/75">{item.subtitle}</span></span>
+                    <span className={`text-xl font-extrabold ${item.countColor}`}>{(typeCounts[item.type] || 0).toLocaleString('en-IN')}<span className="block text-right text-[10px] font-medium text-white/70">open</span></span>
                 </button>)}
             </section>
 
@@ -648,7 +674,7 @@ const JobsHeroSection = () => {
                                     <div>
                                         <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">By location</p>
                                         <div className="max-h-[50vh] space-y-1 overflow-y-auto overscroll-contain pr-1 lg:max-h-none lg:overflow-visible lg:overscroll-auto lg:pr-0">
-                                            {cityLinks.length ? cityLinks.map((city) => (
+                                            {popularCityLinks.length ? popularCityLinks.map((city) => (
                                                     <div key={city} className="border-b border-gray-50 dark:border-gray-700 last:border-0">
                                                     <button
                                                         type="button"
@@ -664,7 +690,7 @@ const JobsHeroSection = () => {
                                                     </button>
                                                     </div>
                                                 )) : (
-                                                <p className="py-2 text-sm text-gray-500 dark:text-gray-400">Locations appear as job listings become available.</p>
+                                                <p className="py-2 text-sm text-gray-500 dark:text-gray-400">Locations with more than 5 job listings appear here.</p>
                                             )}
                                         </div>
                                     </div>
@@ -719,13 +745,7 @@ const JobsHeroSection = () => {
                 </div>
             </div>
 
-            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-                <div className="mb-5 flex items-end justify-between gap-4">
-                    <div><h2 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">Interview Articles</h2><p className="mt-1 text-sm text-slate-500 dark:text-gray-400">Practical advice for placement and hiring rounds.</p></div>
-                    <button type="button" onClick={() => navigate('/Blogs')} className="shrink-0 text-sm font-bold text-blue-700 hover:text-cyan-600 dark:text-blue-300">All articles</button>
-                </div>
-                <HeroBlog />
-            </div>
+            <LearningResourcesHub variant="showcase" />
 
             <div className="mx-auto my-8 max-w-7xl px-4 sm:my-12 sm:px-6">
                 <section className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2 sm:p-10">
@@ -740,7 +760,7 @@ const JobsHeroSection = () => {
             </div>
 
             <section className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-12" aria-labelledby="home-faq-heading">
-                <div className="relative isolate overflow-hidden rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-blue-50 p-6 dark:border-gray-800 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 sm:p-9 lg:p-12">
+                <div className="relative isolate overflow-hidden rounded-[2rem] border border-blue-100 bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-9 lg:p-12">
                     <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl dark:bg-blue-700/10" />
                     <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
                         <div className="lg:pt-3">

@@ -9,7 +9,7 @@ export default function PageNotFound() {
             <Navbar />
             <main className="relative isolate grid min-h-[70vh] place-items-center overflow-hidden bg-[#f3f8fb] px-6 py-24 dark:bg-gray-950 sm:py-32">
                 <div className="page-hero-enter max-w-xl text-center">
-                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-emerald-600 text-white shadow-xl shadow-teal-900/20">
+                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-800 text-white shadow-sm">
                         <Compass className="h-9 w-9" />
                     </div>
                     <p className="mt-7 text-sm font-bold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-300">404 · Page not found</p>

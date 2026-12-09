@@ -7,6 +7,7 @@ import Breadcrumb from "../Common/Breadcrumb";
 import Jobcard from "./Jobscard";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import AdSlot from "../AdSlot";
+import { LearningResourcesHub } from "../../Learn/LearnConnections";
 import { baseUrl } from "../../Baseurl";
 import { siteConfig } from "../../siteConfig";
 import { useSeo } from "../../hooks/useSeo";
@@ -74,13 +75,14 @@ export default function CityJobsPage({ fresherOnly = false }) {
                     <div className="grid items-start gap-7 lg:grid-cols-12">
                         <section className="min-w-0 lg:col-span-8" aria-label={`Job listings in ${city}`}>
                             {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-                            {loading ? <div className="grid gap-5 md:grid-cols-2">{[0, 1, 2, 3].map((placeholder) => <div key={placeholder} className="h-[390px] animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-gray-800 dark:bg-gray-900" />)}</div> : jobs.length ? <div className="grid gap-5 md:grid-cols-2">{jobs.map((job, index) => <Jobcard key={job._id} item={job} index={index} onClick={() => navigate(`/jobdetail/${job.slug || job._id}`)} />)}</div> : !error ? <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-slate-900 dark:text-white">No current listings in {city}</h2><p className="mt-2 text-sm text-slate-600 dark:text-gray-300">Check all current openings or explore another city.</p><Link className="mt-5 inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800" to="/Job-Portal">Browse all jobs</Link></div> : null}
+                            {loading ? <div className="grid gap-5 md:grid-cols-2">{[0, 1, 2, 3].map((placeholder) => <div key={placeholder} className="h-[390px] rounded-2xl border border-slate-200 bg-white dark:border-gray-800 dark:bg-gray-900" />)}</div> : jobs.length ? <div className="grid gap-5 md:grid-cols-2">{jobs.map((job, index) => <Jobcard key={job._id} item={job} index={index} onClick={() => navigate(`/jobdetail/${job.slug || job._id}`)} />)}</div> : !error ? <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-slate-900 dark:text-white">No current listings in {city}</h2><p className="mt-2 text-sm text-slate-600 dark:text-gray-300">Check all current openings or explore another city.</p><Link className="mt-5 inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800" to="/Job-Portal">Browse all jobs</Link></div> : null}
                             {total > jobs.length && <Link className="mt-6 inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-blue-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:text-blue-300" to="/Job-Portal">View all matching listings</Link>}
                         </section>
 
                         <aside className="space-y-5 lg:col-span-4">
                             <SocialFollowCard />
                             {relatedCities.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"><h2 className="text-base font-extrabold text-slate-900 dark:text-white">Explore other cities</h2><div className="mt-4 flex flex-wrap gap-2">{relatedCities.map(({ city: name }) => <Link key={name} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-blue-700" to={`${fresherOnly ? "/fresher-jobs-in-" : "/jobs-in-"}${name.toLowerCase().replace(/\s+/g, "-")}`}>{name}</Link>)}</div></section>}
+                            <LearningResourcesHub variant="compact" />
                             <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/20"><h2 className="text-base font-extrabold text-amber-950 dark:text-amber-200">Apply safely</h2><p className="mt-2 text-sm leading-6 text-amber-900/80 dark:text-amber-100/80">Confirm availability and submit your application on the employer’s official website. TheJobInfo never charges candidates.</p></section>
                             <AdSlot name="jobList" />
                         </aside>

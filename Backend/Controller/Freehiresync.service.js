@@ -875,8 +875,6 @@
 
 
 
-
-
 import Job from "../Modal/Job.modal.js";
 import PendingJobImport from "../Modal/PendingJobImport.modal.js";
 import sanitizeHtml from "sanitize-html";

@@ -81,9 +81,18 @@ const getJobLocationLabels = (job) => {
         )))];
 };
 
-export const getActiveJobLocations = (jobs = []) => [...new Set(
-    jobs.flatMap(getJobLocationLabels)
-)].sort((a, b) => a.localeCompare(b));
+export const getJobLocationCounts = (jobs = []) => {
+    const counts = new Map();
+    jobs.forEach((job) => {
+        getJobLocationLabels(job).forEach((location) => {
+            counts.set(location, (counts.get(location) || 0) + 1);
+        });
+    });
+    return counts;
+};
+
+export const getActiveJobLocations = (jobs = []) => [...getJobLocationCounts(jobs).keys()]
+    .sort((a, b) => a.localeCompare(b));
 
 export const matchesJobLocation = (job, location) => getJobLocationLabels(job).includes(location);
 

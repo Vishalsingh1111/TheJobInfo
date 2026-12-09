@@ -119,7 +119,7 @@ export default function BlogPage() {
                         <span className="mr-1 text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-gray-400">Topics</span>
                         {CATEGORIES.map(topic => (
                             <button key={topic} type="button" onClick={() => setCategory(topic)} aria-pressed={category === topic}
-                                className={`rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${category === topic ? 'border-transparent bg-gradient-to-r from-blue-600 to-emerald-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-600'}`}>
+                                className={`rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${category === topic ? 'border-blue-700 bg-blue-700 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-600'}`}>
                                 {topic}
                             </button>
                         ))}
@@ -137,8 +137,7 @@ export default function BlogPage() {
                             ) : featured ? (
                                 <>
                                     <button type="button" onClick={() => go(featured.slug)} className="grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900 md:min-h-[250px] md:grid-cols-2">
-                                        <div className="relative flex min-h-56 flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-600 to-sky-500 p-5 text-white sm:p-6">
-                                            <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+                                        <div className="thumbnail-gradient-blue relative flex min-h-56 flex-col justify-between overflow-hidden p-5 text-white sm:p-6">
                                             <div className="absolute -bottom-16 -right-12 h-52 w-52 rounded-full bg-white/15" />
                                             <div className="relative flex items-center justify-between">
                                                 <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.18em]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-slate-900"><BookOpen className="h-4 w-4" /></span> Interview article</span>
@@ -160,7 +159,7 @@ export default function BlogPage() {
                             ) : null}
 
                             {total > LIMIT && !loading && !error && <nav className="flex justify-center gap-2 pt-2" aria-label="Guide pages">
-                                {Array.from({ length: Math.min(Math.ceil(total / LIMIT), 3) }, (_, index) => index + 1).map(number => <button key={number} type="button" onClick={() => goToPage(number)} aria-current={page === number ? 'page' : undefined} className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-bold ${page === number ? 'border-transparent bg-gradient-to-r from-blue-600 to-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200'}`}>{number}</button>)}
+                                {Array.from({ length: Math.min(Math.ceil(total / LIMIT), 3) }, (_, index) => index + 1).map(number => <button key={number} type="button" onClick={() => goToPage(number)} aria-current={page === number ? 'page' : undefined} className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-bold ${page === number ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 bg-white text-slate-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200'}`}>{number}</button>)}
                                 {Math.ceil(total / LIMIT) > 3 && <span className="px-2 py-2 text-sm text-slate-500">…</span>}
                                 <button type="button" disabled={page >= Math.ceil(total / LIMIT)} onClick={() => goToPage(page + 1)} className="rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-800 disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">Next</button>
                             </nav>}

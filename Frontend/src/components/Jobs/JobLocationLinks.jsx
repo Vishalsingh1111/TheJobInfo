@@ -1,10 +1,15 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
-import { getActiveJobLocations, matchesJobLocation } from "../Common/Filterbar";
+import { getJobLocationCounts } from "../Common/Filterbar";
 import SocialFollowCard from "../Common/SocialFollowCard";
+import { LearningResourcesHub } from "../../Learn/LearnConnections";
 
 export default function JobLocationLinks({ jobs, selectedLocation, onSelect, categoryLabel = 'Jobs', onSelectCategory, selectedCategory }) {
-    const locations = getActiveJobLocations(jobs);
+    const locationCounts = getJobLocationCounts(jobs);
+    const locations = [...locationCounts]
+        .filter(([, count]) => count > 5)
+        .map(([location]) => location)
+        .sort((left, right) => left.localeCompare(right));
     const categories = [...new Set(jobs.map((job) => String(job.category || '').trim()).filter(Boolean))]
         .sort((left, right) => left.localeCompare(right))
         .slice(0, 6);
@@ -29,14 +34,14 @@ export default function JobLocationLinks({ jobs, selectedLocation, onSelect, cat
                             >
                                 <span>{categoryLabel} in {location}</span>
                                 <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
-                                    {jobs.filter((job) => matchesJobLocation(job, location)).length}
+                                    {locationCounts.get(location)}
                                 </span>
                                 <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 opacity-50" />
                             </button>
                         </div>
                     )) : (
                         <p className="py-2 text-sm text-gray-500 dark:text-gray-400">
-                            Locations appear as job listings become available.
+                            Locations with more than 5 job listings appear here.
                         </p>
                     )}
                 </div>
@@ -73,6 +78,7 @@ export default function JobLocationLinks({ jobs, selectedLocation, onSelect, cat
                     </div>
                 ) : <p className="text-sm text-gray-500 dark:text-gray-400">Categories appear as listings are added.</p>}
             </section>
+            <LearningResourcesHub variant="compact" />
         </aside>
     );
 }

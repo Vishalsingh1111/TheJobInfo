@@ -39,7 +39,7 @@ export default function AddAdmin() {
     const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 pr-12 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-gray-700 dark:bg-gray-950';
 
     return (
-        <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-gray-950 dark:text-white sm:px-6">
+        <main id="main-content" tabIndex="-1" className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 dark:bg-gray-950 dark:text-white sm:px-6">
             <Toaster position="top-right" />
             <div className="mx-auto max-w-2xl">
                 <button type="button" onClick={() => navigate('/')} className="mb-6 inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700 dark:text-gray-400 dark:hover:text-blue-300"><ArrowLeft className="h-4 w-4" /> Back to dashboard</button>

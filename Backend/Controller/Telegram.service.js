@@ -73,8 +73,6 @@
 // };
 
 
-
-
 // Every job that is published on the website is posted to Telegram (any level, any company).
 // forceTelegram is kept so existing manual posting keeps working.
 

@@ -12,6 +12,7 @@ import { useSeo } from '../../hooks/useSeo';
 import AdSlot from '../AdSlot';
 import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
+import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
 
 import {
     MapPin, Briefcase, IndianRupee, CheckCircle2,
@@ -266,14 +267,14 @@ const buildShareMessage = (job) => {
 // GRADIENTS
 // ─────────────────────────────────────────────────────────────────────────────
 const GRADIENTS = [
-    'from-emerald-600 to-teal-500',
-    'from-teal-600 to-cyan-500',
-    'from-green-600 to-emerald-500',
-    'from-emerald-600 to-teal-500',
-    'from-teal-600 to-cyan-500',
-    'from-green-600 to-emerald-500',
-    'from-emerald-600 to-teal-500',
-    'from-teal-600 to-cyan-500',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
 ];
 
 const getGradient = (company) => {
@@ -284,7 +285,7 @@ const getGradient = (company) => {
 // ── Auto Image for DETAIL PAGE (full size) ────────────────────────────────────
 const AutoJobImage = ({ title, company, location, salary }) => {
     return (
-        <div className="mx-5 my-5 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 px-6 py-8 text-left shadow-sm sm:mx-7 sm:px-8">
+        <div className="thumbnail-gradient-green mx-5 my-5 overflow-hidden rounded-2xl px-6 py-8 text-left shadow-sm sm:mx-7 sm:px-8">
             <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[.2em] text-white/80">We are hiring</p>
             <p className="mb-2 text-sm font-bold text-white/90">{company}</p>
             <h2 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl">{title}</h2>
@@ -299,24 +300,6 @@ const AutoJobImage = ({ title, company, location, salary }) => {
                         <IndianRupee className="h-3.5 w-3.5" /> {salary}
                     </span>
                 )}
-            </div>
-        </div>
-    );
-};
-
-// ── Auto Image for RELATED POSTS (compact, smaller) ───────────────────────────
-const AutoJobImageCompact = ({ title, company, location }) => {
-    const gradient = getGradient(company);
-    return (
-        <div className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br ${gradient} px-3 py-3 text-left sm:px-4`}>
-            <div aria-hidden="true" className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px)', backgroundSize: '12px 12px' }} />
-            <div aria-hidden="true" className="absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-white/15" />
-            <div className="relative z-10 flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[.16em] text-white/80 sm:text-[10px]">
-                <Briefcase className="h-3 w-3" /> {company?.length > 20 ? `${company.slice(0, 20)}…` : company || 'TheJobInfo'}
-            </div>
-            <div className="relative z-10 mt-2">
-                <p className="line-clamp-2 text-sm font-extrabold leading-snug text-white sm:text-base">{title}</p>
-                {location && <span className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-[9px] font-semibold text-white sm:text-[10px]"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{location}</span></span>}
             </div>
         </div>
     );
@@ -457,51 +440,14 @@ const PrevNextBar = ({ prevJob, nextJob, onCardClick }) => (
     </div>
 );
 
-// ── Related Posts ─────────────────────────────────────────────────────────────
-const RelatedPostsGrid = ({ jobs, onCardClick }) => {
-    return (
-        <div className="bg-transparent dark:bg-transparent overflow-hidden mt-5">
-            <div className="py-4 border-b border-gray-300 dark:border-gray-700">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white uppercase">Related Posts</h2>
-            </div>
-            <div className="py-5 grid grid-cols-2 sm:grid-cols-3 gap-8">
-                {jobs.slice(0, 6).map((job) => (
-                    <div key={job._id} onClick={() => onCardClick(job)} className="cursor-pointer group flex flex-col">
-                        <div className="w-full aspect-[5/3] rounded-lg overflow-hidden border border-gray-100 dark:border-gray-700 mb-2">
-                            <AutoJobImageCompact title={job.title} company={job.company} location={job.location} />
-                            {job.imageUrl && <img src={job.imageUrl} alt={`${job.company} — ${job.title}`}
-                                className="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
-                        </div>
-                        <p className="text-md font-semibold text-gray-800 dark:text-gray-200 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors leading-snug line-clamp-3 mb-1 px-1">
-                            {job.title}{job.company ? ` | ${job.company}` : ''}{job.location ? ` | ${job.location}` : ''}
-                        </p>
-                        {job.createdAt && (
-                            <p className="text-sm text-gray-400 dark:text-gray-500 mt-auto">{formatDate(job.createdAt)}</p>
-                        )}
-                    </div>
-                ))}
-            </div>
-            {jobs.length > 6 && (
-                <div className="px-4 pb-4 flex justify-center">
-                    <Link to="/Job-Portal"
-                        className="flex items-center gap-2 px-5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-lg font-semibold text-gray-600 dark:text-gray-400 hover:border-blue-300 dark:hover:border-blue-600 hover:text-blue-700 dark:hover:text-blue-300 transition-all bg-transparent">
-                        Show more <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                </div>
-            )}
-        </div>
-    );
-};
-
 // ── Colorful icon for sidebar recent jobs ─────────────────────────────────────
 const colorfulGradients = [
-    'from-blue-500 to-sky-400',
-    'from-blue-500 to-cyan-400',
-    'from-green-500 to-emerald-400',
-    'from-teal-500 to-cyan-400',
-    'from-cyan-500 to-teal-400',
-    'from-sky-500 to-sky-400',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
 ];
 
 // ── Main Component ────────────────────────────────────────────────────────────
@@ -678,7 +624,7 @@ const JobDetail = () => {
                     <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div className="lg:col-span-8 space-y-4">
                             {[...Array(5)].map((_, i) => (
-                                <div key={i} className="animate-pulse bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 space-y-3">
+                                <div key={i} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 space-y-3">
                                     <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded w-1/3" />
                                     <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-full" />
                                     <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-5/6" />
@@ -687,7 +633,7 @@ const JobDetail = () => {
                         </div>
                         <div className="lg:col-span-4 space-y-4">
                             {[...Array(3)].map((_, i) => (
-                                <div key={i} className="animate-pulse bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 space-y-3">
+                                <div key={i} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 space-y-3">
                                     <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-1/2" />
                                     <div className="h-9 bg-gray-100 dark:bg-gray-800 rounded-xl" />
                                 </div>
@@ -744,7 +690,7 @@ const JobDetail = () => {
     const currentIndex = sortedItems.findIndex(j => j._id === item._id);
     const prevJob = currentIndex > 0 ? sortedItems[currentIndex - 1] : null;
     const nextJob = currentIndex < sortedItems.length - 1 ? sortedItems[currentIndex + 1] : null;
-    const otherJobs = items.filter(j => j._id !== item._id);
+    const otherJobs = relatedJobs.filter((job) => job && job._id !== item._id);
     const midJobs1 = otherJobs.slice(0, 3);
     const midJobs2 = otherJobs.slice(3, 7);
 
@@ -766,7 +712,7 @@ const JobDetail = () => {
                             className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-all group">
                             <div className="w-7 h-7 rounded-md flex-shrink-0 overflow-hidden">
                                 {job.imageUrl ? (
-                                    <img src={job.imageUrl} alt={job.company} className="w-full h-full object-cover" />
+                                    <img width="240" height="160" src={job.imageUrl} alt={job.company} className="w-full h-full object-cover" />
                                 ) : (
                                     <div className={`w-full h-full bg-gradient-to-br ${colorfulGradients[idx % colorfulGradients.length]} flex items-center justify-center`}>
                                         <Briefcase className="w-3.5 h-3.5 text-white" />
@@ -808,15 +754,15 @@ const JobDetail = () => {
                                         <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:h-16 sm:w-16">
                                             {item.imageUrl ? (
                                                 <>
-                                                    <img src={item.imageUrl} alt={item.company}
+                                                    <img width="240" height="160" src={item.imageUrl} alt={item.company}
                                                         className="h-full w-full object-cover"
                                                         onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
-                                                    <div className="hidden h-full w-full items-center justify-center bg-gradient-to-br from-emerald-600 to-teal-500">
+                                                    <div className="thumbnail-gradient-green hidden h-full w-full items-center justify-center">
                                                         <Briefcase className="w-5 h-5 text-white" />
                                                     </div>
                                                 </>
                                             ) : (
-                                                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-600 to-teal-500">
+                                                <div className="thumbnail-gradient-green flex h-full w-full items-center justify-center">
                                                     <Briefcase className="h-6 w-6 text-white" />
                                                 </div>
                                             )}
@@ -837,7 +783,7 @@ const JobDetail = () => {
                                                     </span>
                                                 )}
                                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/20 dark:text-green-300">
-                                                    <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-green-500" /> Active listing
+                                                    <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-green-500" /> Active listing
                                                 </span>
                                             </div>
                                             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-4xl">{item.title}</h1>
@@ -864,7 +810,7 @@ const JobDetail = () => {
                                 {/* Image / Auto banner */}
                                 <div className="border-gray-100 dark:border-gray-800">
                                     {item.imageUrl ? (
-                                        <img src={item.imageUrl} alt={`${item.company} – ${item.title}`}
+                                        <img width="1200" height="800" src={item.imageUrl} alt={`${item.company} – ${item.title}`}
                                             className="w-full h-auto object-contain bg-white dark:bg-gray-900" />
                                     ) : (
                                         <AutoJobImage
@@ -1200,7 +1146,7 @@ const JobDetail = () => {
                                         <SectionTitle text="Apply Links" />
                                         <div className="grid gap-4">
                                             {item.applyLink && (
-                                                <div className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 via-white to-cyan-50 p-5 dark:border-teal-900/70 dark:from-teal-950/40 dark:via-gray-900 dark:to-cyan-950/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                                                <div className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-5 dark:border-teal-900/70 dark:bg-gray-900 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                                                     <div>
                                                         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Official application</p>
                                                         <p className="mt-2 text-base font-bold text-gray-900 dark:text-white">
@@ -1254,9 +1200,15 @@ const JobDetail = () => {
                             {/* Prev / Next */}
                             <PrevNextBar prevJob={prevJob} nextJob={nextJob} onCardClick={handleCardClick} />
 
-                            {/* Related Posts */}
+                            {/* Related Jobs */}
                             {otherJobs.length > 0 && (
-                                <RelatedPostsGrid jobs={otherJobs} onCardClick={handleCardClick} />
+                                <LearnJobsSection
+                                    jobs={otherJobs}
+                                    variant="library"
+                                    className="job-detail-related-jobs"
+                                    title="Related Jobs"
+                                    description="Explore other openings that match this role."
+                                />
                             )}
 
                         </div>
@@ -1313,6 +1265,8 @@ const JobDetail = () => {
                                     </div>
                                 </div>
 
+                                <LearningResourcesHub variant="compact" />
+
                                 {/* Recent Jobs */}
                                 {otherJobs.length > 0 && (
                                     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden">
@@ -1325,7 +1279,7 @@ const JobDetail = () => {
                                                     className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
                                                     <div className="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center">
                                                         {job.imageUrl ? (
-                                                            <img src={job.imageUrl} alt={job.company} className="w-full h-full object-contain p-1 border border-gray-100 dark:border-gray-700 rounded-lg" />
+                                                            <img width="240" height="160" src={job.imageUrl} alt={job.company} className="w-full h-full object-contain p-1 border border-gray-100 dark:border-gray-700 rounded-lg" />
                                                         ) : (
                                                             <div className={`w-full h-full bg-gradient-to-br ${colorfulGradients[idx % colorfulGradients.length]} flex items-center justify-center rounded-lg`}>
                                                                 <Briefcase className="w-3.5 h-3.5 text-white" />

@@ -49,7 +49,7 @@ const AdminloginPage = () => {
 
     return (
         <div className={darkMode ? 'dark' : ''}>
-            <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-16 text-slate-900 dark:bg-gray-950 dark:text-white sm:px-6">
+            <main id="main-content" tabIndex="-1" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-16 text-slate-900 dark:bg-gray-950 dark:text-white sm:px-6">
                 <div className="pointer-events-none absolute -left-32 -top-40 h-96 w-96 rounded-full bg-blue-200/50 blur-3xl dark:bg-blue-950/40" />
                 <div className="pointer-events-none absolute -bottom-48 -right-32 h-[28rem] w-[28rem] rounded-full bg-sky-100/70 blur-3xl dark:bg-sky-950/30" />
                 <Toaster position="top-right" />

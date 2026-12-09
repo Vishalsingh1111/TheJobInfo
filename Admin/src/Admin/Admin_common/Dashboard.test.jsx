@@ -16,7 +16,6 @@ jest.mock('axios', () => ({
 }));
 
 jest.mock('../TechBlogs/TechBlogForm', () => () => null);
-jest.mock('../Blogs/BlogForm', () => () => null);
 jest.mock('./Showcontactmsg', () => () => null);
 jest.mock('../Admin_authentications/AdminLogout', () => () => null);
 
@@ -78,4 +77,38 @@ test('dashboard shows todays visitor count and recent daily totals', async () =>
     expect(await screen.findAllByText('12')).toHaveLength(2);
     expect(screen.getByText('Daily Visitors')).toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
+});
+
+test('dashboard summarizes learning resources and pending review work', async () => {
+    axios.get.mockImplementation((url) => Promise.resolve({
+        data: url.endsWith('/cheat-sheets')
+            ? [{ status: 'published', reviewStatus: 'approved' }, { status: 'draft', reviewStatus: 'pending' }]
+            : url.endsWith('/roadmaps')
+                ? [{ status: 'scheduled', reviewStatus: 'approved' }]
+                : [],
+    }));
+
+    render(
+        <MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Cheat sheets' })).toBeInTheDocument();
+    expect(screen.getByText('2 total resources')).toBeInTheDocument();
+    expect(screen.getByText('1 total resources')).toBeInTheDocument();
+    expect(screen.getAllByText('Needs review')).toHaveLength(2);
+    expect(screen.getAllByText('Scheduled')).toHaveLength(2);
+});
+
+test('dashboard does not show Blog management in the Admin navigation', async () => {
+    render(
+        <MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Dashboard overview')).toBeInTheDocument();
+    expect(screen.queryByText('Blogs')).not.toBeInTheDocument();
+    expect(screen.queryByText('Manage Blogs')).not.toBeInTheDocument();
 });

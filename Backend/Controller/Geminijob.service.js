@@ -464,6 +464,57 @@ async function askGroqJobContent(facts, validationError = "") {
     return text;
 }
 
+export async function generateStructuredJson({ prompt, schema, temperature = 0.4, validate = (value) => value }) {
+    let lastError = new Error("No AI provider is configured");
+    const geminiKeys = getGeminiApiKeys();
+    const activeKey = geminiKeys.find((key) => Date.now() >= (geminiBlockedUntil.get(key) || 0));
+    if (activeKey) {
+        try {
+            const response = await getClient(activeKey).models.generateContent({
+                model: MODEL(),
+                contents: prompt,
+                config: { responseMimeType: "application/json", responseSchema: schema, temperature },
+            });
+            return validate(extractJson(extractGeminiText(response)));
+        } catch (error) {
+            lastError = error;
+            if (isRateLimit(error)) geminiBlockedUntil.set(activeKey, blockFor(error));
+            else if (!isInvalidModelOutput(error)) geminiBlockedUntil.set(activeKey, Date.now() + 60_000);
+            console.warn(`[ai] structured Gemini request failed: ${error.message}`);
+        }
+    }
+
+    if (process.env.GROQ_API_KEY && Date.now() >= groqBlockedUntil) {
+        try {
+            const completion = await (await getGroqClient()).chat.completions.create({
+                model: GROQ_MODEL(),
+                messages: [
+                    { role: "system", content: "Return only a JSON object matching the requested schema." },
+                    { role: "user", content: prompt },
+                ],
+                response_format: { type: "json_object" },
+                temperature,
+            });
+            return validate(extractJson(completion.choices?.[0]?.message?.content || ""));
+        } catch (error) {
+            lastError = error;
+            if (isRateLimit(error)) groqBlockedUntil = blockFor(error);
+            else if (!isInvalidModelOutput(error)) groqBlockedUntil = Date.now() + 60_000;
+            console.warn(`[ai] structured Groq fallback failed: ${error.message}`);
+        }
+    } else if (process.env.GROQ_API_KEY) {
+        lastError = new Error("Groq fallback is cooling down");
+    }
+
+    if (!geminiKeys.length && !process.env.GROQ_API_KEY) {
+        throw Object.assign(new Error("Roadmap AI is not configured. Add a Gemini or Groq API key to the backend environment."), { status: 503 });
+    }
+    if (geminiKeys.length && !activeKey && !process.env.GROQ_API_KEY) {
+        throw Object.assign(new Error("All Gemini keys are cooling down. Try again later."), { status: 503 });
+    }
+    throw Object.assign(new Error(`Structured AI generation failed: ${lastError.message}`), { status: 502 });
+}
+
 export async function generateJobContent(facts, fallbacks) {
     const fb = {
         ...fallbacks,

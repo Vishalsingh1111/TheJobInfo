@@ -1,8 +1,9 @@
 import express from "express";
-import { recordVisitor } from "../Controller/Visitor.controller.js";
+import { getTotalVisitors, recordVisitor } from "../Controller/Visitor.controller.js";
 
 const router = express.Router();
 
+router.get("/", getTotalVisitors);
 router.post("/", recordVisitor);
 
 export default router;

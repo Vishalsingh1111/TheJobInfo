@@ -27,21 +27,21 @@ import {
 const TELEGRAM_LINK = siteConfig.telegram;
 
 const GRADIENTS_BLOG = [
-    'from-blue-500 to-teal-600',
-    'from-teal-500 to-cyan-600',
-    'from-sky-500 to-blue-600',
-    'from-emerald-500 to-teal-600',
-    'from-cyan-500 to-teal-600',
-    'from-emerald-500 to-cyan-600',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
 ];
 
 const colorfulGradients = [
-    'from-blue-500 to-sky-400',
-    'from-blue-500 to-cyan-400',
-    'from-green-500 to-emerald-400',
-    'from-teal-500 to-cyan-400',
-    'from-cyan-500 to-teal-400',
-    'from-sky-500 to-sky-400',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
 ];
 
 const BLOG_ACCENTS = {
@@ -163,7 +163,7 @@ const BlogContentBlock = ({ block, index, firstFaqIndex }) => {
         case 'image':
             return isHttpUrl(block.url) ? (
                 <figure className="my-7">
-                    <img src={block.url} alt={block.alt || ''} loading="lazy" className="w-full max-h-[34rem] rounded-2xl border border-gray-200 dark:border-gray-700 object-contain bg-gray-50 dark:bg-gray-800" />
+                    <img width="1200" height="800" src={block.url} alt={block.alt || ''} loading="lazy" className="w-full max-h-[34rem] rounded-2xl border border-gray-200 dark:border-gray-700 object-contain bg-gray-50 dark:bg-gray-800" />
                     {block.caption && <figcaption className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">{block.caption}</figcaption>}
                 </figure>
             ) : null;
@@ -429,7 +429,7 @@ const LoadingSkeleton = () => (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
                     <div className="lg:col-span-8 space-y-4">
                         {[...Array(5)].map((_, i) => (
-                            <div key={i} className="animate-pulse bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 space-y-3">
+                            <div key={i} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 space-y-3">
                                 <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded w-1/3" />
                                 <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-full" />
                                 <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-5/6" />
@@ -439,7 +439,7 @@ const LoadingSkeleton = () => (
                     </div>
                     <div className="lg:col-span-4 space-y-4">
                         {[...Array(3)].map((_, i) => (
-                            <div key={i} className="animate-pulse bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 space-y-3">
+                            <div key={i} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 space-y-3">
                                 <div className="h-3.5 bg-gray-100 dark:bg-gray-800 rounded w-1/2" />
                                 <div className="h-9 bg-gray-100 dark:bg-gray-800 rounded-xl" />
                                 <div className="h-9 bg-gray-100 dark:bg-gray-800 rounded-xl" />
@@ -623,7 +623,7 @@ const BlogDetail = () => {
                                                 {blog.title}
                                             </h1>
                                             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 font-bold text-white">{(blog.author || siteConfig.founder || 'T').slice(0, 1).toUpperCase()}</span>
+                                                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 font-bold text-white">{(blog.author || siteConfig.founder || 'T').slice(0, 1).toUpperCase()}</span>
                                                 <strong className="text-gray-800 dark:text-gray-200">{blog.author || siteConfig.founder}</strong>
                                                 <span>Founder and Editor</span>
                                                 {blog.createdAt && <span>Published {formatDate(blog.createdAt)}</span>}
@@ -649,7 +649,6 @@ const BlogDetail = () => {
                                 {/* ── Cover image ── */}
                                 <div className="order-3 px-5 sm:px-7">
                                     <div className={`relative flex min-h-44 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${GRADIENTS_BLOG[0]} p-5 text-white sm:min-h-48 sm:p-6`}>
-                                        <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
                                         <div className="absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-white/15" />
                                         <span className="relative inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.18em]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-slate-900"><BookOpen className="h-4 w-4" /></span> Interview article</span>
                                         <div className="relative mt-5">
@@ -717,8 +716,8 @@ const BlogDetail = () => {
 
                                     <section className="my-5 flex items-center gap-3 border-t border-gray-100 pt-5 dark:border-gray-800" aria-label="About the author">
                                         {blog.authorPhoto && isHttpUrl(blog.authorPhoto) ? (
-                                            <img src={blog.authorPhoto} alt="" loading="lazy" className="h-12 w-12 flex-none rounded-full object-cover" />
-                                        ) : <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-lg font-bold text-white">{(blog.author || siteConfig.founder || 'T').slice(0, 1).toUpperCase()}</span>}
+                                            <img width="48" height="48" src={blog.authorPhoto} alt="" loading="lazy" className="h-12 w-12 flex-none rounded-full object-cover" />
+                                        ) : <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-teal-700 text-lg font-bold text-white">{(blog.author || siteConfig.founder || 'T').slice(0, 1).toUpperCase()}</span>}
                                         <div className="min-w-0 flex-1">
                                             <p className="text-sm font-extrabold text-gray-900 dark:text-white">Written by {blog.author || siteConfig.founder}</p>
                                             <p className="mt-0.5 text-xs leading-5 text-gray-600 dark:text-gray-300">{blog.authorBio || 'Founder and editor of TheJobInfo, sharing practical guidance for job seekers.'}</p>
@@ -806,7 +805,7 @@ const BlogDetail = () => {
                                                 >
                                                     <div className="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0">
                                                         {b.imageUrl ? (
-                                                            <img src={b.imageUrl} alt={b.title} className="w-full h-full object-cover" />
+                                                            <img width="640" height="360" src={b.imageUrl} alt={b.title} className="w-full h-full object-cover" />
                                                         ) : (
                                                             <div className={`w-full h-full bg-gradient-to-br ${GRADIENTS_BLOG[idx % GRADIENTS_BLOG.length]} flex items-center justify-center`}>
                                                                 <BookOpen className="w-3.5 h-3.5 text-white" />
@@ -848,7 +847,7 @@ const BlogDetail = () => {
                                                 >
                                                     <div className="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 border border-gray-100 dark:border-gray-800 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
                                                         {job.imageUrl ? (
-                                                            <img src={job.imageUrl} alt={job.company} className="w-full h-full object-contain p-1" />
+                                                            <img width="240" height="160" src={job.imageUrl} alt={job.company} className="w-full h-full object-contain p-1" />
                                                         ) : (
                                                             <div className={`w-full h-full bg-gradient-to-br ${colorfulGradients[idx % colorfulGradients.length]} flex items-center justify-center`}>
                                                                 <Briefcase className="w-3.5 h-3.5 text-white" />
@@ -880,7 +879,7 @@ const BlogDetail = () => {
                                 )}
 
                                 {/* Telegram CTA */}
-                                <div className="hidden p-4 bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-900/20 dark:to-blue-900/20 border border-sky-100 dark:border-sky-800/40 rounded-2xl">
+                                <div className="hidden p-4 bg-sky-50 dark:bg-slate-900 border border-sky-100 dark:border-sky-800/40 rounded-2xl">
                                     <p className="text-md font-bold text-gray-800 dark:text-gray-200 mb-1">Follow TheJobInfo for job information and career guidance.</p>
                                     <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">
                                         Daily job alerts, off-campus drives &amp; interview tips on Telegram.

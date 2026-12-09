@@ -1,5 +1,5 @@
 
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Routes, Route, Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Toaster } from 'react-hot-toast';
@@ -26,6 +26,7 @@ const CityJobsPage = lazy(() => import('./components/Jobs/CityJobsPage'));
 const FresherJobs = lazy(() => import('./components/Jobs/Fresherjob'));
 const ExperiencedJobs = lazy(() => import('./components/Jobs/Experiencedjob'));
 const InternshipJobs = lazy(() => import('./components/Jobs/Internship'));
+const LearnPage = lazy(() => import('./Learn/LearnPage'));
 function SeoRoute({ children, ...metadata }) {
   useSeo(metadata);
   return children;
@@ -178,12 +179,33 @@ const App = () => {
     return () => window.removeEventListener('app:refresh-current-page', refreshCurrentPage);
   }, []);
 
+  useEffect(() => {
+    const page = document.querySelector('.site-theme');
+    if (!page) return undefined;
+
+    const assignMainLandmark = () => {
+      const main = page.querySelector('main');
+      if (!main) return false;
+      main.id = 'main-content';
+      main.tabIndex = -1;
+      return true;
+    };
+
+    if (assignMainLandmark()) return undefined;
+    const observer = new MutationObserver(() => {
+      if (assignMainLandmark()) observer.disconnect();
+    });
+    observer.observe(page, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return (
     <>
       <div className='dark:bg-slate-900 dark:text-white'>
         <ScrollToTop />
         <SamePageRefreshHandler />
         <ResetJobPageFilters />
+        <a className="skip-to-content" href="#main-content">Skip to content</a>
         <div key={pathname} className="page-enter site-theme">
           <Suspense fallback={<div className="p-8 text-center" role="status">Loading page...</div>}>
             <Routes key={pageRefreshKey}>
@@ -204,6 +226,22 @@ const App = () => {
               <Route path='/terms' element={<SeoRoute title="Terms"><TermsAndConditions /></SeoRoute>} />
               <Route path='/blogs' element={<SeoRoute title="Interview Articles"><BlogPage /></SeoRoute>} />
               <Route path='/blogs/:slug' element={<BlogDetails />} />
+              <Route path='/learn' element={<LearnPage />} />
+              <Route path='/cheatsheet' element={<LearnPage />} />
+              <Route path='/cheatsheet/:language' element={<LearnPage />} />
+              <Route path='/cheatsheet/:language/:slug' element={<LearnPage />} />
+              <Route path='/roadmap' element={<LearnPage />} />
+              <Route path='/roadmap/:slug' element={<LearnPage />} />
+              <Route path='/learn/cheat-sheets' element={<LearnPage />} />
+              <Route path='/learn/cheat-sheets/:topic' element={<LearnPage />} />
+              <Route path='/learn/roadmaps' element={<LearnPage />} />
+              <Route path='/learn/roadmaps/:slug' element={<LearnPage />} />
+              <Route path='/learn/topic/:topic' element={<LearnPage />} />
+              <Route path='/learn/roadmap/:slug' element={<LearnPage />} />
+              <Route path='/learn/cheat-sheet/:slug' element={<LearnPage />} />
+              <Route path='/learn/:slug' element={<Navigate to="/learn" replace />} />
+              <Route path='/interview-guides' element={<Navigate to="/techblog" replace />} />
+              <Route path='/interview-guides/*' element={<Navigate to="/techblog" replace />} />
               <Route path='/jobs-in-:city' element={<CityJobsPage />} />
               <Route path='/fresher-jobs-in-:city' element={<CityJobsPage fresherOnly />} />
               <Route path='*' element={<SeoRoute title="Page not found" description="The requested page could not be found." robots="noindex, follow"><Pagenotfound /></SeoRoute>} />

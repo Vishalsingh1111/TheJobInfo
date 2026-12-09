@@ -25,15 +25,17 @@ import {
     Flame,
     BarChart2,
     BookOpen,
+    Map,
     Users,
+    CheckCircle2,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 // ── Import your components ──
 import TechBlog from '../TechBlogs/TechBlogForm';
-import BlogForm from '../Blogs/BlogForm';
 import ShowContactMsg from '../Admin_common/Showcontactmsg';
 import Logout from '../Admin_authentications/AdminLogout';
+import AdminLearn from '../Learn/AdminLearn';
 
 // ── Stat Card ──────────────────────────────────────────────────────────────
 const StatCard = ({ icon: Icon, title, value, subtitle, trend, bg, iconBg }) => (
@@ -96,6 +98,7 @@ function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [recentActivity, setRecentActivity] = useState([]);
     const [dailyVisitors, setDailyVisitors] = useState([]);
+    const [learnResources, setLearnResources] = useState({ sheets: [], roadmaps: [] });
     const [visitorError, setVisitorError] = useState('');
 
     // ── dark mode toggle ──
@@ -113,7 +116,7 @@ function AdminDashboard() {
     const fetchAllStats = async () => {
         try {
             setLoading(true);
-            const [jobsRes, messagesRes, subscribersRes] = await Promise.all([
+            const [jobsRes, messagesRes, subscribersRes, , sheetsRes, roadmapsRes] = await Promise.all([
                 axios.get(`${baseUrl}/job`).catch(() => ({ data: [] })),
                 axios.get(`${baseUrl}/contact`).catch(() => ({ data: [] })),
                 axios.get(`${baseUrl}/newslatter`).catch(() => ({ data: [] })),
@@ -125,11 +128,23 @@ function AdminDashboard() {
                     setDailyVisitors([]);
                     setVisitorError('Visitor counts could not be loaded.');
                 }),
+                axios.get(`${baseUrl}/api/admin/learn/cheat-sheets`).catch((error) => {
+                    console.error('Error fetching cheat sheets:', error);
+                    return { data: [] };
+                }),
+                axios.get(`${baseUrl}/api/admin/learn/roadmaps`).catch((error) => {
+                    console.error('Error fetching roadmaps:', error);
+                    return { data: [] };
+                }),
             ]);
 
             const jobs = Array.isArray(jobsRes.data) ? jobsRes.data : [];
             const messages = Array.isArray(messagesRes.data) ? messagesRes.data : [];
             const subscribers = Array.isArray(subscribersRes.data) ? subscribersRes.data : [];
+            setLearnResources({
+                sheets: Array.isArray(sheetsRes.data) ? sheetsRes.data : [],
+                roadmaps: Array.isArray(roadmapsRes.data) ? roadmapsRes.data : [],
+            });
 
             const sevenDaysAgo = new Date();
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -179,18 +194,14 @@ function AdminDashboard() {
             ],
         },
         {
-            id: 'blogs',
-            label: 'Blogs',
+            id: 'learn',
+            label: 'Learn resources',
             icon: BookOpen,
             children: [
-                {
-                    label: 'Manage Blogs',
-                    icon: PlusCircle,
-                    action: () => setSelectedContent('BlogForm'),
-                },
+                { label: 'Cheat sheets', icon: PlusCircle, action: () => setSelectedContent('LearnCheatSheets') },
+                { label: 'Roadmaps', icon: Map, action: () => setSelectedContent('LearnRoadmaps') },
             ],
         },
-
         {
             id: 'queries',
             label: 'Messages',
@@ -207,7 +218,7 @@ function AdminDashboard() {
             return (
                 <div className="flex items-center justify-center h-96">
                     <div className="text-center">
-                        <div className="w-14 h-14 rounded-full border-4 border-teal-100 dark:border-teal-900 border-t-teal-600 dark:border-t-teal-400 animate-spin mx-auto mb-4" />
+                        <div className="w-14 h-14 rounded-full border-4 border-teal-100 dark:border-teal-900 border-t-teal-600 dark:border-t-teal-400 mx-auto mb-4" />
                         <p className="text-gray-500 dark:text-gray-400 text-base">Loading dashboard...</p>
                     </div>
                 </div>
@@ -300,6 +311,28 @@ function AdminDashboard() {
                         iconBg="bg-gradient-to-br from-violet-500 to-indigo-600"
                     />
                 </div>
+
+                <section className="grid gap-4 md:grid-cols-2" aria-label="Learning resource overview">
+                    {[
+                        { title: 'Cheat sheets', resources: learnResources.sheets, selection: 'LearnCheatSheets', icon: BookOpen, color: 'from-cyan-500 to-blue-600' },
+                        { title: 'Roadmaps', resources: learnResources.roadmaps, selection: 'LearnRoadmaps', icon: Map, color: 'from-violet-500 to-indigo-600' },
+                    ].map(({ title, resources, selection, icon: Icon, color }) => {
+                        const published = resources.filter((resource) => resource.status === 'published').length;
+                        const scheduled = resources.filter((resource) => resource.status === 'scheduled').length;
+                        const needsReview = resources.filter((resource) => resource.status !== 'published' && resource.reviewStatus !== 'approved').length;
+                        return <article key={title} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-3"><span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ${color} text-white`}><Icon size={20} /></span><div><h3 className="font-bold text-gray-900 dark:text-white">{title}</h3><p className="text-xs text-gray-500 dark:text-gray-400">{resources.length} total resources</p></div></div>
+                                <button type="button" onClick={() => setSelectedContent(selection)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">Manage</button>
+                            </div>
+                            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                                <div className="rounded-xl bg-emerald-50 p-2 dark:bg-emerald-950/30"><strong className="block text-lg text-emerald-700 dark:text-emerald-300">{published}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Published</span></div>
+                                <div className="rounded-xl bg-amber-50 p-2 dark:bg-amber-950/30"><strong className="block text-lg text-amber-700 dark:text-amber-300">{needsReview}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Needs review</span></div>
+                                <div className="rounded-xl bg-blue-50 p-2 dark:bg-blue-950/30"><strong className="block text-lg text-blue-700 dark:text-blue-300">{scheduled}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Scheduled</span></div>
+                            </div>
+                        </article>;
+                    })}
+                </section>
 
                 <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div className="mb-4 flex items-center gap-2">
@@ -421,10 +454,7 @@ function AdminDashboard() {
 
                 {/* ── System status ── */}
                 <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                    <div className="relative flex-shrink-0">
-                        <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                        <div className="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 animate-ping opacity-75" />
-                    </div>
+                    <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />
                     <div>
                         <p className="text-sm font-semibold text-gray-900 dark:text-white">All systems operational</p>
                         <p className="text-xs text-gray-400 dark:text-gray-500">Last updated: {new Date().toLocaleTimeString()}</p>
@@ -460,7 +490,7 @@ function AdminDashboard() {
                                 <p className="text-[11px] font-medium text-slate-500 dark:text-gray-400">Admin workspace</p>
                             </div>
                         </div>
-                        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                        <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Close navigation menu">
                             <X className="w-5 h-5" />
                         </button>
                     </div>
@@ -501,7 +531,8 @@ function AdminDashboard() {
                                     <button
                                         onClick={() => { item.action(); setSidebarOpen(false); }}
                                         className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${(item.id === 'dashboard' && selectedContent === 'Dashboard') ||
-                                            (item.id === 'queries' && selectedContent === 'ShowContactMsg')
+                                            (item.id === 'queries' && selectedContent === 'ShowContactMsg') ||
+                                            (item.id === 'learn' && ['LearnCheatSheets', 'LearnRoadmaps'].includes(selectedContent))
                                             ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md'
                                             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                                             }`}
@@ -545,11 +576,9 @@ function AdminDashboard() {
                                     ? 'Dashboard'
                                     : selectedContent === 'TechBlog'
                                         ? 'Jobs Management'
-                                        : selectedContent === 'BlogForm'
-                                            ? 'Blog Management'
-                                            : selectedContent === 'ShowContactMsg'
-                                                ? 'Messages'
-                                                : selectedContent}
+                                        : selectedContent === 'ShowContactMsg'
+                                            ? 'Messages'
+                                            : selectedContent}
                             </span>
                         </div>
 
@@ -569,11 +598,12 @@ function AdminDashboard() {
                     </header>
 
                     {/* Page content */}
-                    <main className="min-w-0 flex-1 bg-slate-50 p-4 dark:bg-gray-950 md:p-6 lg:overflow-y-auto lg:p-8">
+                    <main id="main-content" tabIndex="-1" className="min-w-0 flex-1 bg-slate-50 p-4 dark:bg-gray-950 md:p-6 lg:overflow-y-auto lg:p-8">
                         {selectedContent === 'Dashboard' && <DashboardContent />}
                         {selectedContent === 'TechBlog' && <TechBlog />}
-                        {selectedContent === 'BlogForm' && <BlogForm />}
                         {selectedContent === 'ShowContactMsg' && <ShowContactMsg />}
+                        {selectedContent === 'LearnCheatSheets' && <AdminLearn view="cheat-sheets" />}
+                        {selectedContent === 'LearnRoadmaps' && <AdminLearn view="roadmaps" />}
                     </main>
                 </div>
             </div>

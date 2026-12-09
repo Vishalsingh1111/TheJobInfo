@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, BriefcaseBusiness, Facebook, Instagram, Mail, Send, Sparkles, Youtube } from 'lucide-react';
+import { ArrowUp, ChevronRight, Facebook, Globe, Instagram, Mail, Send, Youtube } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { baseUrl } from '../Baseurl';
 import { siteConfig } from '../siteConfig';
@@ -28,16 +28,17 @@ function Footer() {
     };
 
     const servicesLinks = [
-        ['TrendingJobs', '/Job-Portal'],
+        ['Trending Jobs', '/Job-Portal'],
         ['Job for fresher', '/Fresher-Jobs'],
         ['Job for Experienced', '/Experienced-Jobs'],
         ['Internship', '/Internships'],
-        ['Interview Guide', '/Blogs'],
+        ['Interview Guide', '/interview-guides'],
     ];
     const informationLinks = [
         ['About Us', '/About'],
         ['Contact', '/Contact'],
         ['Terms of Use', '/terms'],
+        ['Editorial Policy', '/Editorial-Policy'],
         ['Privacy Policy', '/privacy-policy'],
     ];
 
@@ -57,33 +58,16 @@ function Footer() {
                 <div className="site-footer__inner">
                     <div className="site-footer__main">
                         <div className="site-footer__brand">
-                            <Link to="/" className="site-footer__wordmark">
-                                <span className="site-footer__mark" aria-hidden="true">
-                                    <BriefcaseBusiness />
-                                </span>
-                                <span>THEJOBINFO</span>
-                            </Link>
-                            <a className="site-footer__email" href="mailto:dcodermail1@gmail.com">
-                                <Mail aria-hidden="true" />
-                                dcodermail1@gmail.com
+                            <Link to="/" className="site-footer__wordmark">THEJOBINFO</Link>
+                            <p className="site-footer__description">Your ultimate destination for interview preparation, coding practice, and career growth in tech.</p>
+                            <a className="site-footer__email" href={`mailto:${siteConfig.email}`}>
+                                <span className="site-footer__contact-icon"><Mail aria-hidden="true" /></span>
+                                {siteConfig.email}
                             </a>
                             <a className="site-footer__website" href={siteConfig.url} target="_blank" rel="noopener noreferrer">
-                                {siteConfig.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                                <span className="site-footer__contact-icon"><Globe aria-hidden="true" /></span>
+                                {siteConfig.url.replace(/\/$/, '')}
                             </a>
-                            <div className="site-footer__socials" aria-label="Follow TheJobInfo">
-                                <a href="https://t.me/dcoder75" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-                                    <Send aria-hidden="true" />
-                                </a>
-                                <a href="https://www.instagram.com/the.jobinfo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                                    <Instagram aria-hidden="true" />
-                                </a>
-                                <a href="https://www.facebook.com/profile.php?id=61585880087988" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                                    <Facebook aria-hidden="true" />
-                                </a>
-                                <a href="https://www.youtube.com/@d-coder1898" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                                    <Youtube aria-hidden="true" />
-                                </a>
-                            </div>
                         </div>
 
                         <nav className="site-footer__nav" aria-label="Services">
@@ -91,7 +75,7 @@ function Footer() {
                             <ul>
                                 {servicesLinks.map(([label, href]) => (
                                     <li key={href}>
-                                        <Link to={href}>{label}</Link>
+                                        <Link to={href}><ChevronRight aria-hidden="true" />{label}</Link>
                                     </li>
                                 ))}
                             </ul>
@@ -102,39 +86,67 @@ function Footer() {
                             <ul>
                                 {informationLinks.map(([label, href]) => (
                                     <li key={href}>
-                                        <Link to={href}>{label}</Link>
+                                        <Link to={href}><ChevronRight aria-hidden="true" />{label}</Link>
                                     </li>
                                 ))}
                             </ul>
                         </nav>
 
                         <section className="site-footer__newsletter" aria-labelledby="footer-newsletter-title">
-                            <span className="site-footer__newsletter-kicker">
-                                <Sparkles aria-hidden="true" />
-                                Career notes, delivered
-                            </span>
-                            <h2 id="footer-newsletter-title" className="site-footer__newsletter-title">A little more signal. A lot less noise.</h2>
+                            <h2 id="footer-newsletter-title" className="site-footer__heading">Newsletter</h2>
                             <p>Subscribe to get the latest updates, coding tips, and interview preparation resources.</p>
                             <form onSubmit={handleSubmit}>
                                 <label className="sr-only" htmlFor="footer-email">Your email address</label>
-                                <input
-                                    id="footer-email"
-                                    type="email"
-                                    value={email}
-                                    onChange={event => setEmail(event.target.value)}
-                                    placeholder="Your email address"
-                                    autoComplete="email"
-                                    required
-                                />
-                                <button type="submit">Subscribe <ArrowRight aria-hidden="true" /></button>
+                                <div className="site-footer__email-field">
+                                    <Mail aria-hidden="true" />
+                                    <input
+                                        id="footer-email"
+                                        type="email"
+                                        value={email}
+                                        onChange={event => setEmail(event.target.value)}
+                                        placeholder="Enter your email"
+                                        autoComplete="email"
+                                        required
+                                    />
+                                </div>
+                                <div className="site-footer__newsletter-actions">
+                                    <button type="submit">Subscribe <Send aria-hidden="true" /></button>
+                                    <span className="site-footer__subscriber-count"><strong>10K+</strong><small>SUBSCRIBERS</small></span>
+                                </div>
                             </form>
-                            <span className="site-footer__subscriber-count"><span aria-hidden="true" /> Join 10K+ subscribers</span>
                         </section>
                     </div>
 
                     <div className="site-footer__bottom">
-                        <p>© 2026 THEJOBINFO All rights reserved.</p>
-                        <p>Made with <span aria-label="love">♥</span> for aspiring developers</p>
+                        <div className="site-footer__bottom-main">
+                            <div className="site-footer__legal">
+                                <p>© 2026 THEJOBINFO All rights reserved.</p>
+                                <p>Made with <span aria-label="love">♥</span> for aspiring developers</p>
+                            </div>
+                            <div className="site-footer__follow">
+                                <span>Follow us:</span>
+                                <div className="site-footer__socials" aria-label="Follow TheJobInfo">
+                                    <a href="https://t.me/dcoder75" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                                        <Send aria-hidden="true" />
+                                    </a>
+                                    <a href="https://www.instagram.com/the.jobinfo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                                        <Instagram aria-hidden="true" />
+                                    </a>
+                                    <a href="https://www.facebook.com/profile.php?id=61585880087988" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                        <Facebook aria-hidden="true" />
+                                    </a>
+                                    <a href="https://www.youtube.com/@d-coder1898" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                                        <Youtube aria-hidden="true" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="site-footer__trust" aria-label="Our commitments">
+                            <span>Job information and career guidance</span>
+                            <span>No candidate application fees charged by this site</span>
+                            <span>Listings can change; confirm with employers</span>
+                            <span>Applications submitted on employer websites</span>
+                        </div>
                     </div>
                 </div>
             </footer>

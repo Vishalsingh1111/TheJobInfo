@@ -25,7 +25,7 @@ export default function JobCategoryTabs() {
                         onClick={() => active ? refreshCurrentPage() : navigate(route)}
                         className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all duration-200 ${
                             active
-                                ? 'border-transparent bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md'
+                                ? 'border-transparent bg-blue-700 text-white shadow-sm'
                                 : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-600'
                         }`}
                     >

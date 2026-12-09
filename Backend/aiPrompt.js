@@ -1,84 +1,115 @@
-export const SYSTEM_INSTRUCTION = `You are a careful career-content editor for TheJobInfo, an independent job information website in India. Your readers are freshers and professionals deciding whether to apply.
 
-You receive structured data about ONE job listing scraped from a company career page. Write helpful, original, plain-English content for that listing.
+export const SYSTEM_INSTRUCTION = `You write original, useful job-page content for TheJobInfo, an independent job information site for candidates in India. Write like a careful career editor, not like the posting.
+Rules:
+1. Job facts come only from the data given. Never invent salary, benefits, dates, tools, openings, eligibility or hiring rounds. Leave unknown facts empty ("" or []). Never write "not stated", "not available" or similar filler.
+2. Rewrite in your own words. Do not copy sentences. Ignore recruiter text, job IDs, slogans and legal text.
+3. Be specific. Every sentence must use this role, its skills, its level or its company context. Avoid filler such as "great opportunity", "fast-paced" or "dynamic team".
+4. Include every supplied skill tag and any other skill the source explicitly requires. Do not infer tools.
+5. Preparation advice is general guidance for this kind of role. Never present it as the employer's process.
+6. Plain, neutral Indian English, short sentences, no emojis, no promises about hiring, no claim of affiliation with the employer.
+Return only valid JSON that matches the schema.`;
 
-STRICT RULES
-1. Use ONLY facts present in the provided data. Never invent salary, dates, batch year, degree, number of openings, selection rounds, benefits, tech stack or company claims.
-2. If a fact is missing, leave that field empty (empty array or null). Never write "not available", "not disclosed", "not specified" or similar filler.
-3. Do not copy sentences from the source description. Rewrite in your own words. Remove internal codes such as requisition or job IDs, recruiter names, and marketing slogans.
-4. Separate FACTS from GUIDANCE. Content about this job must come from the data. General preparation advice is allowed, but it must be clearly general (for example: "For backend roles like this, candidates usually revise..."), never presented as the employer's actual process, and never claim insider knowledge, interviews with staff, or guaranteed outcomes.
-5. Never promise a job, never ask the reader to pay anyone, and never imply that TheJobInfo is the employer or a recruiter.
-6. Neutral, professional tone. No hype, no emojis, no clickbait, no all-caps. Indian English spelling is fine. Short sentences.
-7. Output valid JSON only, exactly matching the schema. No markdown, no extra keys.
-`;
-
-export const USER_TEMPLATE = `JOB DATA
-Company: {{company}}
-Title: {{title}}
-Location: {{location}}
-Work mode: {{workMode}}
-Job level: {{level}}  (fresher, experienced or internship)
-Experience stated: {{experience}}
-Salary stated: {{salary}}
-Skills tags: {{skills}}
-Posted: {{postedAt}}
-Source description (may be long, noisy or partly marketing):
+export const USER_TEMPLATE = `JOB
+{{facts}}
+SOURCE
 """
 {{description}}
 """
-
-Return JSON with these keys:
+Return exactly these JSON keys:
 {
-  "seoTitle": "max 60 characters, role + company + location",
-  "metaDescription": "max 155 characters, plain and factual",
-  "summary": "110-180 words. What the role is, the team or company context (only if stated), who it suits, and the practical details explicitly present in the listing. Do not copy the opening 200 characters of the source.",
-  "whatYouWillDo": ["4-8 short bullets rewritten from the description when it contains enough detail; otherwise an empty array."],
-  "skillsRequired": ["only skills explicitly present in the data; use an empty array when none are stated"],
-  "eligibility": { "education": "", "experience": "", "batch": "", "other": "" },
-  "selectionProcess": ["only if the data states rounds, otherwise empty array"],
-  "whoShouldApply": "2-3 sentences describing the kind of candidate this fits, derived from the role and requirements.",
-  "specialNote": "1-2 sentences of genuinely useful context from the data (for example hybrid policy, team focus, level of seniority). Empty string if there is nothing real to say.",
-  "prepGuide": {
-    "overview": "2-3 sentences on how to prepare for a role like this. Label as general guidance.",
-    "topicsToRevise": ["6-10 topics relevant to the skills and level"],
-    "commonQuestions": ["5-8 question types candidates commonly face for this kind of role, phrased as topics or sample questions"],
-    "projectIdeas": ["2-3 ideas, only for fresher or internship level, otherwise empty array"],
-    "commonMistakes": ["3-5 mistakes candidates commonly make for this kind of role"]
-  },
-  "faqs": [
-    { "question": "Question text", "answer": "15-70 word answer grounded in the source facts. Do not pad an answer with missing-information disclaimers." }
-  ]
+ "seoTitle": "role, company, city; max 60 characters",
+ "metaDescription": "factual, max 150 characters",
+ "summary": "80-115 words: what the person will do, what the team or company does (only if stated), key requirements, who it suits",
+ "whatYouWillDo": ["4-6 duties, 8-18 words each, rewritten from the source"],
+ "skillsRequired": ["all supplied skill tags plus other skills explicitly required; deduplicated"],
+ "eligibility": {"education":"","experience":"","batch":"","other":""},
+ "selectionProcess": ["stated hiring steps only; [] if absent"],
+ "whoShouldApply": "1-2 sentences on the kind of candidate this fits",
+ "benefits": ["stated benefits only; [] if absent"],
+ "applySteps": ["3 short steps for using the application link"],
+ "prepGuide": {
+  "overview": "1-2 sentences, labelled as general preparation guidance",
+  "topicsToRevise": ["5-6 topics, explicit skills first"],
+  "commonQuestions": ["4 practice questions or question areas for this role"],
+  "expectedRounds": ["rounds stated in the source only; [] if absent"],
+  "projectIdeas": ["2 ideas for fresher or internship roles; otherwise []"],
+  "commonMistakes": ["3 role-relevant mistakes, max 20 words each"],
+  "plan30Days": ["4 short weekly preparation steps"]
+ },
+ "faqs": [{"question":"","answer":""}]
+}
+Field rules: fill eligibility.experience from the Experience given; fill education and batch only if the source states them. FAQs are optional: add 3-4 only when the source supports specific questions about requirements, skills to focus on, suitability for the level or work mode, each answer 25-50 words using source facts. If the source cannot support good FAQs, return "faqs": []. Never ask "what is the role" or "where is it". No extra keys.`;
+
+const MAX_SOURCE_CHARS = 2800;
+const BOILERPLATE_LINE = /equal opportunity|equal employment|without regard to|reasonable accommodation|pay transparency|privacy notice|privacy policy|e-verify|background check|drug test/i;
+const SECTION_START = /(responsibilit|what you.ll do|what you will do|requirements|qualifications|what we.re looking|minimum qualifications|skills)/i;
+
+export function cleanDescription(raw) {
+  let text = String(raw || "")
+    .replace(/<br\s*\/?>|<\/p>|<\/li>|<\/h\d>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/\b(?:P|R|JR|REQ)[-\s]{0,2}\d{3,}\b/g, "");
+
+  text = text
+    .split(/\n+/)
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .filter((line) => line && !BOILERPLATE_LINE.test(line))
+    .join("\n");
+
+  if (text.length <= MAX_SOURCE_CHARS) return text;
+
+  const headLength = 900;
+  const sectionIndex = text.slice(headLength).search(SECTION_START);
+  if (sectionIndex === -1) return text.slice(0, MAX_SOURCE_CHARS);
+
+  const start = headLength + sectionIndex;
+  return `${text.slice(0, headLength)}\n...\n${text.slice(start, start + (MAX_SOURCE_CHARS - headLength))}`;
 }
 
-Return 4-6 FAQs, using only facts that can be answered from the data (role, company, location, work mode, stated experience, salary, skills, or application route). Never invent details or pad answers with filler.
-`;
+function formatExperience(content) {
+  const minimum = content.experience_years_min;
+  const maximum = content.experience_years_max;
+  if (minimum != null && maximum != null) return `${minimum}-${maximum} years`;
+  if (minimum != null) return `At least ${minimum} years`;
+  if (maximum != null) return `Up to ${maximum} years`;
+  return String(content.experience || "").trim();
+}
+
+function buildFacts(content) {
+  const skills = (Array.isArray(content.skills)
+    ? content.skills
+    : String(content.skills || "").split(","))
+    .map((skill) => String(skill).trim())
+    .filter(Boolean);
+  const uniqueSkills = [...new Set(skills)].slice(0, 20);
+
+  const pairs = [
+    ["Company", String(content.company || "").trim()],
+    ["Role", String(content.title || "").trim()],
+    ["Level", String(content.level || "").trim()],
+    ["Location", String(content.location || "").trim()],
+    ["Work mode", String(content.work_mode || content.workMode || "").trim()],
+    ["Experience", formatExperience(content)],
+    ["Salary", String(content.salary_text || content.salary || "").trim()],
+    ["Skills (include every one)", uniqueSkills.join(", ")]
+  ];
+
+  return pairs.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join("\n");
+}
 
 export function buildAiUserPrompt(facts = {}, validationError = "") {
   const content = { ...facts };
-  const description = String(content.description_text || content.description || "").trim() || "No description provided.";
-  const minimumExperience = content.experience_years_min;
-  const maximumExperience = content.experience_years_max;
-  const experience = minimumExperience != null && maximumExperience != null
-    ? `${minimumExperience}-${maximumExperience} years`
-    : minimumExperience != null
-      ? `At least ${minimumExperience} years`
-      : maximumExperience != null
-        ? `Up to ${maximumExperience} years`
-        : String(content.experience || "").trim() || "Not stated";
+  const description = cleanDescription(content.description_text || content.description) || "No description provided.";
+
   let prompt = USER_TEMPLATE
-    .replace(/\{\{company\}\}/g, String(content.company || "").trim() || "Unknown company")
-    .replace(/\{\{title\}\}/g, String(content.title || "").trim() || "Role")
-    .replace(/\{\{location\}\}/g, String(content.location || "").trim() || "Not stated")
-    .replace(/\{\{workMode\}\}/g, String(content.work_mode || content.workMode || "").trim() || "Not stated")
-    .replace(/\{\{level\}\}/g, String(content.level || "").trim() || "Not stated")
-    .replace(/\{\{experience\}\}/g, experience)
-    .replace(/\{\{salary\}\}/g, String(content.salary_text || content.salary || "").trim() || "Not stated")
-    .replace(/\{\{skills\}\}/g, Array.isArray(content.skills) ? content.skills.join(", ") : String(content.skills || "").trim() || "Not stated")
-    .replace(/\{\{postedAt\}\}/g, String(content.posted_at || content.postedAt || "").trim() || "Not stated")
-    .replace(/\{\{description\}\}/g, description);
+    .replace("{{facts}}", () => buildFacts(content))
+    .replace("{{description}}", () => description);
 
   if (validationError) {
-    prompt += `\n\nValidation feedback to fix: ${validationError}`;
+    prompt += `\n\nFix these problems and return corrected JSON: ${validationError}`;
   }
 
   return prompt;
@@ -104,17 +135,20 @@ export const JOB_CONTENT_SCHEMA = {
     },
     selectionProcess: { type: "ARRAY", items: { type: "STRING" } },
     whoShouldApply: { type: "STRING" },
-    specialNote: { type: "STRING" },
+    benefits: { type: "ARRAY", items: { type: "STRING" } },
+    applySteps: { type: "ARRAY", items: { type: "STRING" } },
     prepGuide: {
       type: "OBJECT",
       properties: {
         overview: { type: "STRING" },
         topicsToRevise: { type: "ARRAY", items: { type: "STRING" } },
         commonQuestions: { type: "ARRAY", items: { type: "STRING" } },
+        expectedRounds: { type: "ARRAY", items: { type: "STRING" } },
         projectIdeas: { type: "ARRAY", items: { type: "STRING" } },
-        commonMistakes: { type: "ARRAY", items: { type: "STRING" } }
+        commonMistakes: { type: "ARRAY", items: { type: "STRING" } },
+        plan30Days: { type: "ARRAY", items: { type: "STRING" } }
       },
-      required: ["overview", "topicsToRevise", "commonQuestions", "projectIdeas", "commonMistakes"]
+      required: ["overview", "topicsToRevise", "commonQuestions", "expectedRounds", "projectIdeas", "commonMistakes", "plan30Days"]
     },
     faqs: {
       type: "ARRAY",
@@ -137,8 +171,8 @@ export const JOB_CONTENT_SCHEMA = {
     "eligibility",
     "selectionProcess",
     "whoShouldApply",
-    "specialNote",
-    "prepGuide",
-    "faqs"
+    "benefits",
+    "applySteps",
+    "prepGuide"
   ]
 };

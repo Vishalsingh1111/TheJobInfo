@@ -42,9 +42,9 @@ const ContactForm = () => {
     };
 
     const contactDetails = [
-        { icon: MapPin, label: 'Location', value: 'Kaimur, Bihar, India', color: 'from-teal-500 to-cyan-600' },
-        { icon: Mail, label: 'Email', value: siteConfig.email, color: 'from-blue-500 to-teal-600' },
-        { icon: Clock, label: 'Response time', value: '1 to 2 working days', color: 'from-sky-500 to-blue-600' },
+        { icon: MapPin, label: 'Location', value: 'Kaimur, Bihar, India', color: 'bg-teal-900' },
+        { icon: Mail, label: 'Email', value: siteConfig.email, color: 'bg-blue-900' },
+        { icon: Clock, label: 'Response time', value: '1 to 2 working days', color: 'bg-emerald-900' },
     ];
 
     const reasons = [
@@ -95,10 +95,14 @@ const ContactForm = () => {
 
                 {/* ── HERO ── */}
                 <div className="page-hero-enter relative isolate pt-20">
-                    <div className="mx-auto max-w-5xl px-4 py-14 text-center sm:py-16">
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e7f7f8] via-[#f1f9fb] to-[#e8f5f2] dark:bg-none" />
+                    <div className="relative z-10 mx-auto max-w-5xl px-4 py-14 text-center sm:py-16">
+                        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-teal-800 shadow-sm dark:border-teal-800 dark:bg-gray-900/80 dark:text-teal-300">
+                            <Mail className="h-3.5 w-3.5" /> Contact TheJobInfo
+                        </span>
                         <h1 className="mb-4 text-4xl font-black leading-tight tracking-tight text-gray-900 dark:text-white md:text-5xl lg:text-6xl">
                             Get in{' '}
-                            <span className="bg-gradient-to-r from-blue-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                            <span className="bg-gradient-to-r from-blue-800 via-teal-700 to-emerald-800 bg-clip-text text-transparent">
                                 touch
                             </span>
                         </h1>
@@ -124,7 +128,7 @@ const ContactForm = () => {
                                         const Icon = c.icon;
                                         return (
                                             <div key={i} className="flex items-center gap-3">
-                                                <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${c.color} flex items-center justify-center flex-shrink-0`}>
+                                                <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${c.color}`}>
                                                     <Icon className="w-4 h-4 text-white" />
                                                 </div>
                                                 <div>
@@ -147,8 +151,8 @@ const ContactForm = () => {
                                         const Icon = r.icon;
                                         return (
                                             <div key={i} className="flex items-start gap-3">
-                                                <div className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                    <Icon className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
+                                                <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 dark:bg-teal-950/60">
+                                                    <Icon className="h-3.5 w-3.5 text-teal-800 dark:text-teal-300" />
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{r.title}</p>
@@ -186,9 +190,10 @@ const ContactForm = () => {
                         {/* ── FORM ── */}
                         <div className="lg:col-span-2">
                             <div className="overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xl shadow-teal-950/[0.06] dark:border-gray-800 dark:bg-gray-900">
-                                <div className="px-6 py-5 border-b border-gray-50 dark:border-gray-800">
-                                    <p className="text-base font-bold text-gray-900 dark:text-white mb-1">Send a message</p>
-                                    <h2 className="text-sm text-gray-500 dark:text-gray-400">We’d love to hear from you</h2>
+                                <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Get in touch</p>
+                                    <h2 className="mt-1 text-xl font-extrabold text-gray-900 dark:text-white">Send a message</h2>
+                                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">We’d love to hear from you</p>
                                 </div>
 
                                 <div className="p-6">
@@ -262,7 +267,7 @@ const ContactForm = () => {
                                         <button
                                             type="submit"
                                             disabled={isSubmitting}
-                                            className="group w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-blue-600 to-teal-600 text-white rounded-xl text-sm font-semibold shadow-md hover:shadow-xl hover:scale-[1.02] transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-800 to-teal-800 py-3 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:scale-[1.01] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
                                         >
                                             {isSubmitting ? (
                                                 <>

@@ -12,6 +12,9 @@ export default async function handler(_req, res) {
         ["/Experienced-Jobs", null],
         ["/Internships", null],
         ["/Blogs", null],
+        ["/learn", null],
+        ["/cheatsheet", null],
+        ["/roadmap", null],
         ["/About", null],
         ["/Editorial-Policy", null],
         ["/Contact", null],
@@ -20,16 +23,29 @@ export default async function handler(_req, res) {
     ]);
 
     try {
-        const [jobs, blogResponse, stats] = await Promise.all([
+        const [jobs, blogResponse, stats, learnResponse] = await Promise.all([
             fetchBackend("/job/sitemap"),
             fetchBackend("/blog?limit=1000&sort=newest"),
             fetchBackend("/job/stats"),
+            fetchBackend("/api/learn/sitemap"),
         ]);
         for (const job of jobs) {
             if (job.slug) urls.set(`/jobdetail/${encodeURIComponent(job.slug)}`, job.updatedAt);
         }
         for (const blog of blogResponse.blogs || []) {
             if (blog.slug) urls.set(`/blogs/${encodeURIComponent(blog.slug)}`, blog.updatedAt);
+        }
+        for (const cheatSheet of learnResponse.cheatSheets || []) {
+            if (cheatSheet.slug) urls.set(`/cheatsheet/${encodeURIComponent(cheatSheet.languageSlug || cheatSheet.topic || "")}/${encodeURIComponent(cheatSheet.slug)}`, cheatSheet.updatedAt || cheatSheet.publishedAt);
+        }
+        for (const language of learnResponse.languages || []) {
+            if (language.slug) urls.set(`/cheatsheet/${encodeURIComponent(language.slug)}`, null);
+        }
+        for (const topic of learnResponse.topics || []) {
+            urls.set(`/cheatsheet/${encodeURIComponent(topic)}`, null);
+        }
+        for (const roadmap of learnResponse.roadmaps || []) {
+            if (roadmap.slug) urls.set(`/roadmap/${encodeURIComponent(roadmap.slug)}`, roadmap.updatedAt);
         }
         for (const city of stats.byCity || []) {
             if (city.city && city.city !== "Other") {

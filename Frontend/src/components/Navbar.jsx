@@ -1,6 +1,6 @@
 
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X, Sun, Moon, ChevronDown, Bookmark, Instagram, Send } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { siteConfig } from '../siteConfig';
@@ -18,6 +18,7 @@ const Navbar = () => {
     const [sticky, setSticky] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null);
+    const [dropdownPinned, setDropdownPinned] = useState(false);
     const [savedJobs, setSavedJobs] = useState([]);
     const [savedOpen, setSavedOpen] = useState(false);
 
@@ -69,11 +70,26 @@ const Navbar = () => {
             const clickedOutside = Object.values(dropdownRefs.current).every(
                 ref => ref && !ref.contains(event.target)
             );
-            if (clickedOutside) setOpenDropdown(null);
+            if (clickedOutside) {
+                setOpenDropdown(null);
+                setDropdownPinned(false);
+            }
         };
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+    useEffect(() => {
+        if (!openDropdown) return undefined;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") {
+                setOpenDropdown(null);
+                setDropdownPinned(false);
+            }
+        };
+        document.addEventListener("keydown", closeOnEscape);
+        return () => document.removeEventListener("keydown", closeOnEscape);
+    }, [openDropdown]);
 
     // Lock body scroll when mobile menu is open
     useEffect(() => {
@@ -86,18 +102,39 @@ const Navbar = () => {
     }, [mobileMenuOpen]);
 
     const toggleDropdown = (name) => {
-        setOpenDropdown(prev => prev === name ? null : name);
+        if (openDropdown === name && dropdownPinned) {
+            setOpenDropdown(null);
+            setDropdownPinned(false);
+            return;
+        }
+        setOpenDropdown(name);
+        setDropdownPinned(true);
     };
 
     const closeMobile = () => {
         setMobileMenuOpen(false);
         setOpenDropdown(null);
+        setDropdownPinned(false);
+    };
+
+    const isDropdownItemActive = (item) => {
+        const currentPath = pathname.toLowerCase();
+        const itemPath = item.href.toLowerCase();
+        if (currentPath === itemPath || currentPath.startsWith(`${itemPath}/`)) return true;
+        if (item.href === '/learn/cheat-sheets' && currentPath.startsWith('/learn/cheat-sheet/')) return true;
+        return item.href === '/learn/roadmaps' && currentPath.startsWith('/learn/roadmap/');
+    };
+    const isDropdownActive = (link) => {
+        const currentPath = pathname.toLowerCase();
+        const linkPath = link.href.toLowerCase();
+        return link.dropdown.some(isDropdownItemActive) || currentPath === linkPath || currentPath.startsWith(`${linkPath}/`);
     };
 
     const navLinks = [
         { name: 'Home', href: '/' },
         {
             name: 'Jobs',
+            href: '/Job-Portal',
             dropdown: [
                 { name: 'Fresher', href: '/Fresher-Jobs' },
                 { name: 'Experienced', href: '/Experienced-Jobs' },
@@ -105,9 +142,11 @@ const Navbar = () => {
         },
         { name: 'Internships', href: '/Internships' },
         {
-            name: 'Article',
+            name: 'Learn Resource',
+            href: '/cheatsheet',
             dropdown: [
-                { name: 'Interview Article', href: '/Blogs' },
+                { name: 'Cheatsheet', href: '/cheatsheet' },
+                { name: 'Roadmap', href: '/roadmap' },
             ],
         },
         { name: 'About', href: '/About' },
@@ -124,7 +163,7 @@ const Navbar = () => {
                         <Link to='/' className="flex-shrink-0 flex items-center gap-3">
                             <div className="flex flex-col">
                                 <span
-                                    className="bg-gradient-to-r from-teal-700 to-cyan-700 bg-clip-text text-2xl font-black text-transparent"
+                                    className="text-[#0E7490] text-2xl font-black dark:text-[#67E8F9]"
                                 >
                                     THEJOBINFO
                                 </span>
@@ -139,29 +178,45 @@ const Navbar = () => {
                                     key={index}
                                     className="relative"
                                     ref={el => dropdownRefs.current[link.name] = el}
+                                    onMouseEnter={() => {
+                                        if (!link.dropdown) return;
+                                        if (dropdownPinned && openDropdown !== link.name) setDropdownPinned(false);
+                                        setOpenDropdown(link.name);
+                                    }}
+                                    onMouseLeave={() => {
+                                        if (link.dropdown && !dropdownPinned) setOpenDropdown(null);
+                                    }}
                                 >
                                     {link.dropdown ? (
                                         <>
-                                            <button
-                                                onClick={() => toggleDropdown(link.name)}
-                                                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold uppercase transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-gray-800 dark:hover:text-sky-300 ${link.dropdown.some(item => pathname.toLowerCase() === item.href.toLowerCase()) ? 'bg-sky-100/80 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-700 dark:text-gray-200'}`}
-                                                aria-expanded={openDropdown === link.name}
-                                            >
-                                                {link.name}
-                                                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === link.name ? 'rotate-180' : ''}`} />
-                                            </button>
+                                            <div className={`flex items-center rounded-lg ${isDropdownActive(link) ? 'bg-sky-100/80 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-700 dark:text-gray-200'}`}>
+                                                <Link to={link.href} className="rounded-l-lg px-3 py-2 text-sm font-semibold uppercase transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-gray-800 dark:hover:text-sky-300">
+                                                    {link.name}
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleDropdown(link.name)}
+                                                    className="rounded-r-lg px-2 py-2 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-gray-800 dark:hover:text-sky-300"
+                                                    aria-label={`${openDropdown === link.name ? 'Close' : 'Open'} ${link.name} menu`}
+                                                    aria-expanded={openDropdown === link.name}
+                                                    aria-haspopup="menu"
+                                                    aria-controls="learn-resource-menu"
+                                                >
+                                                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${openDropdown === link.name ? 'rotate-180' : ''}`} />
+                                                </button>
+                                            </div>
 
                                             {openDropdown === link.name && (
-                                                <div className="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50"
+                                                <div id="learn-resource-menu" role="menu" className="absolute top-full left-0 w-56 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50"
                                                     style={{ animation: 'fadeInDown 0.18s ease-out' }}>
                                                     {link.dropdown.map((item, idx) => (
                                                         <Link
                                                             key={idx}
                                                             to={item.href}
-                                                            className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold uppercase transition-all hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 ${pathname.toLowerCase() === item.href.toLowerCase() ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-700 dark:text-gray-200'}`}
-                                                            onClick={() => setOpenDropdown(null)}
+                                                            role="menuitem"
+                                                            className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold uppercase transition-all hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 ${isDropdownItemActive(item) ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-700 dark:text-gray-200'}`}
+                                                            onClick={() => { setOpenDropdown(null); setDropdownPinned(false); }}
                                                         >
-                                                            {item.icon}
                                                             {item.name}
                                                         </Link>
                                                     ))}
@@ -171,7 +226,7 @@ const Navbar = () => {
                                     ) : (
                                         <Link
                                             to={link.href}
-                                            className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold uppercase text-gray-700 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-sky-300 ${pathname.toLowerCase() === link.href.toLowerCase() ? 'bg-sky-100/80 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : ''}`}
+                                            className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold uppercase text-gray-700 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-sky-300 ${pathname.toLowerCase() === link.href.toLowerCase() || (link.href === '/learn' && pathname.toLowerCase().startsWith('/learn')) ? 'bg-sky-100/80 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : ''}`}
                                         >
                                             {link.name}
                                         </Link>
@@ -238,28 +293,33 @@ const Navbar = () => {
                                 <div key={index}>
                                     {link.dropdown ? (
                                         <div>
-                                            {/* Dropdown trigger */}
-                                            <button
-                                                onClick={() => toggleDropdown(link.name)}
-                                                className={`w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-semibold uppercase transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-gray-800 dark:hover:text-sky-300 ${link.dropdown.some(item => pathname.toLowerCase() === item.href.toLowerCase()) ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-800 dark:text-gray-100'}`}
-                                                aria-expanded={openDropdown === link.name}
-                                            >
-                                                <span>{link.name}</span>
-                                                <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${openDropdown === link.name ? 'rotate-180' : ''}`} />
-                                            </button>
+                                            <div className={`flex items-center justify-between rounded-xl transition-colors hover:bg-sky-50 dark:hover:bg-gray-800 ${isDropdownActive(link) ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-800 dark:text-gray-100'}`}>
+                                                <Link to={link.href} onClick={closeMobile} className="flex-1 rounded-l-xl px-4 py-3.5 text-base font-semibold uppercase">
+                                                    {link.name}
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleDropdown(link.name)}
+                                                    className="rounded-r-xl px-4 py-3.5"
+                                                    aria-label={`${openDropdown === link.name ? 'Close' : 'Open'} ${link.name} menu`}
+                                                    aria-expanded={openDropdown === link.name}
+                                                    aria-controls="mobile-learn-resource-menu"
+                                                >
+                                                    <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${openDropdown === link.name ? 'rotate-180' : ''}`} />
+                                                </button>
+                                            </div>
 
                                             {/* Dropdown items — CSS transition, no conditional unmount */}
-                                            <div className={`overflow-hidden transition-all duration-200 ease-in-out ${openDropdown === link.name ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'
+                                            <div id="mobile-learn-resource-menu" className={`overflow-hidden transition-all duration-200 ease-in-out ${openDropdown === link.name ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'
                                                 }`}>
                                                 <div className="ml-4 mt-1 mb-1 space-y-1 border-l-2 border-sky-100 dark:border-sky-900/40 pl-3">
                                                     {link.dropdown.map((item, idx) => (
                                                         <Link
                                                             key={idx}
                                                             to={item.href}
-                                                            className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold uppercase transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 ${pathname.toLowerCase() === item.href.toLowerCase() ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-600 dark:text-gray-300'}`}
+                                                            className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold uppercase transition-colors hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 ${isDropdownItemActive(item) ? 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200' : 'text-gray-600 dark:text-gray-300'}`}
                                                             onClick={closeMobile}
                                                         >
-                                                            <span className="text-sky-600 dark:text-sky-400">{item.icon}</span>
                                                             {item.name}
                                                         </Link>
                                                     ))}

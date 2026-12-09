@@ -185,7 +185,7 @@ const PrivacyPolicy = () => {
                             return (
                                 <section key={section.title} id={`section-${i}`} className="scroll-mt-28 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900 sm:p-6">
                                     <div className="flex items-start gap-4">
-                                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${section.color} text-white shadow-sm`}>
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-sm">
                                             <Icon className="h-5 w-5" />
                                         </span>
                                         <div className="min-w-0 flex-1">
@@ -220,7 +220,7 @@ const PrivacyPolicy = () => {
                             </div>
                         </section>
 
-                        <section className="rounded-2xl bg-gradient-to-br from-blue-700 via-teal-700 to-emerald-700 p-6 text-white shadow-lg shadow-blue-950/15 sm:p-8">
+                        <section className="cta-gradient-banner rounded-2xl p-6 text-white shadow-sm sm:p-8">
                             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="max-w-xl">
                                     <p className="text-sm font-bold text-white/80">We’re here to help</p>

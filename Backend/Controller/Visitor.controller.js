@@ -33,3 +33,13 @@ export async function getDailyVisitors(req, res) {
         return res.status(500).json({ message: "Could not fetch daily visitors" });
     }
 }
+
+export async function getTotalVisitors(_req, res) {
+    try {
+        const [result] = await VisitorCount.aggregate([{ $group: { _id: null, total: { $sum: "$count" } } }]);
+        return res.status(200).json({ totalVisitors: result?.total || 0 });
+    } catch (error) {
+        console.error("Could not fetch total visitors:", error);
+        return res.status(500).json({ message: "Could not fetch total visitors" });
+    }
+}

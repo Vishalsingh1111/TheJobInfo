@@ -9,24 +9,24 @@ import {
 } from 'lucide-react';
 
 const GRADIENTS = [
-    'from-blue-500 to-teal-600',
-    'from-teal-500 to-cyan-600',
-    'from-sky-500 to-blue-600',
-    'from-emerald-500 to-teal-600',
-    'from-cyan-600 to-teal-500',
-    'from-emerald-500 to-cyan-600',
-    'from-blue-500 to-cyan-600',
-    'from-green-500 to-emerald-600',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
 ];
 
 const GUIDE_GRADIENTS = [
-    'from-blue-600 to-cyan-500',
-    'from-emerald-600 to-teal-500',
-    'from-blue-600 to-sky-500',
-    'from-cyan-600 to-blue-500',
-    'from-emerald-600 to-teal-500',
-    'from-cyan-600 to-teal-500',
-    'from-teal-600 to-cyan-500',
+    'thumbnail-gradient-green',
+    'thumbnail-gradient-cyan',
+    'thumbnail-gradient-blue',
+    'thumbnail-gradient-teal',
+    'thumbnail-gradient-emerald',
+    'thumbnail-gradient-deep-blue',
+    'thumbnail-gradient-green',
 ];
 
 export const CATEGORY_COLORS = {
@@ -85,54 +85,11 @@ export const AutoBlogImageCompact = ({ title, category, index }) => {
     );
 };
 
-// ── Shimmer Skeleton ──────────────────────────────────────────────────────────
-const ShimmerStyle = () => (
-    <style>{`
-    @keyframes shimmer {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(100%);
-      }
-    }
-
-    .shimmer-bar {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .shimmer-bar::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255,255,255,.35),
-        transparent
-      );
-      animation: shimmer 1.6s infinite;
-    }
-
-    .dark .shimmer-bar::after {
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255,255,255,.08),
-        transparent
-      );
-    }
-  `}</style>
-);
-
 export const SkeletonBlogCard = () => (
     <>
-        <ShimmerStyle />
-
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col">
             <div
-                className="relative bg-gray-200 dark:bg-gray-800 shimmer-bar"
+                className="relative bg-gray-200 dark:bg-gray-800"
                 style={{ minHeight: '176px' }}
             >
                 <div className="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-gray-300/50 dark:bg-gray-700/50" />
@@ -143,33 +100,33 @@ export const SkeletonBlogCard = () => (
 
             <div className="p-5 flex flex-col gap-3">
                 <div className="flex gap-2">
-                    <div className="h-5 w-24 rounded-full bg-gray-200 dark:bg-gray-700 shimmer-bar" />
-                    <div className="h-5 w-16 rounded-full bg-gray-100 dark:bg-gray-800 shimmer-bar" />
+                    <div className="h-5 w-24 rounded-full bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-5 w-16 rounded-full bg-gray-100 dark:bg-gray-800" />
                 </div>
 
                 <div className="space-y-2">
-                    <div className="h-5 w-4/5 rounded-lg bg-gray-200 dark:bg-gray-700 shimmer-bar" />
-                    <div className="h-5 w-3/5 rounded-lg bg-gray-200 dark:bg-gray-700 shimmer-bar" />
+                    <div className="h-5 w-4/5 rounded-lg bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-5 w-3/5 rounded-lg bg-gray-200 dark:bg-gray-700" />
                 </div>
 
                 <div className="space-y-1.5">
-                    <div className="h-3.5 w-full rounded bg-gray-100 dark:bg-gray-800 shimmer-bar" />
-                    <div className="h-3.5 w-11/12 rounded bg-gray-100 dark:bg-gray-800 shimmer-bar" />
+                    <div className="h-3.5 w-full rounded bg-gray-100 dark:bg-gray-800" />
+                    <div className="h-3.5 w-11/12 rounded bg-gray-100 dark:bg-gray-800" />
                 </div>
 
                 <div className="flex gap-2">
                     {[44, 56, 38].map((w, i) => (
                         <div
                             key={i}
-                            className="h-5 rounded-full bg-gray-100 dark:bg-gray-800 shimmer-bar"
+                            className="h-5 rounded-full bg-gray-100 dark:bg-gray-800"
                             style={{ width: `${w}px` }}
                         />
                     ))}
                 </div>
 
                 <div className="flex justify-between">
-                    <div className="h-3.5 w-20 rounded bg-gray-100 dark:bg-gray-800 shimmer-bar" />
-                    <div className="h-3.5 w-16 rounded bg-gray-100 dark:bg-gray-800 shimmer-bar" />
+                    <div className="h-3.5 w-20 rounded bg-gray-100 dark:bg-gray-800" />
+                    <div className="h-3.5 w-16 rounded bg-gray-100 dark:bg-gray-800" />
                 </div>
             </div>
         </div>
@@ -192,9 +149,8 @@ const BlogCard = ({ blog, index, onClick, variant }) => {
         return (
             <button type="button" onClick={onClick} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-900">
                 <div className={`relative flex min-h-[155px] flex-col justify-between overflow-hidden bg-gradient-to-br ${gradient} p-4 text-white`}>
-                    {blog.imageUrl && <img src={blog.imageUrl} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
+                    {blog.imageUrl && <img width="640" height="360" src={blog.imageUrl} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
                     <div aria-hidden="true" className={`absolute inset-0 ${blog.imageUrl ? 'bg-gradient-to-br from-slate-950/55 via-slate-950/15 to-slate-950/60' : ''}`} />
-                    <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.8) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
                     <div className="absolute -bottom-12 -right-8 h-36 w-36 rounded-full bg-white/15" />
                     <span className="relative z-10 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.17em]"><span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-slate-900 shadow-sm"><BookOpen className="h-4 w-4" /></span> Interview article</span>
                     <div className="relative z-10">
@@ -235,6 +191,8 @@ const BlogCard = ({ blog, index, onClick, variant }) => {
                             <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none" />
 
                             <img
+                                width="640"
+                                height="360"
                                 src={blog.imageUrl}
                                 alt={blog.title}
                                 className="w-full h-full object-cover absolute inset-0"

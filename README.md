@@ -10,7 +10,7 @@ Use Node.js 20 or later. Each app has one local `.env` file and no `.env.example
 
 Check `Backend/.env` for `MONGO_URI` and a private `JWT_SECRET`. Keep any existing credentials there; do not copy them into source control. From `Backend/`, run `npm install`, `npm test`, then `npm start`. Create the first admin with `npm run create:admin`. If you forget the admin username or password, run `npm run reset:admin-password`; it lists usernames and interactively resets the selected account's password.
 
-The server listens on port 4001 by default. Public job/blog reads and the health endpoint remain public; admin mutations and private contact/newsletter reads require `Authorization: Bearer <token>`.
+The server listens on port 4000 by default. To load local learning demos, run `npm run seed:learn` from `Backend/` after configuring the local database URI. Public job/blog reads and the health endpoint remain public; admin mutations and private contact/newsletter reads require `Authorization: Bearer <token>`.
 
 ### Frontend
 
@@ -23,7 +23,12 @@ The server listens on port 4001 by default. Public job/blog reads and the health
 ## Environment configuration
 
 - Each app reads its own `.env`: `Backend/.env`, `Frontend/.env`, and `Admin/.env`.
+- Learn backend flags (add these to `Backend/.env` if you want to override their defaults; no values are required for local development):
+  - `LEARN_ADS_ENABLED=false` — Learn ad slots stay hidden unless explicitly set to `true`.
+  - `LEARN_AI_MAX_PER_DAY=5` — maximum roadmap AI drafts per day.
 - AI provider keys, Telegram credentials, Cloudinary credentials, and `SYNC_SECRET` may remain blank until those optional integrations are configured. The values for these credentials must come from their providers.
+- The backend rotates across comma-separated `GEMINI_API_KEYS`, `GEMINI_API_KEY`, and `GEMINI_BACKUP_API_KEY` when a key is on quota cooldown. `GROQ_API_KEY` is used when Gemini keys are unavailable or fail.
+- Jobs whose AI enrichment fails are retained in a private MongoDB retry queue and retried on later syncs. They are not added to public listings until their generated content passes validation.
 - The backend importer accepts optional `FRESHER_RATIO` (default `0.9`) and `MIX_WINDOW` (default `50`) settings to control the fresher/experienced mix over recent imported jobs.
 - Never commit `.env` files, API keys, passwords, or JWT secrets.
 
@@ -42,6 +47,7 @@ The server listens on port 4001 by default. Public job/blog reads and the health
 
 Run scripts from `Backend/` with a configured database URI:
 
+- `npm run seed:learn` — idempotently upsert 12 languages, three demo roadmaps, and six demo cheat sheets with CSS-rendered placeholder pages. Demo resources are excluded from the Learn sitemap and marked noindex.
 - `node scripts/createAdmin.js` — create an administrator without passing a password on the command line.
 - `node scripts/dedupeJobs.js --dry-run` — inspect duplicate candidates. Use `--apply` only after reviewing the output.
 - `node scripts/backfillLevels.js --dry-run` — inspect normalized city, level, work mode, and dedupe metadata. Use `--apply` only after reviewing the output.

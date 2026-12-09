@@ -88,7 +88,7 @@ test("import quality gate rejects invalid apply links, old jobs, and placeholder
         title: "Engineer",
         applyLink: "https://example.com/careers",
         description: "",
-        summary: "This software engineering role focuses on developing and maintaining application features for the team described in the listing. The work includes translating product needs into reliable code, collaborating with colleagues, and improving existing systems. It may suit candidates whose experience matches the stated requirements and who can demonstrate the listed skills through practical examples. The source also describes responsibilities related to code quality, testing, and troubleshooting, giving applicants useful context about the day-to-day work. Candidates can compare the stated location, work arrangement, experience expectations, and required technologies with their own circumstances before deciding whether to apply. The listing names the employer and provides an application route, while details not included in the source should be confirmed directly through that route. Preparation suggestions below are general guidance and do not describe confirmed employer interview stages.",
+        summary: "This software engineering role involves building and maintaining application features, reviewing code, testing changes, and resolving defects with a team. The listing names Example and identifies Bengaluru with a hybrid work arrangement. JavaScript and React are listed skills, and the role requests two years of experience. It may suit candidates whose experience and skills match these stated requirements. Applicants can use the provided application link to review the role and submit their details.",
         responsibilities: "Build features\nReview code\nWrite tests\nFix defects",
         requiredSkills: "JavaScript\nReact",
         prepGuide: { overview: "General preparation guidance.", topicsToRevise: ["JavaScript", "React", "HTTP", "Testing"] },
@@ -106,7 +106,11 @@ test("import quality gate rejects invalid apply links, old jobs, and placeholder
         level: "fresher",
     };
     assert.equal(validateImportedJob(base), null);
-    assert.equal(validateImportedJob({ ...base, faqs: [] }), "FAQ list must contain 4-6 items");
+    assert.equal(validateImportedJob({ ...base, faqs: [] }), null);
+    assert.equal(
+        validateImportedJob({ ...base, faqs: [{ question: "Who posted this role?", answer: "" }] }),
+        "FAQ questions and answers must be non-empty and concise"
+    );
     assert.equal(validateImportedJob({ ...base, applyLink: "javascript:alert(1)" }), "invalid apply link");
     assert.equal(validateImportedJob({ ...base, description: "placeholder content" }), "placeholder description");
     assert.equal(validateImportedJob({ ...base, postedAt: new Date(Date.now() - 49 * 60 * 60 * 1000) }), "posting older than 48 hours");

@@ -104,7 +104,7 @@ const ShowContactMsg = () => {
         return (
             <div className="min-h-screen bg-gradient-to-br from-blue-50 via-sky-50 to-teal-50 dark:from-gray-950 dark:via-gray-950 dark:to-gray-950 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-teal-200 dark:border-teal-800 border-t-teal-600 dark:border-t-teal-400 mb-4"></div>
+                    <div className="inline-block rounded-full h-16 w-16 border-4 border-teal-200 dark:border-teal-800 border-t-teal-600 dark:border-t-teal-400 mb-4"></div>
                     <p className="text-gray-600 dark:text-gray-400 text-lg">Loading messages...</p>
                 </div>
             </div>
@@ -127,7 +127,7 @@ const ShowContactMsg = () => {
                         <div className="flex gap-3">
                             <button
                                 onClick={handleRefresh}
-                                className={`flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-4 py-3 rounded-full font-semibold transition-all ${refreshing ? 'animate-spin' : ''}`}
+                                className="flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-4 py-3 rounded-full font-semibold transition-all"
                                 disabled={refreshing}
                             >
                                 <RefreshCw className="w-5 h-5" />
@@ -167,6 +167,7 @@ const ShowContactMsg = () => {
                                 <input
                                     type="text"
                                     placeholder="Search by name, email, phone, or message..."
+                                    aria-label="Search contact messages by name, email, phone, or message"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-colors"
@@ -178,6 +179,7 @@ const ShowContactMsg = () => {
                         <div className="flex items-center gap-2">
                             <span className="text-sm text-gray-600 dark:text-gray-400">Show:</span>
                             <select
+                                aria-label="Messages per page"
                                 value={itemsPerPage}
                                 onChange={(e) => {
                                     setItemsPerPage(Number(e.target.value));
@@ -281,6 +283,7 @@ const ShowContactMsg = () => {
                                                         }}
                                                         className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                                                         title="View Full Message"
+                                                        aria-label={`View message from ${message.firstname} ${message.lastname}`}
                                                     >
                                                         <Eye className="w-5 h-5" />
                                                     </button>
@@ -332,6 +335,7 @@ const ShowContactMsg = () => {
                             <button
                                 onClick={() => setShowViewModal(false)}
                                 className="hover:bg-white/20 p-2 rounded-full transition-colors"
+                                aria-label="Close message details"
                             >
                                 <X className="w-6 h-6" />
                             </button>

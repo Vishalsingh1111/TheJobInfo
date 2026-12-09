@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import VisitorCount from "../Modal/VisitorCount.modal.js";
-import { getDailyVisitors, recordVisitor } from "../Controller/Visitor.controller.js";
+import { getDailyVisitors, getTotalVisitors, recordVisitor } from "../Controller/Visitor.controller.js";
 
 const createResponse = () => ({
     statusCode: 200,
@@ -49,5 +49,22 @@ test("getDailyVisitors returns the latest daily totals", async () => {
         assert.deepEqual(response.body, { dailyVisitors: expected });
     } finally {
         VisitorCount.find = originalFind;
+    }
+});
+
+test("getTotalVisitors sums all recorded daily visitor counts", async () => {
+    const originalAggregate = VisitorCount.aggregate;
+    let pipeline;
+    VisitorCount.aggregate = async (value) => {
+        pipeline = value;
+        return [{ _id: null, total: 42 }];
+    };
+    const response = createResponse();
+    try {
+        await getTotalVisitors({}, response);
+        assert.deepEqual(pipeline, [{ $group: { _id: null, total: { $sum: "$count" } } }]);
+        assert.deepEqual(response.body, { totalVisitors: 42 });
+    } finally {
+        VisitorCount.aggregate = originalAggregate;
     }
 });

@@ -41,20 +41,21 @@ const About = () => {
             <Navbar />
             <main className="min-h-screen overflow-hidden bg-[#f3f8fb] pt-20 dark:bg-gray-950">
                 <section className="page-hero-enter relative isolate">
-                    <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14">
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e7f7f8] via-[#f1f9fb] to-[#e8f5f2] dark:bg-none" />
+                    <div className="relative z-10 mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14">
                         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
                             <div className="max-w-2xl">
-                                <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-blue-700 shadow-sm dark:border-blue-800 dark:bg-slate-900/80 dark:text-blue-300">
+                                <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-teal-800 shadow-sm dark:border-teal-800 dark:bg-gray-900/80 dark:text-teal-300">
                                     <Compass className="h-3.5 w-3.5" /> About TheJobInfo
                                 </span>
                                 <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-5xl">
-                                    Find your next <span className="bg-gradient-to-r from-blue-600 via-teal-600 to-emerald-600 bg-clip-text text-transparent">opportunity.</span>
+                                    Find your next <span className="bg-gradient-to-r from-blue-800 via-teal-700 to-emerald-800 bg-clip-text text-transparent">opportunity.</span>
                                 </h1>
                                 <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">
                                     A job-discovery and career-guidance website sharing fresher, experienced, and internship listings—with clear links to employer application pages.
                                 </p>
                                 <div className="mt-7 flex flex-wrap gap-3">
-                                <Link to="/Job-Portal" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition hover:-translate-y-0.5 hover:shadow-xl">
+                                <Link to="/Job-Portal" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-800 to-teal-800 px-5 py-3 text-sm font-bold text-white shadow-md shadow-teal-900/20 transition hover:-translate-y-0.5 hover:shadow-lg">
                                     Explore jobs <ArrowRight className="h-4 w-4" />
                                 </Link>
                                 <Link to="/Contact" className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-700 shadow-sm transition hover:border-teal-200 hover:text-teal-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-teal-800 dark:hover:text-teal-300">
@@ -63,10 +64,10 @@ const About = () => {
                                 </div>
                             </div>
 
-                            <div className="relative overflow-hidden rounded-3xl border border-blue-100 bg-white/80 p-6 shadow-xl shadow-blue-950/[0.05] backdrop-blur dark:border-gray-800 dark:bg-gray-900/80 sm:p-8">
-                                <div aria-hidden="true" className="absolute -right-12 -top-14 h-40 w-40 rounded-full bg-emerald-100/70 blur-3xl dark:bg-blue-800/20" />
+                            <div className="relative overflow-hidden rounded-3xl border border-teal-100 bg-white/80 p-6 shadow-lg shadow-teal-950/[0.06] backdrop-blur dark:border-gray-800 dark:bg-gray-900/80 sm:p-8">
+                                <div aria-hidden="true" className="absolute -right-12 -top-14 h-40 w-40 rounded-full bg-teal-100/70 blur-3xl dark:bg-teal-800/20" />
                                 <div className="relative">
-                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:text-blue-300">A clearer way to explore work</p>
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800 dark:text-teal-300">A clearer way to explore work</p>
                                     <h2 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Useful information. Direct applications.</h2>
                                     <div className="mt-6 space-y-3">
                                         {[
@@ -75,7 +76,7 @@ const About = () => {
                                             ["Employer applications", "Follow the original application link to confirm details and apply."],
                                         ].map(([title, description], index) => (
                                             <div key={title} className="flex items-start gap-3 rounded-xl border border-gray-100 bg-white/80 p-3.5 dark:border-gray-800 dark:bg-gray-950/60">
-                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-extrabold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">{String(index + 1).padStart(2, "0")}</span>
+                                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-900 text-xs font-extrabold text-white dark:bg-teal-800">{String(index + 1).padStart(2, "0")}</span>
                                                 <div>
                                                     <p className="text-sm font-bold text-gray-900 dark:text-white">{title}</p>
                                                     <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{description}</p>
@@ -89,16 +90,16 @@ const About = () => {
 
                         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
                             {[
-                                { icon: BriefcaseBusiness, label: "Active job listings", value: stats ? stats.total.toLocaleString() : "Explore opportunities" },
-                                { icon: Compass, label: "Hiring companies", value: stats ? stats.distinctCompanies.toLocaleString() : "Across industries" },
-                                { icon: MapPin, label: "Based in", value: siteConfig.location },
-                            ].map(({ icon: Icon, label, value }) => (
-                                <div key={label} className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
-                                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                            { icon: BriefcaseBusiness, label: "Active job listings", value: stats ? stats.total.toLocaleString() : "Explore opportunities", color: "bg-blue-900" },
+                            { icon: Compass, label: "Hiring companies", value: stats ? stats.distinctCompanies.toLocaleString() : "Across industries", color: "bg-teal-900" },
+                            { icon: MapPin, label: "Based in", value: siteConfig.location, color: "bg-emerald-900" },
+                            ].map(({ icon: Icon, label, value, color }) => (
+                                <div key={label} className={`${color} rounded-2xl border border-white/20 p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}>
+                                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white">
                                         <Icon className="h-5 w-5" />
                                     </div>
-                                    <p className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-white">{value}</p>
-                                    <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</p>
+                                    <p className="text-xl font-extrabold tracking-tight text-white">{value}</p>
+                                    <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/75">{label}</p>
                                 </div>
                             ))}
                         </div>
@@ -108,7 +109,7 @@ const About = () => {
                 <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 sm:px-6 lg:grid-cols-[1.2fr_0.8fr]">
                     <section className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-xl shadow-slate-900/[0.04] dark:border-gray-800 dark:bg-gray-900 sm:p-8">
                         <div className="mb-5 flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 text-white"><Compass className="h-5 w-5" /></div>
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-white"><Compass className="h-5 w-5" /></div>
                             <div>
                                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-600 dark:text-teal-300">Our approach</p>
                                 <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">How we work</h2>
@@ -139,7 +140,7 @@ const About = () => {
 
                     <section className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-xl shadow-slate-900/[0.04] dark:border-gray-800 dark:bg-gray-900 sm:p-8" aria-labelledby="about-faqs">
                         <div className="mb-5 flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white"><ShieldCheck className="h-5 w-5" /></div>
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-800 text-white"><ShieldCheck className="h-5 w-5" /></div>
                             <div>
                                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-600 dark:text-teal-300">Good to know</p>
                                 <h2 id="about-faqs" className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Frequently asked</h2>

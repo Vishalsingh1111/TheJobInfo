@@ -87,7 +87,7 @@ export const AutoBlogImageCompact = ({ title, category, index }) => {
 
 export const SkeletonBlogCard = () => (
     <>
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-800 overflow-hidden flex flex-col shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,42,0.14)]">
             <div
                 className="relative bg-gray-200 dark:bg-gray-800"
                 style={{ minHeight: '176px' }}
@@ -147,7 +147,7 @@ const BlogCard = ({ blog, index, onClick, variant }) => {
             : '';
         const gradient = GUIDE_GRADIENTS[index % GUIDE_GRADIENTS.length];
         return (
-            <button type="button" onClick={onClick} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-900">
+            <button type="button" onClick={onClick} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,42,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-900">
                 <div className={`relative flex min-h-[155px] flex-col justify-between overflow-hidden bg-gradient-to-br ${gradient} p-4 text-white`}>
                     {blog.imageUrl && <img width="640" height="360" src={blog.imageUrl} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
                     <div aria-hidden="true" className={`absolute inset-0 ${blog.imageUrl ? 'bg-gradient-to-br from-slate-950/55 via-slate-950/15 to-slate-950/60' : ''}`} />
@@ -175,7 +175,7 @@ const BlogCard = ({ blog, index, onClick, variant }) => {
 
     return (
         <div onClick={onClick} className="group cursor-pointer h-full">
-            <div className="relative h-full bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-xl hover:border-transparent transition-all duration-300 hover:-translate-y-1 flex flex-col">
+            <div className="relative h-full bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-800 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.08)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.14)] hover:border-transparent transition-all duration-300 hover:-translate-y-1 flex flex-col">
 
                 {/* Image Panel */}
                 <div

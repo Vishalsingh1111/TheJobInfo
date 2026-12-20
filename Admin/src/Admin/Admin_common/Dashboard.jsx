@@ -326,9 +326,9 @@ function AdminDashboard() {
                                 <button type="button" onClick={() => setSelectedContent(selection)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">Manage</button>
                             </div>
                             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                                <div className="rounded-xl bg-emerald-50 p-2 dark:bg-emerald-950/30"><strong className="block text-lg text-emerald-700 dark:text-emerald-300">{published}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Published</span></div>
-                                <div className="rounded-xl bg-amber-50 p-2 dark:bg-amber-950/30"><strong className="block text-lg text-amber-700 dark:text-amber-300">{needsReview}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Needs review</span></div>
-                                <div className="rounded-xl bg-blue-50 p-2 dark:bg-blue-950/30"><strong className="block text-lg text-blue-700 dark:text-blue-300">{scheduled}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Scheduled</span></div>
+                                <div className="rounded-xl border border-transparent bg-emerald-50 p-2 dark:border-gray-800 dark:bg-gray-900"><strong className="block text-lg text-emerald-700 dark:text-emerald-300">{published}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Published</span></div>
+                                <div className="rounded-xl border border-transparent bg-amber-50 p-2 dark:border-gray-800 dark:bg-gray-900"><strong className="block text-lg text-amber-700 dark:text-amber-300">{needsReview}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Needs review</span></div>
+                                <div className="rounded-xl border border-transparent bg-blue-50 p-2 dark:border-gray-800 dark:bg-gray-900"><strong className="block text-lg text-blue-700 dark:text-blue-300">{scheduled}</strong><span className="text-[11px] text-slate-500 dark:text-gray-400">Scheduled</span></div>
                             </div>
                         </article>;
                     })}
@@ -414,7 +414,7 @@ function AdminDashboard() {
                                     <button
                                         key={i}
                                         onClick={item.action}
-                                        className="w-full flex items-center gap-4 rounded-xl border border-slate-200/80 p-4 text-left transition-all hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-sm dark:border-gray-800 dark:hover:border-blue-800 dark:hover:bg-blue-950/20 group"
+                                        className="group w-full flex items-center gap-4 rounded-xl border border-slate-200/80 bg-white p-4 text-left transition-all hover:border-slate-300 hover:bg-slate-50 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:hover:bg-gray-800"
                                     >
                                         <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}>
                                             <Icon className="w-4.5 h-4.5 text-white" />
@@ -432,8 +432,8 @@ function AdminDashboard() {
                 </div>
 
                 {/* ── Platform summary strip ── */}
-                <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-sky-700 p-6 shadow-lg shadow-blue-900/10">
-                    <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/75">Platform overview</p>
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Platform overview</p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                         {[
                             { value: stats.jobs.total, label: 'Total Jobs', icon: Briefcase },
@@ -442,10 +442,10 @@ function AdminDashboard() {
                         ].map((item, i) => {
                             const Icon = item.icon;
                             return (
-                                <div key={i} className="bg-white/15 backdrop-blur rounded-xl p-4 text-center">
-                                    <Icon className="w-5 h-5 text-white/80 mx-auto mb-2" />
-                                    <p className="text-2xl font-bold text-white">{item.value}</p>
-                                    <p className="text-xs text-white/70 mt-0.5">{item.label}</p>
+                                <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-gray-800 dark:bg-gray-900">
+                                    <Icon className="mx-auto mb-2 h-5 w-5 text-blue-600 dark:text-blue-400" />
+                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{item.value}</p>
+                                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{item.label}</p>
                                 </div>
                             );
                         })}

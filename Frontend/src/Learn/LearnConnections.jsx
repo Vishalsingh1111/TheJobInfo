@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import PropTypes from "prop-types";
-import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Clock3, FileText, Map, MapPin, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Clock3, FileText, Map, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { learnApiBaseUrl } from "./learnApi";
+import Jobcard from "../components/Jobs/Jobscard";
 import "./LearnConnections.css";
 
 const resourceError = (error) => error.response?.data?.error || "Learning resources are temporarily unavailable.";
@@ -49,7 +50,7 @@ function CompactHub({ roadmap, sheets }) {
 CompactHub.propTypes = { roadmap: PropTypes.object, sheets: PropTypes.arrayOf(PropTypes.object) };
 
 function ShowcaseHub({ roadmap, sheets }) {
-    const featuredSheets = sheets.slice(0, 3);
+    const featuredSheets = sheets.slice(0, 4);
     return <section className="job-learning-showcase" aria-labelledby="job-learning-heading">
         <div className="job-learning-showcase__heading">
             <div>
@@ -78,7 +79,7 @@ function ShowcaseHub({ roadmap, sheets }) {
                     </div>}
                 </div>
                 <Link className="job-learning-roadmap__action" to={roadmap?.slug ? `/roadmap/${roadmap.slug}` : "/learn/roadmaps"}>
-                    <span>{roadmap ? "View featured roadmap" : "Browse roadmaps"}</span><ArrowUpRight size={17} />
+                    <span>{roadmap ? "Start featured roadmap" : "Browse roadmaps"}</span><ArrowUpRight size={17} />
                 </Link>
             </article>
             <article className="job-learning-sheets">
@@ -135,6 +136,7 @@ export function LearnJobsSection({
     relatedLabel = "",
     relatedJobCount,
 }) {
+    const navigate = useNavigate();
     const currentJobs = Array.isArray(jobs) ? jobs.slice(0, 8) : [];
     const matchedCount = Number.isFinite(relatedJobCount)
         ? Math.min(currentJobs.length, Math.max(0, relatedJobCount))
@@ -150,26 +152,13 @@ export function LearnJobsSection({
             </div>
             <Link to="/Job-Portal" className="learn-opportunities__all"><span>{currentJobs.length ? `${currentJobs.length} openings` : "Explore opportunities"}</span><ArrowRight size={15} /></Link>
         </div>
-        {currentJobs.length ? <div className="learn-opportunities__grid">
-            {currentJobs.map((job, index) => <Link key={job._id || job.slug} to={`/jobdetail/${job.slug || job._id}`} className="learn-opportunity-card" style={{ "--card-index": index }}>
-                <span className="learn-opportunity-card__top">
-                    <span className="learn-opportunity-card__index">{String(index + 1).padStart(2, "0")}</span>
-                    <span className={`learn-opportunity-card__match${job.relevance === "matched" ? " is-matched" : ""}`}>
-                        <Sparkles size={12} /> {job.relevance === "matched"
-                            ? label && !label.toLowerCase().startsWith("your ") ? `${label} match` : "Skill match"
-                            : job.relevance === "more-openings" ? "More openings" : "Open role"}
-                    </span>
-                </span>
-                <span className="learn-opportunity-card__main">
-                    <span className="learn-opportunity-card__icon">{(job.company || "J").slice(0, 1).toUpperCase()}</span>
-                    <span className="learn-opportunity-card__body"><strong>{job.title}</strong><small>{job.company || "Hiring company"}</small></span>
-                    <ArrowUpRight className="learn-opportunity-card__arrow" size={18} />
-                </span>
-                <span className="learn-opportunity-card__footer">
-                    <span><MapPin size={13} /> {job.city || job.location || "Location not listed"}</span>
-                    <span><BriefcaseBusiness size={13} /> {job.level || job.jobType || "Opportunity"}</span>
-                </span>
-            </Link>)}
+        {currentJobs.length ? <div className="learn-opportunities__grid fresher-card-grid">
+            {currentJobs.map((job, index) => <Jobcard
+                key={job._id || job.slug}
+                item={job}
+                index={index}
+                onClick={() => navigate(`/jobdetail/${job.slug || job._id}`)}
+            />)}
         </div> : <div className="learn-opportunities__empty">
             <span className="learn-opportunities__empty-icon"><BriefcaseBusiness size={20} /></span>
             <p>No current listings are available right now. Check back soon for new opportunities.</p>

@@ -128,15 +128,15 @@ export default function BlogPage() {
 
                     {error && !loading && <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-600 dark:border-red-900 dark:bg-gray-900">{error}<button onClick={() => fetchBlogs(1)} className="ml-3 font-bold underline">Try again</button></div>}
 
-                    <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-7">
-                        <section className="min-w-0 space-y-5 lg:col-span-8" aria-label="Interview Articles">
+                    <div className="grid items-start gap-5 lg:grid-cols-12">
+                        <section className="min-w-0 space-y-5 lg:col-span-9" aria-label="Interview Articles">
                             {loading ? (
-                                <div className="grid gap-4 sm:grid-cols-2">{[...Array(5)].map((_, index) => <SkeletonBlogCard key={index} />)}</div>
+                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[...Array(6)].map((_, index) => <SkeletonBlogCard key={index} />)}</div>
                             ) : !error && !blogs.length ? (
                                 <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center dark:border-gray-800 dark:bg-gray-900"><BookOpen className="mx-auto mb-3 h-10 w-10 text-slate-300" /><h2 className="font-bold text-slate-900 dark:text-white">No articles found</h2><p className="mt-1 text-sm text-slate-500">Try a different topic or search.</p></div>
                             ) : featured ? (
                                 <>
-                                    <button type="button" onClick={() => go(featured.slug)} className="grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900 md:min-h-[250px] md:grid-cols-2">
+                                    <button type="button" onClick={() => go(featured.slug)} className="grid w-full overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,42,0.14)] dark:border-gray-800 dark:bg-gray-900 md:min-h-[250px] md:grid-cols-2">
                                         <div className="thumbnail-gradient-blue relative flex min-h-56 flex-col justify-between overflow-hidden p-5 text-white sm:p-6">
                                             <div className="absolute -bottom-16 -right-12 h-52 w-52 rounded-full bg-white/15" />
                                             <div className="relative flex items-center justify-between">
@@ -152,7 +152,7 @@ export default function BlogPage() {
                                             <p className="mt-3 text-xs text-slate-500 dark:text-gray-400">By {featured.author || 'TheJobInfo Team'} · {featured.readTime || 8} min read</p>
                                         </div>
                                     </button>
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                         {remaining.map((blog, index) => <BlogCard key={blog._id} blog={blog} index={index + 1} variant="guide" onClick={() => go(blog.slug)} />)}
                                     </div>
                                 </>
@@ -165,7 +165,7 @@ export default function BlogPage() {
                             </nav>}
                         </section>
 
-                        <aside className="space-y-4 lg:col-span-4">
+                        <aside className="space-y-4 lg:col-span-3">
                             <SocialFollowCard />
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
                                 <h2 className="mb-3 text-base font-extrabold text-slate-900 dark:text-white">Popular articles</h2>

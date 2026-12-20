@@ -52,18 +52,28 @@ test("getDailyVisitors returns the latest daily totals", async () => {
     }
 });
 
-test("getTotalVisitors sums all recorded daily visitor counts", async () => {
+test("getTotalVisitors returns all-time and current-day visitor totals", async () => {
     const originalAggregate = VisitorCount.aggregate;
     let pipeline;
     VisitorCount.aggregate = async (value) => {
         pipeline = value;
-        return [{ _id: null, total: 42 }];
+        return [{ _id: null, total: 42, today: 3 }];
     };
     const response = createResponse();
     try {
         await getTotalVisitors({}, response);
-        assert.deepEqual(pipeline, [{ $group: { _id: null, total: { $sum: "$count" } } }]);
-        assert.deepEqual(response.body, { totalVisitors: 42 });
+        assert.deepEqual(pipeline, [{
+            $group: {
+                _id: null,
+                total: { $sum: "$count" },
+                today: {
+                    $sum: {
+                        $cond: [{ $eq: ["$date", new Date().toISOString().slice(0, 10)] }, "$count", 0],
+                    },
+                },
+            },
+        }]);
+        assert.deepEqual(response.body, { totalVisitors: 42, todayVisitors: 3 });
     } finally {
         VisitorCount.aggregate = originalAggregate;
     }

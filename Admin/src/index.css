@@ -29,6 +29,12 @@ body {
   font-family: var(--app-font);
 }
 
+html.dark body,
+html.dark #root,
+html.dark .admin-theme {
+  background-color: #050505 !important;
+}
+
 .admin-theme {
   min-height: 100vh;
   background: var(--color-page);
@@ -41,10 +47,9 @@ body {
 }
 
 html.dark .admin-theme [class*="dark:bg-gray-950"],
-html.dark .admin-theme [class*="dark:bg-slate-950"],
-html.dark .admin-theme [class*="dark:bg-blue-950"],
-html.dark .admin-theme [class*="dark:bg-sky-950"] {
-  background-color: var(--color-page) !important;
+html.dark .admin-theme [class*="dark:bg-slate-950"] {
+  background-color: #050505 !important;
+  background-image: none !important;
 }
 
 .admin-theme [class*="bg-gradient"] {
@@ -91,11 +96,37 @@ html.dark .admin-theme [class*="dark:bg-sky-950"] {
   background-color: var(--color-surface);
 }
 
+html.dark .admin-theme [class~="bg-white"],
+html.dark .admin-theme [class*="dark:bg-gray-900"],
+html.dark .admin-theme [class*="dark:bg-slate-900"],
+html.dark .admin-theme [class*="dark:bg-gray-800"],
+html.dark .admin-theme [class*="dark:bg-slate-800"],
+html.dark .admin-theme [class*="dark:bg-emerald-950"],
+html.dark .admin-theme [class*="dark:bg-amber-950"],
+html.dark .admin-theme [class*="dark:bg-blue-950"],
+html.dark .admin-theme [class*="dark:bg-sky-950"],
+html.dark .admin-theme [class*="dark:bg-violet-950"] {
+  background-color: #151515 !important;
+  background-image: none !important;
+}
+
 html.dark .admin-theme [class*="dark:bg-gray-800"],
 html.dark .admin-theme [class*="dark:bg-slate-800"],
 html.dark .admin-theme [class*="dark:bg-gray-700"],
 html.dark .admin-theme [class*="dark:bg-slate-700"] {
-  background-color: var(--color-surface-muted);
+  background-color: #151515 !important;
+  background-image: none !important;
+}
+
+html.dark .admin-theme [class*="dark:bg-gray-700"],
+html.dark .admin-theme [class*="dark:bg-slate-700"] {
+  background-color: #222222 !important;
+}
+
+html.dark .admin-theme article,
+html.dark .admin-theme [class*="rounded-"][class*="dark:bg-"] {
+  background-color: #151515 !important;
+  background-image: none !important;
 }
 
 .admin-theme [class*="border-slate-"],

@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsentNotice from './components/ConsentNotice';
 import refreshCurrentPage from './components/Common/refreshCurrentPage';
+import './components/Common/PublicInfoPages.css';
 
 const Home = lazy(() => import('../src/Home/Home'));
 const About = lazy(() => import('./components/Common/Whatweoffer'));
@@ -27,6 +28,7 @@ const FresherJobs = lazy(() => import('./components/Jobs/Fresherjob'));
 const ExperiencedJobs = lazy(() => import('./components/Jobs/Experiencedjob'));
 const InternshipJobs = lazy(() => import('./components/Jobs/Internship'));
 const LearnPage = lazy(() => import('./Learn/LearnPage'));
+const SavedJobs = lazy(() => import('./components/Jobs/SavedJobs'));
 function SeoRoute({ children, ...metadata }) {
   useSeo(metadata);
   return children;
@@ -102,41 +104,38 @@ function EditorialPolicy() {
     <div>
       <SeoRoute title="Editorial Policy" description="How TheJobInfo reviews job listings and career guidance." />
       <Navbar />
-      <main className="min-h-screen bg-[#f3f8fb] pb-16 pt-20 dark:bg-slate-950">
-        <header className="page-hero-enter relative isolate overflow-hidden border-b border-blue-100/80 bg-[#f3f8fb] dark:border-gray-800 dark:bg-gray-950">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <span className="inline-flex rounded-full border border-blue-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:border-blue-800 dark:bg-slate-900/80 dark:text-blue-300">Our standards</span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-gray-950 dark:text-white sm:text-5xl">Editorial <span className="bg-gradient-to-r from-blue-600 to-emerald-600 bg-clip-text text-transparent">policy</span></h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">How we publish job information and career guidance—and how readers can report an issue.</p>
+      <main className="public-page policy-page editorial-page">
+        <header className="public-page__hero policy-page__hero page-hero-enter">
+          <div className="public-page__hero-inner policy-page__hero-inner">
+            <span className="public-page__eyebrow">Our standards</span>
+            <h1>Editorial <em>policy</em></h1>
+            <p>Last reviewed: 31 October 2026</p>
           </div>
         </header>
-        <div className="mx-auto grid min-w-0 max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-          <aside className="h-fit min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:sticky lg:top-24">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">Our approach</p>
-            <nav aria-label="Editorial policy sections" className="flex min-w-0 gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-              {editorialStandards.map(({ title }, index) => (
-                <a key={title} href={`#editorial-standard-${index}`} className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:bg-blue-950/40 dark:hover:text-blue-300">{title}</a>
-              ))}
+        <div className="public-page__container public-page__body policy-page__body">
+          <aside className="public-page__card policy-toc">
+            <p className="policy-toc__label">On this page</p>
+            <nav aria-label="Editorial policy sections">
+              {editorialStandards.map(({ title }, index) => <a key={title} href={`#editorial-standard-${index}`}>{title}</a>)}
             </nav>
-            <div className="mt-5 rounded-xl bg-blue-50 p-4 dark:bg-blue-950/30">
-              <p className="text-sm font-bold text-gray-900 dark:text-white">Reader feedback matters</p>
-              <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-300">Tell us when a listing needs an update or a guide needs correction.</p>
-              <Link to="/Contact" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-blue-700 hover:underline dark:text-blue-300">Contact us <span aria-hidden="true">→</span></Link>
-            </div>
           </aside>
-          <article className="min-w-0 space-y-5">
+          <article className="editorial-page__sections">
             {editorialStandards.map(({ title, text }, index) => (
-              <section key={title} id={`editorial-standard-${index}`} className="scroll-mt-28 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900 sm:p-7">
-                <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-sm font-extrabold text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">{title}</h2>
-                    <p className="mt-3 text-sm leading-7 text-gray-600 dark:text-gray-300 sm:text-base">{text}</p>
-                  </div>
+              <section key={title} id={`editorial-standard-${index}`} className="public-page__card policy-card">
+                <span className="policy-card__number">{String(index + 1).padStart(2, "0")}</span>
+                <div className="policy-card__content">
+                  <h2>{title}</h2>
+                  <p>{text}</p>
                 </div>
               </section>
             ))}
-            <p className="px-1 pt-1 text-sm text-gray-500 dark:text-gray-400">Last reviewed: 31 October 2026</p>
+            <section className="policy-cta">
+              <h2>Questions about this policy?</h2>
+              <p>Tell us if a listing needs an update or a guide needs correction.</p>
+              <div className="policy-cta__actions">
+                <Link className="public-page__button" to="/Contact">Contact us <span aria-hidden="true">→</span></Link>
+              </div>
+            </section>
           </article>
         </div>
       </main>
@@ -221,6 +220,8 @@ const App = () => {
               <Route path='/Fresher-Jobs' element={<SeoRoute title="Fresher Jobs"><FresherJobs /></SeoRoute>} />
               <Route path='/Experienced-Jobs' element={<SeoRoute title="Experienced Jobs"><ExperiencedJobs /></SeoRoute>} />
               <Route path='/Internships' element={<SeoRoute title="Internships"><InternshipJobs /></SeoRoute>} />
+              <Route path='/saved-jobs' element={<SeoRoute title="Saved Jobs"><SavedJobs /></SeoRoute>} />
+              <Route path='/saved' element={<Navigate to="/saved-jobs" replace />} />
               <Route path='/jobdetail/:slug' element={<BlogDetail />} />
               <Route path='/privacy-policy' element={<SeoRoute title="Privacy Policy"><PrivacyPolicy /></SeoRoute>} />
               <Route path='/terms' element={<SeoRoute title="Terms"><TermsAndConditions /></SeoRoute>} />

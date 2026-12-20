@@ -11,7 +11,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>
 
 
-    <div className='dark:bg-slate-900 dark:text-white bg-white'>
+    <div className='dark:bg-gray-950 dark:text-white bg-white'>
       <App />
     </div>
 

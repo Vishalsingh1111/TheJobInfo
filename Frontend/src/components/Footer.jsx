@@ -1,14 +1,44 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ChevronRight, Facebook, Globe, Instagram, Mail, Send, Youtube } from 'lucide-react';
-import toast from 'react-hot-toast';
+import axios from 'axios';
+import {
+    ArrowUp,
+    ChevronRight,
+    Globe2,
+    Heart,
+    Mail,
+    Send,
+} from 'lucide-react';
+import { FaFacebookF, FaInstagram, FaTelegramPlane, FaYoutube } from 'react-icons/fa';
 import { baseUrl } from '../Baseurl';
 import { siteConfig } from '../siteConfig';
 
+const jobLinks = [
+    ['Trending Jobs', '/Job-Portal'],
+    ['Job for fresher', '/Fresher-Jobs'],
+    ['Job for Experienced', '/Experienced-Jobs'],
+    ['Internship', '/Internships'],
+];
+
+const resourceLinks = [
+    ['Roadmaps', '/learn/roadmaps'],
+    ['Cheat Sheets', '/cheatsheet'],
+];
+
+const companyLinks = [
+    ['About Us', '/About'],
+    ['Contact', '/Contact'],
+    ['Terms of Use', '/terms'],
+    ['Editorial Policy', '/Editorial-Policy'],
+    ['Privacy Policy', '/privacy-policy'],
+];
+
 function Footer() {
-    const [email, setEmail] = useState('');
     const [showScrollTop, setShowScrollTop] = useState(false);
+    const [newsletterEmail, setNewsletterEmail] = useState('');
+    const [newsletterStatus, setNewsletterStatus] = useState(null);
+    const [subscriberCount, setSubscriberCount] = useState(null);
+    const [subscriberCountError, setSubscriberCountError] = useState(false);
 
     useEffect(() => {
         const onScroll = () => setShowScrollTop(window.scrollY > 450);
@@ -16,31 +46,62 @@ function Footer() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    const handleSubmit = async (event) => {
+    useEffect(() => {
+        let isMounted = true;
+
+        axios.get(`${baseUrl}/newslatter/count`)
+            .then(({ data }) => {
+                const count = Number(data?.count);
+                if (!Number.isSafeInteger(count) || count < 0) {
+                    throw new Error('The newsletter subscriber count response was invalid.');
+                }
+                if (isMounted) setSubscriberCount(count);
+            })
+            .catch((error) => {
+                if (!isMounted) return;
+                console.error('Could not load newsletter subscriber count:', error);
+                setSubscriberCountError(true);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const handleNewsletterSubmit = async (event) => {
         event.preventDefault();
+        setNewsletterStatus(null);
+
         try {
-            const { data } = await axios.post(`${baseUrl}/newslatter/subscribe`, { email });
-            toast.success(data.message || 'Thanks for subscribing!');
-            setEmail('');
+            const { data } = await axios.post(`${baseUrl}/newslatter/subscribe`, {
+                email: newsletterEmail.trim(),
+            });
+            setNewsletterStatus({
+                type: 'success',
+                message: data?.message || 'Thanks for subscribing!',
+            });
+            setNewsletterEmail('');
+            setSubscriberCount((count) => (count === null ? count : count + 1));
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Subscription failed. Please try again.');
+            setNewsletterStatus({
+                type: 'error',
+                message: error.response?.data?.message || 'Unable to subscribe right now. Please try again.',
+            });
         }
     };
 
-    const servicesLinks = [
-        ['Trending Jobs', '/Job-Portal'],
-        ['Job for fresher', '/Fresher-Jobs'],
-        ['Job for Experienced', '/Experienced-Jobs'],
-        ['Internship', '/Internships'],
-        ['Interview Guide', '/interview-guides'],
-    ];
-    const informationLinks = [
-        ['About Us', '/About'],
-        ['Contact', '/Contact'],
-        ['Terms of Use', '/terms'],
-        ['Editorial Policy', '/Editorial-Policy'],
-        ['Privacy Policy', '/privacy-policy'],
-    ];
+    const socialLinks = [
+        { label: 'Telegram', href: siteConfig.telegram, Icon: FaTelegramPlane },
+        { label: 'Instagram', href: siteConfig.instagram, Icon: FaInstagram },
+        { label: 'Facebook', href: siteConfig.facebook, Icon: FaFacebookF },
+        { label: 'YouTube', href: siteConfig.youtube, Icon: FaYoutube },
+    ].filter(({ href, label }) => href || label === 'YouTube');
+
+    const formattedSubscriberCount = subscriberCount === null
+        ? (subscriberCountError ? 'Unavailable' : '—')
+        : subscriberCount >= 10000
+            ? `${Math.floor(subscriberCount / 1000)}K+`
+            : subscriberCount.toLocaleString();
 
     return (
         <>
@@ -49,9 +110,9 @@ function Footer() {
                     type="button"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     aria-label="Scroll to top"
-                    className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-teal-600 text-white shadow-lg transition hover:-translate-y-1 hover:bg-teal-500"
+                    className="site-footer__scroll-top"
                 >
-                    <ArrowUp className="h-5 w-5" />
+                    <ArrowUp aria-hidden="true" />
                 </button>
             )}
             <footer className="site-footer">
@@ -59,21 +120,23 @@ function Footer() {
                     <div className="site-footer__main">
                         <div className="site-footer__brand">
                             <Link to="/" className="site-footer__wordmark">THEJOBINFO</Link>
-                            <p className="site-footer__description">Your ultimate destination for interview preparation, coding practice, and career growth in tech.</p>
+                            <p className="site-footer__description">
+                                Your ultimate destination for interview preparation, coding practice, and career growth in tech.
+                            </p>
                             <a className="site-footer__email" href={`mailto:${siteConfig.email}`}>
                                 <span className="site-footer__contact-icon"><Mail aria-hidden="true" /></span>
-                                {siteConfig.email}
+                                <strong>{siteConfig.email}</strong>
                             </a>
                             <a className="site-footer__website" href={siteConfig.url} target="_blank" rel="noopener noreferrer">
-                                <span className="site-footer__contact-icon"><Globe aria-hidden="true" /></span>
-                                {siteConfig.url.replace(/\/$/, '')}
+                                <span className="site-footer__contact-icon"><Globe2 aria-hidden="true" /></span>
+                                <span>{siteConfig.url.replace(/^https?:\/\//, '')}</span>
                             </a>
                         </div>
 
                         <nav className="site-footer__nav" aria-label="Services">
                             <h2 className="site-footer__heading">Services</h2>
                             <ul>
-                                {servicesLinks.map(([label, href]) => (
+                                {jobLinks.map(([label, href]) => (
                                     <li key={href}>
                                         <Link to={href}><ChevronRight aria-hidden="true" />{label}</Link>
                                     </li>
@@ -84,7 +147,7 @@ function Footer() {
                         <nav className="site-footer__nav" aria-label="Company">
                             <h2 className="site-footer__heading">Company</h2>
                             <ul>
-                                {informationLinks.map(([label, href]) => (
+                                {companyLinks.map(([label, href]) => (
                                     <li key={href}>
                                         <Link to={href}><ChevronRight aria-hidden="true" />{label}</Link>
                                     </li>
@@ -92,56 +155,92 @@ function Footer() {
                             </ul>
                         </nav>
 
-                        <section className="site-footer__newsletter" aria-labelledby="footer-newsletter-title">
-                            <h2 id="footer-newsletter-title" className="site-footer__heading">Newsletter</h2>
+                        <nav className="site-footer__nav" aria-label="Resources">
+                            <h2 className="site-footer__heading">Resources</h2>
+                            <ul>
+                                {resourceLinks.map(([label, href]) => (
+                                    <li key={href}>
+                                        <Link to={href}><ChevronRight aria-hidden="true" />{label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+
+                        <section className="site-footer__newsletter" aria-labelledby="site-footer-newsletter-title">
+                            <h2 className="site-footer__heading" id="site-footer-newsletter-title">Newsletter</h2>
                             <p>Subscribe to get the latest updates, coding tips, and interview preparation resources.</p>
-                            <form onSubmit={handleSubmit}>
-                                <label className="sr-only" htmlFor="footer-email">Your email address</label>
-                                <div className="site-footer__email-field">
+                            <form onSubmit={handleNewsletterSubmit}>
+                                <label className="site-footer__email-field">
                                     <Mail aria-hidden="true" />
                                     <input
-                                        id="footer-email"
                                         type="email"
-                                        value={email}
-                                        onChange={event => setEmail(event.target.value)}
-                                        placeholder="Enter your email"
+                                        name="email"
                                         autoComplete="email"
+                                        maxLength={254}
+                                        placeholder="Enter your email"
+                                        aria-label="Email address"
                                         required
+                                        value={newsletterEmail}
+                                        onChange={(event) => setNewsletterEmail(event.target.value)}
                                     />
-                                </div>
+                                </label>
                                 <div className="site-footer__newsletter-actions">
-                                    <button type="submit">Subscribe <Send aria-hidden="true" /></button>
-                                    <span className="site-footer__subscriber-count"><strong>10K+</strong><small>SUBSCRIBERS</small></span>
+                                    <button type="submit">
+                                        Subscribe <Send aria-hidden="true" />
+                                    </button>
+                                    <div
+                                        className="site-footer__subscriber-count"
+                                        title={subscriberCountError ? 'Subscriber count is currently unavailable.' : undefined}
+                                    >
+                                        <strong>{formattedSubscriberCount}</strong>
+                                        <small>SUBSCRIBERS</small>
+                                    </div>
                                 </div>
                             </form>
+                            {newsletterStatus && (
+                                <p
+                                    className={`site-footer__newsletter-feedback site-footer__newsletter-feedback--${newsletterStatus.type}`}
+                                    role={newsletterStatus.type === 'error' ? 'alert' : 'status'}
+                                >
+                                    {newsletterStatus.message}
+                                </p>
+                            )}
                         </section>
+
+
                     </div>
 
                     <div className="site-footer__bottom">
                         <div className="site-footer__bottom-main">
                             <div className="site-footer__legal">
-                                <p>© 2026 THEJOBINFO All rights reserved.</p>
-                                <p>Made with <span aria-label="love">♥</span> for aspiring developers</p>
+                                <p>© {new Date().getFullYear()} THEJOBINFO All rights reserved.</p>
+                                <p>Made with <Heart aria-label="love" /> for aspiring developers</p>
                             </div>
                             <div className="site-footer__follow">
                                 <span>Follow us:</span>
-                                <div className="site-footer__socials" aria-label="Follow TheJobInfo">
-                                    <a href="https://t.me/dcoder75" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-                                        <Send aria-hidden="true" />
-                                    </a>
-                                    <a href="https://www.instagram.com/the.jobinfo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                                        <Instagram aria-hidden="true" />
-                                    </a>
-                                    <a href="https://www.facebook.com/profile.php?id=61585880087988" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                                        <Facebook aria-hidden="true" />
-                                    </a>
-                                    <a href="https://www.youtube.com/@d-coder1898" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                                        <Youtube aria-hidden="true" />
-                                    </a>
+                                <div className="site-footer__socials">
+                                    {socialLinks.map(({ label, href, Icon }) => (
+                                        href
+                                            ? (
+                                                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                                                    <Icon aria-hidden="true" />
+                                                </a>
+                                            )
+                                            : (
+                                                <span
+                                                    key={label}
+                                                    className="site-footer__social-unlinked"
+                                                    title="YouTube channel link is not configured"
+                                                    aria-label="YouTube logo; channel link not configured"
+                                                >
+                                                    <Icon aria-hidden="true" />
+                                                </span>
+                                            )
+                                    ))}
                                 </div>
                             </div>
                         </div>
-                        <div className="site-footer__trust" aria-label="Our commitments">
+                        <div className="site-footer__trust">
                             <span>Job information and career guidance</span>
                             <span>No candidate application fees charged by this site</span>
                             <span>Listings can change; confirm with employers</span>

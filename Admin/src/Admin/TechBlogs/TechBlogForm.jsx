@@ -452,23 +452,23 @@ export default function JobManagement() {
             <div className="container mx-auto max-w-7xl">
 
                 {/* Header */}
-                <div className="bg-gradient-to-r from-blue-600 to-teal-600 dark:from-blue-700 dark:to-teal-700 text-white rounded-2xl p-8 mb-8 shadow-xl">
+                <div className="mb-8 rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                         <div>
-                            <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+                            <h1 className="mb-2 flex items-center gap-3 text-4xl font-bold text-gray-900 dark:text-white">
                                 <Briefcase className="w-10 h-10" />
                                 Job Portal Management
                             </h1>
-                            <p className="text-blue-100 dark:text-blue-200">Manage off-campus drives, fresher jobs & internships</p>
+                            <p className="text-gray-500 dark:text-gray-400">Manage off-campus drives, fresher jobs & internships</p>
                         </div>
                         <div className="flex flex-wrap gap-3 justify-end">
-                            <button onClick={handleRefresh} disabled={refreshing} className="flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-4 py-3 rounded-full font-semibold transition-all">
+                            <button onClick={handleRefresh} disabled={refreshing} className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-3 font-semibold text-slate-700 transition-all hover:bg-slate-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
                                 <RefreshCw className="w-5 h-5" />
                             </button>
-                            <button onClick={exportToCSV} className="flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-full font-semibold hover:scale-105 transition-all backdrop-blur-sm">
+                            <button onClick={exportToCSV} className="flex items-center gap-2 rounded-full bg-slate-100 px-6 py-3 font-semibold text-slate-700 transition-all hover:scale-105 hover:bg-slate-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
                                 <Download className="w-5 h-5" /> Export CSV
                             </button>
-                            <button onClick={handleOpenBulk} className="flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-full font-semibold hover:scale-105 transition-all backdrop-blur-sm border border-white/30">
+                            <button onClick={handleOpenBulk} className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-6 py-3 font-semibold text-slate-700 transition-all hover:scale-105 hover:bg-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
                                 <FileJson className="w-5 h-5" /> Bulk Upload
                             </button>
                             <button onClick={handleAdd} className="flex items-center gap-2 bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 px-6 py-3 rounded-full font-semibold hover:shadow-lg hover:scale-105 transition-all">

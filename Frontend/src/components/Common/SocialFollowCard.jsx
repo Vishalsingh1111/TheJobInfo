@@ -8,29 +8,29 @@ const socialLinks = [
         action: "Join",
         href: siteConfig.telegram,
         icon: Send,
-        className: "bg-sky-500 hover:bg-sky-600 focus-visible:ring-sky-500",
+        className: "bg-[#0EA5E9] text-white hover:bg-sky-500 focus-visible:ring-sky-500",
     },
     {
         label: "Instagram",
         action: "Follow",
         href: siteConfig.instagram,
         icon: Instagram,
-        className: "bg-slate-800 hover:bg-slate-900 focus-visible:ring-slate-500",
+        className: "bg-[#1E293B] text-white hover:bg-slate-900 focus-visible:ring-slate-500",
     },
     {
         label: "YouTube",
         action: "Subscribe",
         href: siteConfig.youtube,
         icon: Youtube,
-        className: "bg-red-600 hover:bg-red-700 focus-visible:ring-red-500",
+        className: "bg-red-800 text-white hover:bg-red-900 focus-visible:ring-red-700",
     },
 ].filter(({ href }) => href);
 
 export default function SocialFollowCard() {
     return (
-        <section className="rounded-2xl border border-gray-100 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-            <h2 className="text-lg font-bold text-gray-800 dark:text-white">Follow us</h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <section className="rounded-[16px] border border-[#E1EEE6] bg-white p-5 shadow-[0_1px_3px_rgba(11,61,46,.05)] dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="text-[17px] font-extrabold text-[#0E1F17] dark:text-white">Follow us</h2>
+            <p className="mt-2 text-[12px] leading-[1.55] text-[#5A6B62] dark:text-gray-400">
                 Get job updates and career tips on our social channels.
             </p>
             <div className="mt-4 space-y-2.5">
@@ -41,7 +41,7 @@ export default function SocialFollowCard() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${action} TheJobInfo on ${label}`}
-                        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${className}`}
+                        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold !text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${className}`}
                     >
                         <span className="flex items-center gap-2">
                             <Icon className="h-4 w-4" />

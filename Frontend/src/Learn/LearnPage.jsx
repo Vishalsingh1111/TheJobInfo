@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import PropTypes from "prop-types";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -7,6 +7,7 @@ import { siteConfig } from "../siteConfig";
 import { useSeo } from "../hooks/useSeo";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import SocialFollowCard from "../components/Common/SocialFollowCard";
 import { LearnJobsSection } from "./LearnConnections";
 import { learnApiBaseUrl } from "./learnApi";
 import "./learn.css";
@@ -16,6 +17,68 @@ const publishedCheatSheets = (sheets) => (Array.isArray(sheets) ? sheets : []).f
 const endpoint = `${learnApiBaseUrl}/api/learn`;
 const publicApi = `${learnApiBaseUrl}/api`;
 const errorText = (error) => error.response?.data?.error || "Learn resources could not be loaded. Please try again.";
+const completionStorageKeys = {
+    cheatSheets: "learn-completed-cheat-sheets",
+};
+const CompletionContext = createContext(null);
+
+function readCompletedResources(storageKey) {
+    try {
+        const saved = localStorage.getItem(storageKey);
+        const parsed = saved ? JSON.parse(saved) : [];
+        return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
+    } catch (storageError) {
+        console.error(`Could not load completion state (${storageKey}):`, storageError);
+        return [];
+    }
+}
+
+function CompletionProvider({ children }) {
+    const [completedCheatSheets, setCompletedCheatSheets] = useState(() => readCompletedResources(completionStorageKeys.cheatSheets));
+    useEffect(() => {
+        try {
+            localStorage.setItem(completionStorageKeys.cheatSheets, JSON.stringify(completedCheatSheets));
+        } catch (storageError) {
+            console.error("Could not save cheat-sheet completion state:", storageError);
+        }
+    }, [completedCheatSheets]);
+    const value = useMemo(() => ({
+        completedCheatSheets,
+        markCheatSheetComplete: (id) => setCompletedCheatSheets((current) => current.includes(id) ? current : [...current, id]),
+    }), [completedCheatSheets]);
+    return <CompletionContext.Provider value={value}>{children}</CompletionContext.Provider>;
+}
+CompletionProvider.propTypes = { children: PropTypes.node };
+
+function useCompletion() {
+    const completion = useContext(CompletionContext);
+    if (!completion) throw new Error("Completion controls must be used within CompletionProvider.");
+    return completion;
+}
+
+const cheatSheetCompletionId = (sheet) => `${sheet.languageSlug || sheet.topic || ""}/${sheet.slug}`;
+function getRoadmapCompletion(phases, checked) {
+    const total = phases.reduce((count, phase) => count + (phase.topics?.length || phase.items?.length || 0), 0);
+    const completed = phases.reduce((count, phase, phaseIndex) => count + (phase.topics || phase.items || []).filter((_, topicIndex) => Boolean(checked[`${phaseIndex}-${topicIndex}`])).length, 0);
+    return { total, completed, isComplete: total > 0 && completed === total };
+}
+
+function isRoadmapComplete(roadmap) {
+    const phases = roadmap.phases?.length ? roadmap.phases : (roadmap.steps || []).map((step) => ({
+        ...step,
+        topics: step.topics?.length ? step.topics : step.items || [],
+    }));
+    let checked = {};
+    try {
+        const saved = localStorage.getItem(`learn-roadmap-${roadmap.slug}`);
+        const parsed = saved ? JSON.parse(saved) : {};
+        checked = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (storageError) {
+        console.error(`Could not read roadmap progress for ${roadmap.slug}:`, storageError);
+        return false;
+    }
+    return getRoadmapCompletion(phases, checked).isComplete;
+}
 const languageTopics = {
     java: ["Basics", "OOP", "Collections", "Strings", "Exceptions", "Multithreading", "Streams", "Spring Boot", "Interview"],
     python: ["Basics", "Data types", "OOP", "Functions", "Collections", "Files", "Exceptions", "Modules", "Interview"],
@@ -112,6 +175,8 @@ function ResourceThumbnail({ title, topic, compact = false }) {
 ResourceThumbnail.propTypes = { title: PropTypes.string, topic: PropTypes.string, compact: PropTypes.bool };
 
 function CheatSheetCard({ sheet }) {
+    const { completedCheatSheets } = useCompletion();
+    const isCompleted = completedCheatSheets.includes(cheatSheetCompletionId(sheet));
     const languageSlug = sheet.languageSlug || sheet.topic || "";
     const hasGeneratedContent = sheet.contentPages?.length > 0;
     const hasImages = sheet.kind === "images" || sheet.pages?.length > 0 ||
@@ -121,7 +186,9 @@ function CheatSheetCard({ sheet }) {
     return <article className="learn-resource-card learn-sheet-card">
         <Link className={`learn-sheet-tile__art learn-sheet-tile__art--${languageSlug}`} to={`/cheatsheet/${languageSlug}/${sheet.slug}`} aria-label={`Open ${sheet.title}`}>
             <span className="learn-sheet-tile__brand">THEJOBINFO</span>
-            {badge && <span className="learn-sheet-tile__badge">{badge}</span>}
+            {isCompleted
+                ? <span className="learn-sheet-tile__badge learn-sheet-tile__badge--completed">Completed</span>
+                : badge && <span className="learn-sheet-tile__badge">{badge}</span>}
             <span className="learn-sheet-tile__copy">
                 <small>{(sheet.languageName || topicLabel(languageSlug)).toUpperCase()}</small>
                 <strong>{sheet.title}</strong>
@@ -156,9 +223,11 @@ CheatSheetCard.propTypes = {
 function RoadmapCard({ roadmap }) {
     const phaseCount = roadmap.phases?.length || roadmap.steps?.length || 0;
     const phaseSegments = Array.from({ length: Math.min(phaseCount, 8) }, (_, index) => index);
+    const isComplete = isRoadmapComplete(roadmap);
     return <Link className="learn-roadmap-tile" to={`/roadmap/${roadmap.slug}`}>
         <span className="learn-roadmap-card__art">
             <small>{String(roadmap.type || "Languages").toUpperCase()} ROADMAP</small>
+            {isComplete && <span className="learn-roadmap-card__status">Completed</span>}
             <span className="learn-roadmap-card__track" aria-hidden="true">{phaseSegments.map((segment) => <i key={segment} />)}</span>
         </span>
         <span className="learn-roadmap-card__body">
@@ -179,6 +248,7 @@ LearnAdSlot.propTypes = { enabled: PropTypes.bool, position: PropTypes.string };
 
 function CheatSheetHomePage({ home, loading, error }) {
     const [query, setQuery] = useState("");
+    const { completedCheatSheets } = useCompletion();
     const navigate = useNavigate();
     const schema = useMemo(() => breadcrumbJsonLd([
         { name: "Home", url: siteConfig.url },
@@ -199,24 +269,24 @@ function CheatSheetHomePage({ home, loading, error }) {
     );
     const allSheets = home?.cheatSheets || [];
     const latest = allSheets.slice(0, 4);
-    const pdfCount = allSheets.filter((sheet) => !sheet.contentPages?.length && sheet.kind !== "images" && !sheet.pages?.length && !sheet.assets?.some((asset) => asset.type === "image")).length;
+    const completedSheetCount = allSheets.filter((sheet) => completedCheatSheets.includes(cheatSheetCompletionId(sheet))).length;
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const weeklyCount = allSheets.filter((sheet) => new Date(sheet.publishedAt || sheet.updatedAt || 0).getTime() >= weekAgo).length;
     const libraryStats = [
         { label: "Languages", count: languages.length, Icon: Map },
         { label: "Cheat sheets", count: home?.totals?.cheatSheets || 0, Icon: BookOpen },
-        { label: "Free PDFs", count: pdfCount, Icon: Download },
-        { label: "Updated weekly", count: weeklyCount, Icon: Check },
+        { label: "Completed sheets", count: `${completedSheetCount}/${allSheets.length}`, Icon: Check },
     ];
     if (loading) return <main className="learn-shell"><div className="learn-loading" role="status">Loading cheat sheets…</div></main>;
     if (error) return <main className="learn-shell"><div className="learn-empty" role="alert">{error}</div></main>;
     return <main className="learn-shell learn-library-page">
         <header className="learn-cheatsheet-hero">
-            <div className="learn-home-hero__copy learn-cheatsheet-hero__copy">
-                <span className="learn-pill learn-cheatsheet-hero__eyebrow"><BookOpen size={15} aria-hidden="true" /> THEJOBINFO LEARN</span>
+            <div className="learn-home-hero__copy learn-roadmap-hero__copy learn-cheatsheet-hero__copy">
+                <LearnBreadcrumb items={[{ label: "Learning Resources", to: "/learn" }]} currentLabel="Cheat Sheets" />
+                <span className="learn-pill learn-cheatsheet-hero__eyebrow"><BookOpen size={15} aria-hidden="true" /> QUICK REFERENCE LEARNING</span>
                 <h1>Cheat sheets for every <em>language</em></h1>
-                <p>Explore AI-generated, page-by-page guides alongside uploaded images and PDFs. Pick a language and open a topic to start reading.</p>
-                <form className="learn-search" onSubmit={(event) => {
+                <p>Explore page-by-page guides alongside uploaded images and PDFs. Choose a language and topic to start reading.</p>
+                <form className="learn-search learn-roadmap-search" role="search" onSubmit={(event) => {
                     event.preventDefault();
                     const match = languages.find((language) => language.name.toLowerCase().includes(normalizedQuery));
                     if (normalizedQuery && match) navigate(`/cheatsheet/${match.slug}`);
@@ -227,13 +297,23 @@ function CheatSheetHomePage({ home, loading, error }) {
                     <button type="submit">Search</button>
                 </form>
             </div>
-            <div className="learn-home-hero__stats learn-cheatsheet-hero__stats" aria-label="Cheatsheet library statistics">
-                {libraryStats.map(({ label, count, Icon }) => <div className="learn-stat" key={label}>
-                    <span className="learn-stat__icon"><Icon size={17} aria-hidden="true" /></span>
-                    <strong>{count}</strong>
-                    <span className="learn-stat__label">{label}</span>
-                </div>)}
-            </div>
+            <aside className="learn-roadmap-summary learn-cheatsheet-summary" aria-label="Cheat-sheet library totals">
+                <div className="learn-roadmap-summary__heading">
+                    <span><BookOpen size={17} aria-hidden="true" /></span>
+                    <strong>Cheat-sheet library totals</strong>
+                </div>
+                <div className="learn-roadmap-home-stats">
+                    {libraryStats.map(({ label, count, Icon }) => <div key={label}>
+                        <span className="learn-roadmap-summary__icon"><Icon size={15} aria-hidden="true" /></span>
+                        <strong>{count}</strong>
+                        <span>{label}</span>
+                    </div>)}
+                </div>
+                <small className="learn-cheatsheet-summary__updated"><Check size={13} aria-hidden="true" /> {weeklyCount} updated this week</small>
+                <div className="learn-roadmap-summary__path" aria-hidden="true">
+                    {Array.from({ length: Math.min(allSheets.length, 6) }, (_, index) => <span key={index} />)}
+                </div>
+            </aside>
         </header>
         <section className="learn-section">
             <div className="learn-section-heading"><div><h2>Choose a language</h2><p>Every sheet is grouped by language and topic.</p></div></div>
@@ -319,15 +399,24 @@ function CheatSheetLibraryPage({ home, loading, error }) {
 CheatSheetLibraryPage.propTypes = { home: PropTypes.object, loading: PropTypes.bool, error: PropTypes.string };
 
 function CheatSheetTopicPage({ topic, data, home, loading, error }) {
+    const { completedCheatSheets } = useCompletion();
     const label = data?.language?.name || topicLabel(topic);
     const sheets = publishedCheatSheets(data?.topics);
+    const completedSheetCount = sheets.filter((sheet) => completedCheatSheets.includes(cheatSheetCompletionId(sheet))).length;
+    const updatedLabel = sheets.length
+        ? new Date(Math.max(...sheets.map((sheet) => new Date(sheet.publishedAt || sheet.updatedAt || 0).getTime()))).toLocaleDateString(undefined, { month: "short", year: "numeric" })
+        : "—";
+    const summaryStats = [
+        [sheets.length, "Topics", BookOpen],
+        [`${completedSheetCount}/${sheets.length}`, "Completed", Check],
+        [updatedLabel, "Updated", Check],
+    ];
     const [selectedTopic, setSelectedTopic] = useState("All");
     const [sortOrder, setSortOrder] = useState("newest");
     const [currentPage, setCurrentPage] = useState(1);
     const topicFilters = data?.language?.tags?.length ? data.language.tags : languageTopics[topic] || [];
     const topics = ["All", ...topicFilters];
     const matchingRoadmap = (home?.roadmaps || []).find((roadmap) => String(roadmap.topic || "").toLowerCase() === topic.toLowerCase());
-    const languageMeta = home?.languages?.find((language) => language.slug === topic);
     useEffect(() => {
         setSelectedTopic("All");
         setSortOrder("newest");
@@ -368,18 +457,34 @@ function CheatSheetTopicPage({ topic, data, home, loading, error }) {
     if (loading) return <main className="learn-shell"><LearnBreadcrumb items={[{ label: "Cheat Sheets", to: "/learn/cheat-sheets" }]} currentLabel={label} /><div className="learn-loading" role="status">Loading {label} cheat sheets…</div></main>;
     if (error) return <main className="learn-shell"><LearnBreadcrumb items={[{ label: "Cheat Sheets", to: "/learn/cheat-sheets" }]} currentLabel={label} /><div className="learn-empty" role="alert">{error}</div></main>;
     return <main className="learn-shell learn-topic-page">
-        <header className="learn-language-hero">
-            <LearnBreadcrumb items={[{ label: "Cheatsheet", to: "/cheatsheet" }]} currentLabel={label} />
-            <div className="learn-language-hero__main">
-                <span className={`learn-language-avatar learn-language-avatar--${topic}`}>{languageMeta?.symbol || data?.language?.symbol || label.slice(0, 1)}</span>
-                <div><h1><em>{label}</em> cheat sheets</h1><p>Pick a topic to read its generated pages, uploaded images, or PDF.</p></div>
+        <header className="learn-library-hero learn-library-hero--roadmaps learn-language-library-hero">
+            <div className="learn-roadmap-hero__copy">
+                <LearnBreadcrumb items={[{ label: "Cheat sheets", to: "/cheatsheet" }]} currentLabel={label} />
+                <span className="learn-pill learn-roadmap-hero__eyebrow"><BookOpen size={15} aria-hidden="true" /> LANGUAGE CHEAT SHEETS</span>
+                <h1><em>{label}</em> cheat sheets</h1>
+                <p>Choose a topic to read its guide, view uploaded images, or open a PDF.</p>
+                <div className="learn-filter-row learn-language-filters learn-language-hero__filters" aria-label="Filter cheat sheets by topic">
+                    {topics.map((item) => <button key={item} type="button" className={selectedTopic === item ? "is-active" : ""} onClick={() => selectTopic(item)}>{item}</button>)}
+                </div>
             </div>
-            <div className="learn-language-stats">
-                {[[sheets.length, "Topics"], [sheets.filter((sheet) => !sheet.contentPages?.length && sheet.kind !== "images" && !sheet.pages?.length && !sheet.assets?.some((asset) => asset.type === "image")).length, "PDFs"], [sheets.length ? new Date(Math.max(...sheets.map((sheet) => new Date(sheet.publishedAt || sheet.updatedAt || 0).getTime()))).toLocaleDateString(undefined, { month: "short", year: "numeric" }) : "—", "Updated"]].map(([value, name]) => <div key={name}><strong>{value}</strong><span>{name}</span></div>)}
-            </div>
+            <aside className="learn-roadmap-summary" aria-label={`${label} cheat-sheet totals`}>
+                <div className="learn-roadmap-summary__heading">
+                    <span><BookOpen size={17} aria-hidden="true" /></span>
+                    <strong>{label} library totals</strong>
+                </div>
+                <div className="learn-roadmap-home-stats">
+                    {summaryStats.map(([value, name, Icon]) => <div key={name}>
+                        <span className="learn-roadmap-summary__icon"><Icon size={15} aria-hidden="true" /></span>
+                        <strong>{value}</strong>
+                        <span>{name}</span>
+                    </div>)}
+                </div>
+                <div className="learn-roadmap-summary__path" aria-hidden="true">
+                    {Array.from({ length: Math.min(sheets.length, 6) }, (_, index) => <span key={index} />)}
+                </div>
+            </aside>
         </header>
         <section className="learn-section">
-            <div className="learn-filter-row learn-language-filters" aria-label="Filter cheat sheets by topic">{topics.map((item) => <button key={item} type="button" className={selectedTopic === item ? "is-active" : ""} onClick={() => selectTopic(item)}>{item}</button>)}</div>
             <div className="learn-sheet-toolbar">
                 <div className="learn-section-heading"><h2>{filteredSheets.length} {filteredSheets.length === 1 ? "topic" : "topics"}</h2></div>
                 <label>Sort: <select value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); setCurrentPage(1); }}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
@@ -408,10 +513,9 @@ CheatSheetTopicPage.propTypes = { topic: PropTypes.string, data: PropTypes.objec
 function RoadmapsPage({ home, loading, error }) {
     const [selectedTopic, setSelectedTopic] = useState("all");
     const [query, setQuery] = useState("");
-    const allRoadmaps = home?.roadmaps || [];
-    const allSheets = publishedCheatSheets(home?.cheatSheets);
+    const allRoadmaps = useMemo(() => home?.roadmaps || [], [home?.roadmaps]);
     const phaseCount = allRoadmaps.reduce((count, roadmap) => count + (roadmap.phases?.length || roadmap.steps?.length || 0), 0);
-    const pdfCount = allSheets.filter((sheet) => !sheet.contentPages?.length && sheet.kind !== "images" && !sheet.pages?.length && !sheet.assets?.some((asset) => asset.type === "image")).length;
+    const completedRoadmapCount = useMemo(() => allRoadmaps.filter(isRoadmapComplete).length, [allRoadmaps]);
     const featuredRoadmap = allRoadmaps[0];
     const schema = useMemo(() => breadcrumbJsonLd([
         { name: "Home", url: siteConfig.url },
@@ -452,7 +556,7 @@ function RoadmapsPage({ home, loading, error }) {
                 <div className="learn-roadmap-home-stats">
                     <div><span className="learn-roadmap-summary__icon"><Map size={15} aria-hidden="true" /></span><strong>{allRoadmaps.length}</strong><span>Roadmaps</span></div>
                     <div><span className="learn-roadmap-summary__icon"><Check size={15} aria-hidden="true" /></span><strong>{phaseCount}</strong><span>Learning phases</span></div>
-                    <div><span className="learn-roadmap-summary__icon"><FileText size={15} aria-hidden="true" /></span><strong>{pdfCount}</strong><span>Free PDF sheets</span></div>
+                    <div><span className="learn-roadmap-summary__icon"><Check size={15} aria-hidden="true" /></span><strong>{completedRoadmapCount}/{allRoadmaps.length}</strong><span>Roadmaps completed</span></div>
                 </div>
                 <div className="learn-roadmap-summary__path" aria-hidden="true">
                     {Array.from({ length: Math.min(phaseCount, 6) }, (_, index) => <span key={index} />)}
@@ -552,12 +656,15 @@ CheatSheetContentPage.propTypes = { sheet: PropTypes.object.isRequired, page: Pr
 
 function CheatSheetPage({ slug, home }) {
     const { language } = useParams();
+    const { completedCheatSheets, markCheatSheetComplete } = useCompletion();
     const [sheet, setSheet] = useState(null);
     const [error, setError] = useState("");
     const [page, setPage] = useState(1);
     const [zoom, setZoom] = useState(50);
+    const [spread, setSpread] = useState(false);
     const [siblings, setSiblings] = useState([]);
     const [shareMessage, setShareMessage] = useState("");
+    const autoCompletionRef = useRef("");
     useEffect(() => {
         let mounted = true;
         axios.get(language ? `${publicApi}/cheatsheets/${language}/${slug}` : `${endpoint}/cheat-sheets/${slug}`)
@@ -574,7 +681,10 @@ function CheatSheetPage({ slug, home }) {
             .catch((requestError) => { if (mounted) setError(errorText(requestError)); });
         return () => { mounted = false; };
     }, [language, slug]);
-    useEffect(() => { setPage(1); }, [slug]);
+    useEffect(() => {
+        setPage(1);
+        autoCompletionRef.current = "";
+    }, [language, slug]);
     useEffect(() => {
         if (!sheet) return undefined;
         let mounted = true;
@@ -603,7 +713,17 @@ function CheatSheetPage({ slug, home }) {
     const contentPages = Array.isArray(sheet?.contentPages) ? sheet.contentPages : [];
     const downloadablePdf = sheet?.pdfUrl || (assetType === "application/pdf" && assetUrl);
     const pageCount = contentPages.length ? contentPages.length + 2 : imagePages.length || sheet?.pageCount || 1;
-    useEffect(() => { setZoom(imagePages.length ? 100 : 50); }, [imagePages.length, slug]);
+    const completionId = sheet ? cheatSheetCompletionId(sheet) : "";
+    const sheetIsCompleted = Boolean(completionId && completedCheatSheets.includes(completionId));
+    const isPdfViewer = Boolean(sheet && assetUrl && assetType !== "image" && !contentPages.length && !imagePages.length);
+    const lastVisiblePage = spread ? Math.min(pageCount, page + 1) : page;
+    useEffect(() => {
+        const sheetMatchesRoute = sheet?.slug === slug && (!language || (sheet.languageSlug || sheet.topic) === language);
+        if (!isPdfViewer || !sheetMatchesRoute || lastVisiblePage < pageCount || autoCompletionRef.current === completionId) return;
+        autoCompletionRef.current = completionId;
+        if (!sheetIsCompleted) markCheatSheetComplete(completionId);
+    }, [completionId, isPdfViewer, language, lastVisiblePage, markCheatSheetComplete, pageCount, sheet, sheetIsCompleted, slug]);
+    useEffect(() => { setZoom(50); setSpread(false); }, [imagePages.length, slug]);
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(window.location.href);
@@ -636,31 +756,33 @@ function CheatSheetPage({ slug, home }) {
         </header>
         <div className="learn-viewer-layout">
             <section className="learn-viewer-panel" aria-label={`${sheet.title} viewer`}>
-                <div className="learn-viewer-toolbar">
-                    <strong>{sheet.title}</strong>
-                    <div className="learn-viewer-toolbar__controls">
-                        <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</button>
-                        <span className="learn-viewer-page-count">{page} <i>/</i> {pageCount}</span>
-                        <button type="button" aria-label="Next page" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>›</button>
-                        <span className="learn-viewer-control-divider" aria-hidden="true" />
-                        <button type="button" aria-label="Zoom out" onClick={() => setZoom((current) => Math.max(50, current - 10))}><Minus size={15} /></button>
-                        <span className="learn-viewer-zoom">{zoom}%</span>
-                        <button type="button" aria-label="Zoom in" onClick={() => setZoom((current) => Math.min(150, current + 10))}><Plus size={15} /></button>
-                        <button type="button" aria-label="Toggle fullscreen" onClick={toggleFullscreen}><Maximize size={15} /><span>Full screen</span></button>
+                    <div className="learn-viewer-toolbar">
+                        <strong>{sheet.title}</strong>
+                        <div className="learn-viewer-toolbar__controls">
+                            <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => { if (spread) { setSpread(false); setPage((current) => Math.max(1, current - 1)); } else setPage((current) => Math.max(1, current - 1)); }}>‹</button>
+                            <span className="learn-viewer-page-count">{spread ? `${page}-${Math.min(pageCount, page + 1)}` : page} <i>/</i> {pageCount}</span>
+                            <button type="button" aria-label="Next page" disabled={page >= pageCount} onClick={() => { if (spread) setPage((current) => Math.min(pageCount - (pageCount > current + 1 ? 1 : 0), current + 2)); else { setSpread(pageCount > 1); setPage((current) => Math.min(pageCount - 1, current + 1)); } }}>›</button>
+                            <span className="learn-viewer-control-divider" aria-hidden="true" />
+                            <button type="button" aria-label="Zoom out" onClick={() => setZoom((current) => Math.max(50, current - 10))}><Minus size={15} /></button>
+                            <span className="learn-viewer-zoom">{zoom}%</span>
+                            <button type="button" aria-label="Zoom in" onClick={() => setZoom((current) => Math.min(150, current + 10))}><Plus size={15} /></button>
+                            <button type="button" aria-label="Toggle fullscreen" onClick={toggleFullscreen}><Maximize size={15} /><span>Full screen</span></button>
+                        </div>
+                        <button type="button" className="learn-viewer-completion" aria-label={sheetIsCompleted ? "Cheat sheet completed" : "Mark cheat sheet complete"} aria-pressed={sheetIsCompleted} disabled={sheetIsCompleted} onClick={() => markCheatSheetComplete(completionId)}><Check size={15} />{sheetIsCompleted ? "Completed" : "Mark complete"}</button>
                     </div>
-                </div>
-                <div className="learn-viewer-stage">
-                    <nav className="learn-page-strip" aria-label="Page thumbnails">{Array.from({ length: pageCount }, (_, index) => <button key={index} type="button" className={page === index + 1 ? "is-active" : ""} aria-label={`Go to page ${index + 1}`} aria-current={page === index + 1 ? "page" : undefined} onClick={() => setPage(index + 1)}>{imagePages[index] ? <img width="612" height="792" src={imagePages[index]} alt="" loading="lazy" /> : <span>{contentPages.length ? index === 0 ? "Cover" : index === pageCount - 1 ? "End" : String(index).padStart(2, "0") : index + 1}</span>}</button>)}</nav>
-                    {contentPages.length
-                        ? <div className="learn-content-viewer"><CheatSheetContentPage sheet={sheet} page={page} index={page - 1} total={pageCount} /></div>
-                        : imagePages.length
-                        ? <div className="learn-image-viewer"><img width="612" height="792" style={{ width: `${zoom}%` }} src={imagePages[page - 1]} alt={`${sheet.title}, page ${page}`} /></div>
-                        : assetUrl && assetType !== "image"
-                            ? <div className="learn-pdf-viewer"><iframe title={`${sheet.title} PDF viewer`} src={`${assetUrl}#toolbar=1&navpanes=0&page=${page}&zoom=${zoom}`} /></div>
-                            : <div className="learn-demo-page"><ResourceThumbnail title={sheet.title} topic={topic} /><small>Demo placeholder page</small></div>}
-                </div>
+                    <div className="learn-viewer-stage">
+                        <nav className="learn-page-strip" aria-label="Page thumbnails">{Array.from({ length: pageCount }, (_, index) => <button key={index} type="button" className={page === index + 1 ? "is-active" : ""} aria-label={`Go to page ${index + 1}`} aria-current={page === index + 1 ? "page" : undefined} onClick={() => { setSpread(false); setPage(index + 1); }}>{imagePages[index] ? <img width="612" height="792" src={imagePages[index]} alt="" loading="lazy" /> : <span>{contentPages.length ? index === 0 ? "Cover" : index === pageCount - 1 ? "End" : String(index).padStart(2, "0") : index + 1}</span>}</button>)}</nav>
+                        {contentPages.length
+                            ? <div className={`learn-content-viewer ${spread ? "learn-content-viewer--spread" : ""}`}>{spread ? [page, Math.min(pageCount, page + 1)].map((spreadPage) => <CheatSheetContentPage key={spreadPage} sheet={sheet} page={spreadPage} index={spreadPage - 1} total={pageCount} />) : <CheatSheetContentPage sheet={sheet} page={page} index={page - 1} total={pageCount} />}</div>
+                            : imagePages.length
+                            ? <div className={`learn-image-viewer ${spread ? "learn-image-viewer--spread" : ""}`}>{spread ? [page, Math.min(imagePages.length, page + 1)].map((spreadPage) => <img key={spreadPage} width="612" height="792" style={{ width: `${zoom}%` }} src={imagePages[spreadPage - 1]} alt={`${sheet.title}, page ${spreadPage}`} />) : <img width="612" height="792" style={{ width: `${zoom}%` }} src={imagePages[page - 1]} alt={`${sheet.title}, page ${page}`} />}</div>
+                            : assetUrl && assetType !== "image"
+                                ? <div className="learn-pdf-viewer"><iframe title={`${sheet.title} PDF viewer`} src={`${assetUrl}#toolbar=1&navpanes=0&page=${page}&zoom=${zoom}`} /></div>
+                                : <div className="learn-demo-page"><ResourceThumbnail title={sheet.title} topic={topic} /><small>Demo placeholder page</small></div>}
+                    </div>
             </section>
             <aside className="learn-viewer-aside">
+                <SocialFollowCard />
                 <section className="learn-sidebar-card">
                     <span className="learn-kicker">STUDY RESOURCE</span><h2>Get this sheet</h2><p>{downloadablePdf ? "Read it page by page, download the PDF, or save the link for later." : contentPages.length ? "Read this page-by-page guide and save the link to continue later." : "Save the link to return to this learning resource later."}</p>
                     {downloadablePdf && <a className="learn-button" href={downloadablePdf} target="_blank" rel="noreferrer" download><ArrowDownToLine size={15} /> Download PDF</a>}
@@ -682,7 +804,6 @@ function CheatSheetPage({ slug, home }) {
             <div className="learn-resource-grid">{siblings.slice(0, 4).map((item) => <CheatSheetCard sheet={item} key={item.slug} />)}</div>
         </section>}
         <LearnJobsSection jobs={sheet?.jobs} relatedJobCount={sheet?.relatedJobCount} relatedLabel={sheet?.languageName || topicLabel(topic)} variant="cheatsheet" title="Take a cheat sheet skill into your next role" description="These openings connect with the skills and concepts covered here." />
-        <nav className="learn-sheet-navigation" aria-label="Sheet navigation">{siblings.length > 0 && <><Link to={`/cheatsheet/${topic}/${siblings[siblings.length - 1].slug}`}>Previous sheet: {siblings[siblings.length - 1].title}</Link><Link to={`/cheatsheet/${topic}/${siblings[0].slug}`}>Next sheet: {siblings[0].title}</Link></>}</nav>
     </main>;
 }
 CheatSheetPage.propTypes = { slug: PropTypes.string, home: PropTypes.object };
@@ -690,9 +811,9 @@ CheatSheetPage.propTypes = { slug: PropTypes.string, home: PropTypes.object };
 function buildRoadmapPath(phaseCount) {
     if (!phaseCount) return "M50 18 C50 48 50 68 50 100";
 
-    const firstPhaseY = 131;
-    const phaseSpacing = 190;
-    let path = "M50 18 C50 58 37 82 37 131";
+    const firstPhaseY = 205;
+    const phaseSpacing = 380;
+    let path = "M50 18 C50 58 37 128 37 205";
 
     for (let phaseIndex = 1; phaseIndex < phaseCount; phaseIndex += 1) {
         const previousX = (phaseIndex - 1) % 2 === 0 ? 37 : 63;
@@ -704,7 +825,7 @@ function buildRoadmapPath(phaseCount) {
 
     const lastPhaseX = (phaseCount - 1) % 2 === 0 ? 37 : 63;
     const lastPhaseY = firstPhaseY + (phaseCount - 1) * phaseSpacing;
-    const finishY = 88 + phaseCount * phaseSpacing;
+    const finishY = 110 + phaseCount * phaseSpacing;
     path += ` C${lastPhaseX} ${lastPhaseY + 55} 50 ${finishY - 55} 50 ${finishY}`;
     return path;
 }
@@ -723,9 +844,7 @@ function RoadmapPage({ slug }) {
             return {};
         }
     });
-    const [activePhase, setActivePhase] = useState(null);
     const [pathReady, setPathReady] = useState(false);
-    const [visiblePhases, setVisiblePhases] = useState(() => new Set());
     useEffect(() => {
         let mounted = true;
         axios.get(`${publicApi}/roadmaps/${slug}`)
@@ -738,10 +857,10 @@ function RoadmapPage({ slug }) {
         topics: step.topics?.length ? step.topics : step.items || [],
         cheatSheetSlugs: step.cheatSheetSlugs?.length ? step.cheatSheetSlugs : step.cheatSheetSlug ? [step.cheatSheetSlug] : [],
     }))), [roadmap]);
-    const total = phases.reduce((sum, phase) => sum + (phase.topics?.length || phase.items?.length || 0), 0);
-    const completedTopics = phases.reduce((sum, phase, phaseIndex) => sum + (phase.topics || phase.items || []).filter((_, topicIndex) => checked[`${phaseIndex}-${topicIndex}`]).length, 0);
+    const roadmapCompletion = getRoadmapCompletion(phases, checked);
+    const { total, completed: completedTopics } = roadmapCompletion;
     const progress = total ? Math.round((completedTopics / total) * 100) : 0;
-    const pathComplete = total > 0 && completedTopics === total;
+    const pathComplete = roadmapCompletion.isComplete;
     const completedPhases = phases.filter((phase, phaseIndex) => {
         const topics = phase.topics || phase.items || [];
         return topics.length > 0 && topics.every((_, topicIndex) => checked[`${phaseIndex}-${topicIndex}`]);
@@ -754,42 +873,6 @@ function RoadmapPage({ slug }) {
         const frame = requestAnimationFrame(() => setPathReady(true));
         return () => cancelAnimationFrame(frame);
     }, []);
-    useEffect(() => {
-        if (activePhase === null) return undefined;
-        const handleKeyDown = (event) => {
-            if (event.key === "Escape") setActivePhase(null);
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [activePhase]);
-    useEffect(() => {
-        const cards = document.querySelectorAll(".learn-roadmap-phase");
-        if (!("IntersectionObserver" in window)) {
-            setVisiblePhases(new Set(Array.from(cards, (card) => Number(card.dataset.phaseIndex))));
-            return undefined;
-        }
-        const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                const phaseIndex = Number(entry.target.dataset.phaseIndex);
-                setVisiblePhases((current) => current.has(phaseIndex) ? current : new Set(current).add(phaseIndex));
-                observer.unobserve(entry.target);
-            }
-        }), { threshold: 0.12 });
-        const initiallyVisible = [];
-        cards.forEach((card) => {
-            const bounds = card.getBoundingClientRect();
-            if (bounds.top < window.innerHeight && bounds.bottom > 0) initiallyVisible.push(Number(card.dataset.phaseIndex));
-            else observer.observe(card);
-        });
-        if (initiallyVisible.length) {
-            setVisiblePhases((current) => new Set([...current, ...initiallyVisible]));
-        }
-        return () => observer.disconnect();
-    }, [roadmap]);
-    const openPhase = (phaseIndex) => {
-        setVisiblePhases((current) => current.has(phaseIndex) ? current : new Set(current).add(phaseIndex));
-        setActivePhase(phaseIndex);
-    };
     useSeo({
         title: roadmap?.title || "Learning roadmap",
         description: roadmap?.summary || `A ${roadmap?.weeks || ""}-week learning roadmap with a checklist saved on this device.`,
@@ -808,6 +891,11 @@ function RoadmapPage({ slug }) {
                 <div className="learn-roadmap-actions"><button type="button" onClick={() => window.print()}><Download size={15} /> Download PDF</button><Link to="/Fresher-Jobs">Open jobs <ArrowRight size={14} /></Link></div>
             </div>
             <div className="learn-roadmap-hero-stats">
+                <header className="learn-roadmap-summary__heading">
+                    <span><Map size={17} aria-hidden="true" /></span>
+                    <strong>Your roadmap progress</strong>
+                </header>
+                <p className="learn-roadmap-progress-description">Your checklist is saved on this device as you complete each phase.</p>
                 <div className="learn-progress-ring" style={{ "--progress": `${progress}%` }} aria-label={`${progress}% complete`}><strong>{progress}%</strong></div>
                 <div><strong>{completedPhases}/{phases.length}</strong><span>phases done</span></div>
                 <div><strong>{phases.reduce((count, phase) => count + (phase.cheatSheetSlugs?.length || (phase.cheatSheetSlug ? 1 : 0)), 0)}</strong><span>cheat sheets</span></div>
@@ -815,7 +903,7 @@ function RoadmapPage({ slug }) {
         </header>
         <div className="learn-roadmap-legend" aria-label="Roadmap step statuses"><span><Check size={14} /> Done</span><span><i className="learn-legend-current" /> In progress</span><span><LockKeyhole size={13} /> Next</span></div>
         <div className="learn-roadmap-path" style={{ "--progress": `${progress}%` }}>
-            <svg className="learn-roadmap-svg" viewBox={`0 0 100 ${160 + phases.length * 190}`} preserveAspectRatio="none" aria-hidden="true">
+            <svg className="learn-roadmap-svg" viewBox={`0 0 100 ${192 + phases.length * 380}`} preserveAspectRatio="none" aria-hidden="true">
                 <path className="learn-roadmap-path-base" d={buildRoadmapPath(phases.length)} pathLength="1000" />
                 <path className="learn-roadmap-path-base-dashes" d={buildRoadmapPath(phases.length)} pathLength="1000" />
                 <path className="learn-roadmap-path-progress" d={buildRoadmapPath(phases.length)} pathLength="1000" strokeDasharray={pathReady && pathComplete ? "none" : "1000"} strokeDashoffset={pathReady ? 1000 - progress * 10 : 1000} />
@@ -830,19 +918,20 @@ function RoadmapPage({ slug }) {
                 const state = isDone ? "done" : isCurrent ? "current" : "next";
                 const linkedSheet = phase.cheatSheetSlugs?.[0] || phase.cheatSheetSlug || "";
                 const sheetHref = linkedSheet ? `/cheatsheet/${roadmap.topic}/${linkedSheet}` : `/cheatsheet/${roadmap.topic}`;
-                return <section className={`learn-roadmap-phase learn-roadmap-phase--${phaseIndex % 2 ? "right" : "left"} learn-roadmap-phase--${state}${visiblePhases.has(phaseIndex) ? " is-visible" : ""}`} data-phase-index={phaseIndex} key={phase.title} style={{ "--phase-index": phaseIndex }}>
-                    <button className="learn-roadmap-node" type="button" aria-label={`${state} phase ${phase.title}. Open checklist`} onClick={() => openPhase(phaseIndex)}>{isDone ? <Check size={18} /> : isCurrent ? phaseIndex + 1 : <LockKeyhole size={15} />}</button>
+                return <section className={`learn-roadmap-phase learn-roadmap-phase--${phaseIndex % 2 ? "right" : "left"} learn-roadmap-phase--${state}`} key={phase.title}>
+                    <span className="learn-roadmap-node" aria-hidden="true">{isDone ? <Check size={18} /> : isCurrent ? phaseIndex + 1 : <LockKeyhole size={15} />}</span>
                     <article className="learn-roadmap-phase__card">
                         <span className="learn-kicker">{phase.weekLabel || `Phase ${phaseIndex + 1}`}</span><span className={`learn-phase-status learn-phase-status--${state}`}>{state === "current" ? <ArrowRight aria-hidden="true" size={12} /> : state === "done" ? <Check aria-hidden="true" size={12} /> : <LockKeyhole aria-hidden="true" size={12} />}{state === "current" ? "In progress" : state === "done" ? "Done" : "Next"}</span>
-                        <h2><button type="button" onClick={() => openPhase(phaseIndex)}>{phase.title}</button></h2><div className="learn-phase-topics">{topics.slice(0, 3).map((item) => <span key={item}>{item}</span>)}</div>
-                        <div className="learn-phase-actions"><Link to={sheetHref} onClick={(event) => event.stopPropagation()}>Cheat sheet</Link><button type="button" onClick={(event) => { event.stopPropagation(); openPhase(phaseIndex); }}>Mini project</button></div>
+                        <h2>{phase.title}</h2>
+                        <div className="learn-checklist learn-phase-checklist">{topics.map((item, topicIndex) => { const id = `${phaseIndex}-${topicIndex}`; return <label key={item} className={checked[id] ? "is-done" : ""}><input type="checkbox" checked={Boolean(checked[id])} onChange={(event) => setChecked((current) => ({ ...current, [id]: event.target.checked }))} /><span>{item}</span></label>; })}</div>
+                        <div className="learn-phase-project"><h3>Mini project</h3><p>{phase.project || phase.description || "Build a small project using the topics in this phase."}</p></div>
+                        <div className="learn-phase-actions"><Link to={sheetHref}>Open matching cheat sheet</Link></div>
                     </article>
                 </section>;
             })}
             <div className="learn-roadmap-finish"><strong><Trophy size={21} /></strong><span>Job ready</span></div>
         </div>
         <LearnJobsSection jobs={roadmap.jobs} relatedJobCount={roadmap.relatedJobCount} relatedLabel={topicLabel(roadmap.topic)} variant="roadmap" title="Turn this roadmap into your next opportunity" description="Roles are selected from the skills and milestones in this learning path." />
-        {activePhase !== null && phases[activePhase] && <div className="learn-phase-backdrop" role="presentation" onClick={() => setActivePhase(null)}><section className="learn-phase-drawer" role="dialog" aria-modal="true" aria-labelledby="learn-phase-title" onClick={(event) => event.stopPropagation()}><button className="learn-phase-close" type="button" aria-label="Close checklist" onClick={() => setActivePhase(null)}>×</button><span className="learn-kicker">{phases[activePhase].weekLabel || `Phase ${activePhase + 1}`}</span><h2 id="learn-phase-title">{phases[activePhase].title}</h2><div className="learn-checklist">{(phases[activePhase].topics || phases[activePhase].items || []).map((item, topicIndex) => { const id = `${activePhase}-${topicIndex}`; return <label key={item} className={checked[id] ? "is-done" : ""}><input type="checkbox" checked={Boolean(checked[id])} onChange={(event) => setChecked((current) => ({ ...current, [id]: event.target.checked }))} /><span>{item}</span></label>; })}</div><h3>Mini project</h3><p>{phases[activePhase].project || phases[activePhase].description || "Build a small project using the topics in this phase."}</p><Link className="learn-button" to={phases[activePhase].cheatSheetSlugs?.[0] || phases[activePhase].cheatSheetSlug ? `/cheatsheet/${roadmap.topic}/${phases[activePhase].cheatSheetSlugs?.[0] || phases[activePhase].cheatSheetSlug}` : `/cheatsheet/${roadmap.topic}`}>Open matching cheat sheet</Link></section></div>}
     </main>;
 }
 RoadmapPage.propTypes = { slug: PropTypes.string };
@@ -910,5 +999,5 @@ export default function LearnPage() {
             : viewType === "cheat-sheet"
                 ? <CheatSheetPage key={slug} slug={slug} home={home} />
                 : <HomePage home={home} loading={homeLoading} error={homeError} />;
-    return <><Navbar />{content}<Footer /></>;
+    return <CompletionProvider><Navbar />{content}<Footer /></CompletionProvider>;
 }

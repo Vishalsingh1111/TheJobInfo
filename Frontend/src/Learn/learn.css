@@ -2036,3 +2036,33 @@ html.dark .site-theme:has(.learn-shell) main { background-color: #050505; color:
     .learn-shell .learn-roadmap-detail-hero .learn-roadmap-hero-stats > div:not(.learn-progress-ring) { padding: 10px 6px; }
     .learn-shell .learn-roadmap-detail-hero .learn-roadmap-actions { flex-wrap: wrap; }
 }
+@media (max-width: 1279px) {
+    .learn-shell .learn-roadmap-home-stats > div {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        justify-items: center;
+        gap: 4px;
+        padding: 9px 6px;
+        text-align: center;
+    }
+    .learn-shell .learn-roadmap-home-stats .learn-roadmap-summary__icon {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: center;
+    }
+    .learn-shell .learn-roadmap-home-stats > div > strong {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+    .learn-shell .learn-roadmap-home-stats > div > span:not(.learn-roadmap-summary__icon) {
+        grid-column: 1;
+        grid-row: 3;
+        width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+}

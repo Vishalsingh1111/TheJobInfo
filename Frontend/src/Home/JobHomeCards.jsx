@@ -742,7 +742,7 @@ const JobsHeroSection = () => {
             <LearningResourcesHub variant="showcase" />
 
             <div className="mx-auto mt-16 mb-0 max-w-[1312px] px-3 sm:px-4">
-                <section className="grid min-h-[220px] grid-cols-[1fr_1fr] gap-16 rounded-[26px] border border-[#14532D] bg-gradient-to-br from-[#14532D] to-[#0E7490] p-[44px] text-white">
+                <section className="grid min-h-[220px] grid-cols-1 gap-6 rounded-[26px] border border-[#14532D] bg-gradient-to-br from-[#14532D] to-[#0E7490] p-5 text-white md:grid-cols-[1fr_1fr] md:gap-16 md:p-[44px]">
                     <div>
                         <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/90">Our promise</p>
                         <h2 className="mt-3 text-[28px] font-extrabold leading-[1.2] tracking-[-0.02em] !text-white">How we keep listings useful and honest</h2>

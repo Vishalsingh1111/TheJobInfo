@@ -521,15 +521,6 @@ function SupportDialog({
                                 </div>
                                 <div className="support-payment-details">
                                     <div>
-                                        <span className="support-field-label">UPI ID</span>
-                                        <div className="support-copy-row">
-                                            <code>{payment.upiId}</code>
-                                            <button type="button" onClick={() => void copyValue(payment.upiId, "UPI ID")} aria-label="Copy UPI ID">
-                                                {copied === "UPI ID" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div>
                                         <span className="support-field-label">Payment reference</span>
                                         <div className="support-copy-row">
                                             <code>{payment.reference}</code>

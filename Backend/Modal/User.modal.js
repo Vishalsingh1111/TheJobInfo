@@ -25,6 +25,12 @@ const activitySchema = new mongoose.Schema({
     legacyMigrationCompleted: { type: Boolean, default: false },
 }, { _id: false });
 
+const supportPopupSchema = new mongoose.Schema({
+    lastShownAt: { type: Date, default: null },
+    dismissedUntil: { type: Date, default: null },
+    never: { type: Boolean, default: false },
+}, { _id: false });
+
 const userSchema = new mongoose.Schema({
     googleId: { type: String, required: true, unique: true, immutable: true },
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
@@ -32,6 +38,12 @@ const userSchema = new mongoose.Schema({
     picture: { type: String, default: "", maxlength: 2048 },
     emailVerified: { type: Boolean, required: true, default: false },
     isActive: { type: Boolean, default: true, index: true },
+    isSupporter: { type: Boolean, default: false },
+    supporterUntil: { type: Date, default: null },
+    supporterLifetime: { type: Boolean, default: false },
+    supportPopup: { type: supportPopupSchema, default: () => ({}) },
+    supportIntentDay: { type: String, default: "" },
+    supportIntentCount: { type: Number, default: 0 },
     lastLoginAt: { type: Date, default: Date.now },
     activity: { type: activitySchema, default: () => ({}) },
 }, { timestamps: true });

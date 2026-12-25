@@ -192,7 +192,7 @@ router.get("/me", async (req, res) => {
     try {
         const user = await findUserForSession(
             claims.sub,
-            "_id googleId email name picture emailVerified isActive createdAt lastLoginAt"
+            "_id googleId email name picture emailVerified isActive isSupporter supporterUntil supporterLifetime supportPopup createdAt lastLoginAt"
         );
         if (!user) {
             clearAuthCookie(res, sessionCookieName, getSessionCookieOptions());
@@ -218,12 +218,22 @@ router.get("/me", async (req, res) => {
             res.cookie(sessionCookieName, upgradedToken, getSessionCookieOptions());
         }
         return res.json({
+            supportEnabled: process.env.SUPPORT_ENABLED === "true",
+            supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
             user: {
                 id: String(user._id),
                 email: user.email,
                 name: user.name,
                 picture: user.picture,
                 emailVerified: user.emailVerified,
+                isSupporter: Boolean(user.supporterLifetime || (user.isSupporter && user.supporterUntil && user.supporterUntil > new Date())),
+                supporterUntil: user.supporterLifetime ? null : user.supporterUntil,
+                supporterLifetime: Boolean(user.supporterLifetime),
+                supportPopup: {
+                    lastShownAt: user.supportPopup?.lastShownAt || null,
+                    dismissedUntil: user.supportPopup?.dismissedUntil || null,
+                    never: Boolean(user.supportPopup?.never),
+                },
                 createdAt: user.createdAt,
                 lastLoginAt: user.lastLoginAt,
             },

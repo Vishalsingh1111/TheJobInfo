@@ -5,6 +5,8 @@ import { useLocation } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import { baseUrl } from "../Baseurl";
 import { UserDataProvider } from "../Context/UserDataContext";
+import SupportPaymentProvider from "./SupportPaymentProvider";
+import { getSupportPopupCloseEnabled } from "../utils/supportPopupSettings";
 
 function getReturnTo(location) {
     const search = new URLSearchParams(location.search);
@@ -25,6 +27,8 @@ export default function GoogleAuthGate({ children }) {
     const location = useLocation();
     const [status, setStatus] = useState("checking");
     const [user, setUser] = useState(null);
+    const [supportEnabled, setSupportEnabled] = useState(false);
+    const [supportPopupCloseEnabled, setSupportPopupCloseEnabled] = useState(true);
     const returnTo = getReturnTo(location);
     const hasAuthError = new URLSearchParams(location.search).has("authError");
     const hasSignedOut = new URLSearchParams(location.search).has("signedOut");
@@ -37,6 +41,8 @@ export default function GoogleAuthGate({ children }) {
             .then(({ data }) => {
                 if (isMounted) {
                     setUser(data.user);
+                    setSupportEnabled(Boolean(data.supportEnabled));
+                    setSupportPopupCloseEnabled(getSupportPopupCloseEnabled(data.supportPopupCloseEnabled));
                     setStatus("authenticated");
                 }
             })
@@ -63,7 +69,18 @@ export default function GoogleAuthGate({ children }) {
         };
     }, [hasAuthError, hasSignedOut, returnTo]);
 
-    if (status === "authenticated") return <UserDataProvider user={user}>{children}</UserDataProvider>;
+    if (status === "authenticated") {
+        return (
+            <UserDataProvider user={user}>
+                <SupportPaymentProvider
+                    supportEnabled={supportEnabled}
+                    supportPopupCloseEnabled={supportPopupCloseEnabled}
+                >
+                    {children}
+                </SupportPaymentProvider>
+            </UserDataProvider>
+        );
+    }
 
     const retry = () => {
         if (status === "error" || status === "signed-out" || status === "login-required") {
@@ -77,7 +94,9 @@ export default function GoogleAuthGate({ children }) {
 
     return (
         <>
-            <UserDataProvider user={null}>{children}</UserDataProvider>
+            <UserDataProvider user={null}>
+                <SupportPaymentProvider supportEnabled={false}>{children}</SupportPaymentProvider>
+            </UserDataProvider>
             {showLoginDialog && (
                 <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
                     <section

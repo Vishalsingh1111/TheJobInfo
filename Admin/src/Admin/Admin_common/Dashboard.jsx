@@ -28,6 +28,7 @@ import {
     Map,
     Users,
     CheckCircle2,
+    CreditCard,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -37,6 +38,7 @@ import ShowContactMsg from '../Admin_common/Showcontactmsg';
 import Logout from '../Admin_authentications/AdminLogout';
 import AdminLearn from '../Learn/AdminLearn';
 import UserManagement from './UserManagement';
+import SupportPayments from './SupportPayments';
 
 // ── Stat Card ──────────────────────────────────────────────────────────────
 const StatCard = ({ icon: Icon, title, value, subtitle, trend, bg, iconBg }) => (
@@ -103,6 +105,8 @@ function AdminDashboard() {
     const [visitorError, setVisitorError] = useState('');
     const [userCount, setUserCount] = useState(null);
     const [userCountError, setUserCountError] = useState('');
+    const [activeSubscriptionCount, setActiveSubscriptionCount] = useState(null);
+    const [activeSubscriptionError, setActiveSubscriptionError] = useState('');
 
     // ── dark mode toggle ──
     useEffect(() => {
@@ -130,6 +134,18 @@ function AdminDashboard() {
                     setUserCount(null);
                     setUserCountError('User count could not be loaded');
                 });
+            const activeSubscriptionRequest = axios.get(`${baseUrl}/api/admin/support`, {
+                params: { status: 'all', page: 1, limit: 1 },
+            }).then(({ data }) => {
+                const count = data.stats?.activeSupporters;
+                if (!Number.isInteger(count) || count < 0) throw new Error('Invalid active subscription count received');
+                setActiveSubscriptionCount(count);
+                setActiveSubscriptionError('');
+            }).catch((error) => {
+                console.error('Error fetching active subscription count:', error);
+                setActiveSubscriptionCount(null);
+                setActiveSubscriptionError('Active subscription count could not be loaded');
+            });
             const [jobsRes, messagesRes, subscribersRes, , sheetsRes, roadmapsRes] = await Promise.all([
                 axios.get(`${baseUrl}/job`).catch(() => ({ data: [] })),
                 axios.get(`${baseUrl}/contact`).catch(() => ({ data: [] })),
@@ -151,7 +167,7 @@ function AdminDashboard() {
                     return { data: [] };
                 }),
             ]);
-            await userCountRequest;
+            await Promise.all([userCountRequest, activeSubscriptionRequest]);
 
             const jobs = Array.isArray(jobsRes.data) ? jobsRes.data : [];
             const messages = Array.isArray(messagesRes.data) ? messagesRes.data : [];
@@ -222,6 +238,12 @@ function AdminDashboard() {
             label: 'Users',
             icon: Users,
             action: () => setSelectedContent('UserManagement'),
+        },
+        {
+            id: 'support',
+            label: 'Support payments',
+            icon: CreditCard,
+            action: () => setSelectedContent('SupportPayments'),
         },
         {
             id: 'queries',
@@ -296,7 +318,7 @@ function AdminDashboard() {
                 )}
 
                 {/* ── Top stats row ── */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                     <StatCard
                         icon={Briefcase}
                         title="Total Jobs Posted"
@@ -330,6 +352,14 @@ function AdminDashboard() {
                         subtitle={userCountError || "All user accounts"}
                         bg="bg-white dark:bg-gray-900"
                         iconBg="bg-gradient-to-br from-indigo-500 to-violet-600"
+                    />
+                    <StatCard
+                        icon={CreditCard}
+                        title="Active Subscriptions"
+                        value={activeSubscriptionCount === null ? '—' : activeSubscriptionCount.toLocaleString('en-IN')}
+                        subtitle={activeSubscriptionError || 'Current supporter memberships'}
+                        bg="bg-white dark:bg-gray-900"
+                        iconBg="bg-gradient-to-br from-amber-500 to-yellow-500"
                     />
                     <StatCard
                         icon={Users}
@@ -562,7 +592,8 @@ function AdminDashboard() {
                                         className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${(item.id === 'dashboard' && selectedContent === 'Dashboard') ||
                                             (item.id === 'queries' && selectedContent === 'ShowContactMsg') ||
                                             (item.id === 'learn' && ['LearnCheatSheets', 'LearnRoadmaps'].includes(selectedContent)) ||
-                                            (item.id === 'users' && selectedContent === 'UserManagement')
+                                            (item.id === 'users' && selectedContent === 'UserManagement') ||
+                                            (item.id === 'support' && selectedContent === 'SupportPayments')
                                             ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md'
                                             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                                             }`}
@@ -610,6 +641,8 @@ function AdminDashboard() {
                                             ? 'Messages'
                                             : selectedContent === 'UserManagement'
                                                 ? 'Users'
+                                            : selectedContent === 'SupportPayments'
+                                                ? 'Support payments'
                                             : selectedContent}
                             </span>
                         </div>
@@ -637,6 +670,7 @@ function AdminDashboard() {
                         {selectedContent === 'LearnCheatSheets' && <AdminLearn view="cheat-sheets" />}
                         {selectedContent === 'LearnRoadmaps' && <AdminLearn view="roadmaps" />}
                         {selectedContent === 'UserManagement' && <UserManagement />}
+                        {selectedContent === 'SupportPayments' && <SupportPayments />}
                     </main>
                 </div>
             </div>

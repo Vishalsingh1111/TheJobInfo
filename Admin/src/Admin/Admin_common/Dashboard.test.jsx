@@ -21,11 +21,18 @@ jest.mock('../Admin_authentications/AdminLogout', () => () => null);
 
 import axios from 'axios';
 
+function dashboardResponse(url) {
+    if (url.endsWith('/admin/users')) return { total: 0 };
+    if (url.endsWith('/api/admin/support')) return { stats: { activeSupporters: 0 } };
+    if (url.endsWith('/admin/visitors')) return { dailyVisitors: [] };
+    return [];
+}
+
 beforeEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove('dark');
     document.body.classList.remove('dark');
-    axios.get.mockResolvedValue({ data: [] });
+    axios.get.mockImplementation((url) => Promise.resolve({ data: dashboardResponse(url) }));
 });
 
 afterEach(() => {
@@ -65,7 +72,7 @@ test('dashboard shows todays visitor count and recent daily totals', async () =>
     axios.get.mockImplementation((url) => Promise.resolve({
         data: url.endsWith('/admin/visitors')
             ? { dailyVisitors: [{ date: today, count: 12 }, { date: '2026-11-05', count: 8 }] }
-            : [],
+            : dashboardResponse(url),
     }));
 
     render(
@@ -79,13 +86,32 @@ test('dashboard shows todays visitor count and recent daily totals', async () =>
     expect(screen.getByText('8')).toBeInTheDocument();
 });
 
+test('dashboard shows the number of active Supporter subscriptions', async () => {
+    axios.get.mockImplementation((url) => Promise.resolve({
+        data: url.endsWith('/api/admin/support')
+            ? { stats: { activeSupporters: 7 } }
+            : url.endsWith('/admin/users')
+                ? { total: 10 }
+                : dashboardResponse(url),
+    }));
+
+    render(
+        <MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Active Subscriptions')).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
+});
+
 test('dashboard summarizes learning resources and pending review work', async () => {
     axios.get.mockImplementation((url) => Promise.resolve({
         data: url.endsWith('/cheat-sheets')
             ? [{ status: 'published', reviewStatus: 'approved' }, { status: 'draft', reviewStatus: 'pending' }]
             : url.endsWith('/roadmaps')
                 ? [{ status: 'scheduled', reviewStatus: 'approved' }]
-                : [],
+                : dashboardResponse(url),
     }));
 
     render(

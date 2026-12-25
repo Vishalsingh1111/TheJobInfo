@@ -138,3 +138,25 @@ export const postJobToTelegram = async (job) => {
         throw err;
     }
 };
+
+export async function notifySupportClaim({ reference, amount, utr }) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+    if (!token || !adminChatId) return { skipped: true, reason: "admin notifications are not configured" };
+    try {
+        const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chat_id: adminChatId,
+                text: `Support payment claimed\nReference: ${reference}\nAmount: ₹${amount}\nUTR: ${utr || "Not provided; verify the screenshot"}`,
+            }),
+            signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error(`Telegram API responded ${response.status}`);
+        return { sent: true };
+    } catch (error) {
+        console.error("[support] Admin notification failed:", error.name);
+        return { sent: false };
+    }
+}

@@ -58,6 +58,11 @@ const Navbar = () => {
     const [dropdownPinned, setDropdownPinned] = useState(false);
     const [alertOpen, setAlertOpen] = useState(false);
     const [alertError, setAlertError] = useState('');
+    const [supporterClock, setSupporterClock] = useState(Date.now());
+    const supporterActive = Boolean(
+        user?.supporterLifetime ||
+        (user?.isSupporter && user?.supporterUntil && new Date(user.supporterUntil).getTime() > supporterClock)
+    );
 
     const dropdownRefs = useRef({});
     const mobileMenuRef = useRef(null);
@@ -65,6 +70,17 @@ const Navbar = () => {
     const mobileSearchRef = useRef(null);
     const mobileSearchInputRef = useRef(null);
     const focusMobileSearchOnOpen = useRef(false);
+
+    useEffect(() => {
+        if (!supporterActive || user?.supporterLifetime || !user?.supporterUntil) return undefined;
+        const expiresAt = new Date(user.supporterUntil).getTime();
+        if (!Number.isFinite(expiresAt)) return undefined;
+        const timer = window.setTimeout(
+            () => setSupporterClock(Date.now()),
+            Math.min(Math.max(0, expiresAt - Date.now()) + 1, 2_147_000_000)
+        );
+        return () => window.clearTimeout(timer);
+    }, [supporterActive, supporterClock, user?.supporterLifetime, user?.supporterUntil]);
 
     // Theme handler
     useEffect(() => {
@@ -522,14 +538,14 @@ const Navbar = () => {
                             <button type="button" onClick={openMobileSearch} className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 xl:hidden" aria-label="Search the site">
                                 <Search className="h-4 w-4" />
                             </button>
-                            <button type="button" onClick={() => { setAlertError(''); setAlertOpen(true); }} className="relative flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:h-10 sm:w-10" aria-label="Job alerts">
+                            <button type="button" onClick={() => { setAlertError(''); setAlertOpen(true); }} className="relative flex h-9 w-9 items-center justify-center rounded-[12px] bg-white text-[#14532D] dark:bg-transparent dark:text-emerald-300 sm:h-10 sm:w-10" aria-label="Job alerts">
                                 <Bell className="h-4 w-4" />
                                 {activity.alerts.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[#059669] text-[9px] font-extrabold text-white">{activity.alerts.length}</span>}
                             </button>
                             {/* Theme toggle */}
                             <button
                                 onClick={() => setTheme(t => t === "light" ? "dark" : "light")}
-                                className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white p-0 text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:h-10 sm:w-10"
+                                className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white p-0 text-[#14532D] dark:bg-transparent dark:text-emerald-300 sm:h-10 sm:w-10"
                                 aria-label="Toggle theme"
                             >
                                 {theme === "light"
@@ -538,19 +554,19 @@ const Navbar = () => {
                                 }
                             </button>
 
-                            <Link to="/saved-jobs" className="relative hidden h-10 w-10 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:flex" aria-label="Saved jobs" title="Saved jobs">
+                            <Link to="/saved-jobs" className="relative hidden h-10 w-10 items-center justify-center rounded-[12px] bg-white text-[#14532D] dark:bg-transparent dark:text-emerald-300 sm:flex" aria-label="Saved jobs" title="Saved jobs">
                                 <Bookmark className="h-4 w-4" />
                                 {activity.savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{activity.savedJobs.length}</span>}
                             </Link>
 
                             <Link
                                 to="/profile"
-                                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 text-sm font-bold text-emerald-800 dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-200 sm:h-10 sm:w-10"
+                                className={`box-border flex h-10 w-10 min-h-10 min-w-10 flex-none aspect-square items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 dark:bg-gray-800 dark:text-emerald-200 sm:h-11 sm:w-11 sm:min-h-11 sm:min-w-11 ${supporterActive ? "supporter-gradient-border supporter-gradient-border--navbar" : "border border-emerald-200 p-0 dark:border-gray-700"}`}
                                 aria-label="Manage profile"
-                                title="Manage profile"
+                                title={supporterActive ? "Manage profile · Supporter" : "Manage profile"}
                             >
                                 {user?.picture
-                                    ? <img src={user.picture} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                                    ? <img src={user.picture} alt="" referrerPolicy="no-referrer" className="block h-full w-full rounded-full object-cover" />
                                     : (user?.name || user?.email || "U").slice(0, 1).toUpperCase()}
                             </Link>
 

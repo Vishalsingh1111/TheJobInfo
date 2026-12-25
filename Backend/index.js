@@ -22,9 +22,12 @@ import adminLearnRoutes from "./Route/AdminLearn.route.js";
 import adminLearnPublicRoutes from "./Route/AdminLearnPublic.route.js";
 import authRoutes from "./Route/Auth.route.js";
 import userRoutes from "./Route/User.route.js";
+import supportRoutes from "./Route/Support.route.js";
+import adminSupportRoutes from "./Route/AdminSupport.route.js";
 
 import { startFreehireCron } from "./Controller/Freehire.cron.js";
 import { startLearnScheduleCron } from "./Controller/LearnSchedule.cron.js";
+import { startSupportExpiryCron } from "./Controller/Support.cron.js";
 
 
 dotenv.config();
@@ -140,6 +143,7 @@ mongoose.connection.on('error', (err) => {
 
 startFreehireCron();
 startLearnScheduleCron();
+startSupportExpiryCron();
 
 // API Routes
 
@@ -152,6 +156,8 @@ app.use("/visitor", visitorLimiter, visitorRoute);
 app.use("/visitor", visitorRoute);
 app.use("/auth", authRoutes);
 app.use("/user", userRoutes);
+app.use("/api/support", supportRoutes);
+app.use("/api/admin/support", adminSupportRoutes);
 app.use("/api/learn", learnRoutes);
 app.use("/api", learnPublicRoutes);
 app.use("/api/admin/learn", adminLearnRoutes);

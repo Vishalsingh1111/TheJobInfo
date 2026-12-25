@@ -213,22 +213,19 @@ export function UserDataProvider({ user, children }) {
         setRoadmapProgress,
     ]);
 
-    if (user && activityLoading) {
-        return <main className="flex min-h-screen items-center justify-center bg-slate-950 text-white" role="status">Loading your saved account data...</main>;
-    }
-    if (user && activityError) {
-        return (
-            <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-center text-white">
-                <section className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-8">
-                    <h1 className="text-xl font-semibold">Your account data couldn’t load</h1>
-                    <p className="mt-3 text-slate-300">{activityError}</p>
-                    <button className="mt-6 rounded-lg bg-blue-600 px-5 py-3 font-semibold" onClick={loadActivity}>Try again</button>
-                </section>
-            </main>
-        );
-    }
-
-    return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>;
+    return (
+        <UserDataContext.Provider value={value}>
+            {children}
+            {user && activityError && (
+                <div className="fixed bottom-4 right-4 z-[90] flex max-w-sm items-center gap-4 rounded-xl border border-amber-300 bg-white p-4 text-sm text-slate-800 shadow-xl dark:border-amber-800 dark:bg-gray-900 dark:text-gray-100" role="alert">
+                    <p>{activityError}</p>
+                    <button type="button" className="shrink-0 font-bold text-emerald-700 hover:underline dark:text-emerald-300" onClick={loadActivity}>
+                        Retry
+                    </button>
+                </div>
+            )}
+        </UserDataContext.Provider>
+    );
 }
 
 UserDataProvider.propTypes = {

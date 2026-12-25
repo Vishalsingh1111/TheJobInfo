@@ -23,15 +23,15 @@ import {
 const router = express.Router();
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 20 * 1024 * 1024, files: 10 },
+    limits: { fileSize: 50 * 1024 * 1024, files: 20 },
     fileFilter: (_req, file, callback) => {
         const supportedTypes = ["application/pdf", "image/jpeg", "image/png"];
         if (supportedTypes.includes(file.mimetype)) callback(null, true);
         else callback(new Error("Upload a PDF, JPG, or PNG file."));
     },
 });
-const uploadCheatSheetAssets = (req, res, next) => upload.array("assets", 10)(req, res, (error) => {
-    if (error) return res.status(400).json({ error: error.code === "LIMIT_FILE_SIZE" ? "Each file must be 20 MB or smaller." : error.message });
+const uploadCheatSheetAssets = (req, res, next) => upload.array("assets", 20)(req, res, (error) => {
+    if (error) return res.status(400).json({ error: error.code === "LIMIT_FILE_SIZE" ? "Each file must be 50 MB or smaller." : error.message });
     next();
 });
 export { uploadCheatSheetAssets };

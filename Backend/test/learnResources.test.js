@@ -61,7 +61,7 @@ test("admin public aliases expose the requested cheatsheets and roadmaps endpoin
     assert.equal(paths.includes("/roadmaps/generate"), true);
 });
 
-test("admin upload middleware rejects unsupported types and files over 20 MB", async () => {
+test("admin upload middleware accepts 20 files and rejects unsupported, excess, or over-50-MB files", async () => {
     const app = express();
     app.post("/upload", uploadCheatSheetAssets, (_req, res) => res.sendStatus(204));
     const server = await new Promise((resolve) => {
@@ -75,11 +75,26 @@ test("admin upload middleware rejects unsupported types and files over 20 MB", a
         assert.equal(unsupportedResponse.status, 400);
         assert.match((await unsupportedResponse.json()).error, /PDF, JPG, or PNG/);
 
+        const maximumFiles = new FormData();
+        for (let index = 0; index < 20; index += 1) {
+            maximumFiles.append("assets", new Blob(["page"], { type: "image/png" }), `page-${index}.png`);
+        }
+        const maximumFilesResponse = await fetch(`http://127.0.0.1:${port}/upload`, { method: "POST", body: maximumFiles });
+        assert.equal(maximumFilesResponse.status, 204);
+
+        const excessFiles = new FormData();
+        for (let index = 0; index < 21; index += 1) {
+            excessFiles.append("assets", new Blob(["page"], { type: "image/png" }), `page-${index}.png`);
+        }
+        const excessFilesResponse = await fetch(`http://127.0.0.1:${port}/upload`, { method: "POST", body: excessFiles });
+        assert.equal(excessFilesResponse.status, 400);
+        assert.match((await excessFilesResponse.json()).error, /Too many files/);
+
         const oversized = new FormData();
-        oversized.append("assets", new Blob([Buffer.alloc(20 * 1024 * 1024 + 1)], { type: "image/png" }), "large.png");
+        oversized.append("assets", new Blob([Buffer.alloc(50 * 1024 * 1024 + 1)], { type: "image/png" }), "large.png");
         const oversizedResponse = await fetch(`http://127.0.0.1:${port}/upload`, { method: "POST", body: oversized });
         assert.equal(oversizedResponse.status, 400);
-        assert.match((await oversizedResponse.json()).error, /20 MB or smaller/);
+        assert.match((await oversizedResponse.json()).error, /50 MB or smaller/);
     } finally {
         await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }

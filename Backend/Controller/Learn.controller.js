@@ -555,13 +555,13 @@ export async function adminSaveCheatSheet(req, res) {
         const removedAssets = currentAssets.filter((asset) => removedAssetIds.includes(String(asset._id)));
         const assets = currentAssets.filter((asset) => !removedAssetIds.includes(String(asset._id)));
         const files = req.files || [];
-        if (files.length > 10 || files.reduce((total, file) => total + file.size, 0) > 20 * 1024 * 1024) {
-            return res.status(400).json({ error: "Upload one PDF or up to 10 images with a 20 MB total size limit." });
+        if (files.length > 20 || files.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) {
+            return res.status(400).json({ error: "Upload one PDF or up to 20 images with a 50 MB total size limit." });
         }
         const pdfFiles = files.filter((file) => file.mimetype === "application/pdf");
         const imageFiles = files.filter((file) => file.mimetype.startsWith("image/"));
         if (files.length && (pdfFiles.length && (pdfFiles.length !== 1 || files.length !== 1) || imageFiles.length !== files.length)) {
-            return res.status(400).json({ error: "Upload either one PDF or up to 10 JPG/PNG images, not a mixture." });
+            return res.status(400).json({ error: "Upload either one PDF or up to 20 JPG/PNG images, not a mixture." });
         }
         if (files.length && assets.length) {
             return res.status(400).json({ error: "Remove the existing files before uploading a replacement set." });

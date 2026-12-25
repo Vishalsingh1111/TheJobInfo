@@ -161,8 +161,8 @@ function ResourceForm({ type, value, languages = [], onChange, onSave, onCancel,
         const validTypes = ["application/pdf", "image/jpeg", "image/png"];
         const totalSize = files.reduce((total, file) => total + file.size, 0);
         const pdfFiles = files.filter((file) => file.type === "application/pdf");
-        if (files.length > 10 || totalSize > 20 * 1024 * 1024 || files.some((file) => !validTypes.includes(file.type)) || pdfFiles.length > 1 || (pdfFiles.length && files.length > 1)) {
-            setFileError("Choose one PDF or up to 10 JPG/PNG images with a 20 MB total limit.");
+        if (files.length > 20 || totalSize > 50 * 1024 * 1024 || files.some((file) => !validTypes.includes(file.type)) || pdfFiles.length > 1 || (pdfFiles.length && files.length > 1)) {
+            setFileError("Choose one PDF or up to 20 JPG/PNG images with a 50 MB total limit.");
             return;
         }
         setFileError("");
@@ -209,7 +209,7 @@ function ResourceForm({ type, value, languages = [], onChange, onSave, onCancel,
                     <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={generating || !value.title.trim() || !value.languageSlug || !generationPrompt.trim()} onClick={onGenerate} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{generating ? "Generating pages…" : value.aiGenerated ? "Regenerate content with AI" : "Generate content with AI"}</button><span className="text-sm text-slate-500 dark:text-gray-400">{value.aiGenerated ? `Generated for ${value.generatedForTopic}. Preview and edit each page before saving.` : "Generated content is optional; file uploads still work as before."}</span></div>
                 </div>
                 <div className="learn-admin-upload sm:col-span-2">
-                    <label className={fieldLabelClass}>Learning files (optional)<span className="mt-1 block text-xs font-normal text-slate-500 dark:text-gray-400">Upload one PDF or up to 10 JPG/PNG images. Maximum combined size 20 MB.</span></label>
+                    <label className={fieldLabelClass}>Learning files (optional)<span className="mt-1 block text-xs font-normal text-slate-500 dark:text-gray-400">Upload one PDF or up to 20 JPG/PNG images. Maximum combined size 50 MB.</span></label>
                     <div className="learn-admin-dropzone mt-2 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/50 p-5 text-center dark:border-gray-700 dark:bg-gray-800/50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (event.dataTransfer.files.length) handleFiles(event.dataTransfer.files); }}>
                         <Upload size={23} className="mx-auto text-sky-700 dark:text-sky-300" aria-hidden="true" />
                         <p className="mt-2 font-semibold text-slate-800 dark:text-gray-100">Drag and drop your files here</p>
@@ -357,7 +357,7 @@ export default function AdminLearn({ view = "cheat-sheets" }) {
                 throw new Error("Generate content, upload a file, or add at least one text section.");
             }
             if (payload.sections?.some((section) => !section.title.trim())) throw new Error("Give every text section a heading.");
-            if (payload.assetFiles?.length > 10) throw new Error("Upload no more than 10 files at a time.");
+            if (payload.assetFiles?.length > 20) throw new Error("Upload no more than 20 files at a time.");
             if (hasGeneratedPages) {
                 let pages;
                 try { pages = JSON.parse(payload.contentPagesText || "[]"); } catch { throw new Error("Cheat sheet pages must be valid JSON."); }

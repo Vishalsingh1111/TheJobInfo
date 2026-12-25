@@ -163,6 +163,23 @@ test("selected image uploads show thumbnails and can be removed", async () => {
     expect(screen.queryByText("page-one.png")).not.toBeInTheDocument();
 });
 
+test("cheat sheet upload accepts up to 20 images", async () => {
+    URL.createObjectURL = jest.fn(() => "blob:learn-preview");
+    URL.revokeObjectURL = jest.fn();
+    render(<AdminLearn />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add topic" }));
+    const files = Array.from({ length: 20 }, (_, index) => new File(["page"], `page-${index}.png`, { type: "image/png" }));
+
+    fireEvent.change(screen.getByLabelText("Choose cheat sheet files"), { target: { files } });
+    expect(screen.getByRole("list", { name: "Selected upload order" }).children).toHaveLength(20);
+
+    fireEvent.change(screen.getByLabelText("Choose cheat sheet files"), {
+        target: { files: [...files, new File(["page"], "page-20.png", { type: "image/png" })] },
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent(/up to 20 JPG\/PNG images/);
+    expect(screen.getByRole("list", { name: "Selected upload order" }).children).toHaveLength(20);
+});
+
 test("roadmap phases can be edited in the mocked AI preview", async () => {
     const steps = Array.from({ length: 4 }, (_, index) => ({
         title: `Phase ${index + 1} title`,

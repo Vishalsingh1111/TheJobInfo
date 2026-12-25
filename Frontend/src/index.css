@@ -369,21 +369,23 @@
 
 .fresher-card-grid > article {
   display: flex;
-  height: 340px;
+  min-height: 340px;
+  height: auto;
   flex-direction: column;
 }
 
 .fresher-card-grid > article > div:first-child {
-  height: 118px;
-  flex: 0 0 118px;
+  min-height: 140px;
+  height: 140px;
+  flex: 0 0 140px;
   padding: 14px 18px;
   border-radius: 14px 14px 0 0;
 }
 
 .fresher-card-grid .job-card-body {
-  height: 222px;
+  height: auto;
   min-height: 222px;
-  flex: 1 1 222px;
+  flex: 1 1 auto;
   padding: 14px 18px;
 }
 

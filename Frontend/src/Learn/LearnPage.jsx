@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import PropTypes from "prop-types";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -10,6 +10,8 @@ import Footer from "../components/Footer";
 import SocialFollowCard from "../components/Common/SocialFollowCard";
 import { LearnJobsSection } from "./LearnConnections";
 import { learnApiBaseUrl } from "./learnApi";
+import { useUserData } from "../Context/UserDataContext";
+import toast from "react-hot-toast";
 import "./learn.css";
 
 const topicLabel = (topic = "") => topic.toUpperCase() === "DSA" ? "DSA" : topic === "hr" ? "HR" : `${topic.slice(0, 1).toUpperCase()}${topic.slice(1)}`;
@@ -17,35 +19,14 @@ const publishedCheatSheets = (sheets) => (Array.isArray(sheets) ? sheets : []).f
 const endpoint = `${learnApiBaseUrl}/api/learn`;
 const publicApi = `${learnApiBaseUrl}/api`;
 const errorText = (error) => error.response?.data?.error || "Learn resources could not be loaded. Please try again.";
-const completionStorageKeys = {
-    cheatSheets: "learn-completed-cheat-sheets",
-};
 const CompletionContext = createContext(null);
 
-function readCompletedResources(storageKey) {
-    try {
-        const saved = localStorage.getItem(storageKey);
-        const parsed = saved ? JSON.parse(saved) : [];
-        return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
-    } catch (storageError) {
-        console.error(`Could not load completion state (${storageKey}):`, storageError);
-        return [];
-    }
-}
-
 function CompletionProvider({ children }) {
-    const [completedCheatSheets, setCompletedCheatSheets] = useState(() => readCompletedResources(completionStorageKeys.cheatSheets));
-    useEffect(() => {
-        try {
-            localStorage.setItem(completionStorageKeys.cheatSheets, JSON.stringify(completedCheatSheets));
-        } catch (storageError) {
-            console.error("Could not save cheat-sheet completion state:", storageError);
-        }
-    }, [completedCheatSheets]);
+    const { activity, markCheatSheetComplete } = useUserData();
     const value = useMemo(() => ({
-        completedCheatSheets,
-        markCheatSheetComplete: (id) => setCompletedCheatSheets((current) => current.includes(id) ? current : [...current, id]),
-    }), [completedCheatSheets]);
+        completedCheatSheets: activity.completedCheatSheets,
+        markCheatSheetComplete,
+    }), [activity.completedCheatSheets, markCheatSheetComplete]);
     return <CompletionContext.Provider value={value}>{children}</CompletionContext.Provider>;
 }
 CompletionProvider.propTypes = { children: PropTypes.node };
@@ -63,20 +44,12 @@ function getRoadmapCompletion(phases, checked) {
     return { total, completed, isComplete: total > 0 && completed === total };
 }
 
-function isRoadmapComplete(roadmap) {
+function isRoadmapComplete(roadmap, roadmapProgress = {}) {
     const phases = roadmap.phases?.length ? roadmap.phases : (roadmap.steps || []).map((step) => ({
         ...step,
         topics: step.topics?.length ? step.topics : step.items || [],
     }));
-    let checked = {};
-    try {
-        const saved = localStorage.getItem(`learn-roadmap-${roadmap.slug}`);
-        const parsed = saved ? JSON.parse(saved) : {};
-        checked = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch (storageError) {
-        console.error(`Could not read roadmap progress for ${roadmap.slug}:`, storageError);
-        return false;
-    }
+    const checked = roadmapProgress[roadmap.slug] || {};
     return getRoadmapCompletion(phases, checked).isComplete;
 }
 const languageTopics = {
@@ -221,9 +194,10 @@ CheatSheetCard.propTypes = {
 };
 
 function RoadmapCard({ roadmap }) {
+    const { activity } = useUserData();
     const phaseCount = roadmap.phases?.length || roadmap.steps?.length || 0;
     const phaseSegments = Array.from({ length: Math.min(phaseCount, 8) }, (_, index) => index);
-    const isComplete = isRoadmapComplete(roadmap);
+    const isComplete = isRoadmapComplete(roadmap, activity.roadmapProgress);
     return <Link className="learn-roadmap-tile" to={`/roadmap/${roadmap.slug}`}>
         <span className="learn-roadmap-card__art">
             <small>{String(roadmap.type || "Languages").toUpperCase()} ROADMAP</small>
@@ -511,11 +485,15 @@ function CheatSheetTopicPage({ topic, data, home, loading, error }) {
 CheatSheetTopicPage.propTypes = { topic: PropTypes.string, data: PropTypes.object, home: PropTypes.object, loading: PropTypes.bool, error: PropTypes.string };
 
 function RoadmapsPage({ home, loading, error }) {
+    const { activity } = useUserData();
     const [selectedTopic, setSelectedTopic] = useState("all");
     const [query, setQuery] = useState("");
     const allRoadmaps = useMemo(() => home?.roadmaps || [], [home?.roadmaps]);
     const phaseCount = allRoadmaps.reduce((count, roadmap) => count + (roadmap.phases?.length || roadmap.steps?.length || 0), 0);
-    const completedRoadmapCount = useMemo(() => allRoadmaps.filter(isRoadmapComplete).length, [allRoadmaps]);
+    const completedRoadmapCount = useMemo(
+        () => allRoadmaps.filter((roadmap) => isRoadmapComplete(roadmap, activity.roadmapProgress)).length,
+        [allRoadmaps, activity.roadmapProgress]
+    );
     const featuredRoadmap = allRoadmaps[0];
     const schema = useMemo(() => breadcrumbJsonLd([
         { name: "Home", url: siteConfig.url },
@@ -715,14 +693,18 @@ function CheatSheetPage({ slug, home }) {
     const pageCount = contentPages.length ? contentPages.length + 2 : imagePages.length || sheet?.pageCount || 1;
     const completionId = sheet ? cheatSheetCompletionId(sheet) : "";
     const sheetIsCompleted = Boolean(completionId && completedCheatSheets.includes(completionId));
+    const saveCompletion = useCallback(() => markCheatSheetComplete(completionId).catch((saveError) => {
+        console.error("Could not save cheat-sheet completion:", saveError);
+        toast.error("Could not save completion. Please try again.");
+    }), [completionId, markCheatSheetComplete]);
     const isPdfViewer = Boolean(sheet && assetUrl && assetType !== "image" && !contentPages.length && !imagePages.length);
     const lastVisiblePage = spread ? Math.min(pageCount, page + 1) : page;
     useEffect(() => {
         const sheetMatchesRoute = sheet?.slug === slug && (!language || (sheet.languageSlug || sheet.topic) === language);
         if (!isPdfViewer || !sheetMatchesRoute || lastVisiblePage < pageCount || autoCompletionRef.current === completionId) return;
         autoCompletionRef.current = completionId;
-        if (!sheetIsCompleted) markCheatSheetComplete(completionId);
-    }, [completionId, isPdfViewer, language, lastVisiblePage, markCheatSheetComplete, pageCount, sheet, sheetIsCompleted, slug]);
+        if (!sheetIsCompleted) saveCompletion();
+    }, [completionId, isPdfViewer, language, lastVisiblePage, pageCount, saveCompletion, sheet, sheetIsCompleted, slug]);
     useEffect(() => { setZoom(50); setSpread(false); }, [imagePages.length, slug]);
     const copyLink = async () => {
         try {
@@ -768,7 +750,7 @@ function CheatSheetPage({ slug, home }) {
                             <button type="button" aria-label="Zoom in" onClick={() => setZoom((current) => Math.min(150, current + 10))}><Plus size={15} /></button>
                             <button type="button" aria-label="Toggle fullscreen" onClick={toggleFullscreen}><Maximize size={15} /><span>Full screen</span></button>
                         </div>
-                        <button type="button" className="learn-viewer-completion" aria-label={sheetIsCompleted ? "Cheat sheet completed" : "Mark cheat sheet complete"} aria-pressed={sheetIsCompleted} disabled={sheetIsCompleted} onClick={() => markCheatSheetComplete(completionId)}><Check size={15} />{sheetIsCompleted ? "Completed" : "Mark complete"}</button>
+                        <button type="button" className="learn-viewer-completion" aria-label={sheetIsCompleted ? "Cheat sheet completed" : "Mark cheat sheet complete"} aria-pressed={sheetIsCompleted} disabled={sheetIsCompleted} onClick={saveCompletion}><Check size={15} />{sheetIsCompleted ? "Completed" : "Mark complete"}</button>
                     </div>
                     <div className="learn-viewer-stage">
                         <nav className="learn-page-strip" aria-label="Page thumbnails">{Array.from({ length: pageCount }, (_, index) => <button key={index} type="button" className={page === index + 1 ? "is-active" : ""} aria-label={`Go to page ${index + 1}`} aria-current={page === index + 1 ? "page" : undefined} onClick={() => { setSpread(false); setPage(index + 1); }}>{imagePages[index] ? <img width="612" height="792" src={imagePages[index]} alt="" loading="lazy" /> : <span>{contentPages.length ? index === 0 ? "Cover" : index === pageCount - 1 ? "End" : String(index).padStart(2, "0") : index + 1}</span>}</button>)}</nav>
@@ -831,19 +813,10 @@ function buildRoadmapPath(phaseCount) {
 }
 
 function RoadmapPage({ slug }) {
+    const { activity, setRoadmapProgress } = useUserData();
     const [roadmap, setRoadmap] = useState(null);
     const [error, setError] = useState("");
-    const storageKey = `learn-roadmap-${slug}`;
-    const [checked, setChecked] = useState(() => {
-        try {
-            const saved = localStorage.getItem(storageKey);
-            const parsed = saved ? JSON.parse(saved) : {};
-            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-        } catch (storageError) {
-            console.error("Could not load roadmap progress:", storageError);
-            return {};
-        }
-    });
+    const checked = activity.roadmapProgress[slug] || {};
     const [pathReady, setPathReady] = useState(false);
     useEffect(() => {
         let mounted = true;
@@ -867,15 +840,12 @@ function RoadmapPage({ slug }) {
     }).length;
     const currentPhase = phases.findIndex((phase, phaseIndex) => (phase.topics || phase.items || []).some((_, topicIndex) => !checked[`${phaseIndex}-${topicIndex}`]));
     useEffect(() => {
-        try { localStorage.setItem(storageKey, JSON.stringify(checked)); } catch (storageError) { console.error("Could not save roadmap progress:", storageError); }
-    }, [checked, storageKey]);
-    useEffect(() => {
         const frame = requestAnimationFrame(() => setPathReady(true));
         return () => cancelAnimationFrame(frame);
     }, []);
     useSeo({
         title: roadmap?.title || "Learning roadmap",
-        description: roadmap?.summary || `A ${roadmap?.weeks || ""}-week learning roadmap with a checklist saved on this device.`,
+        description: roadmap?.summary || `A ${roadmap?.weeks || ""}-week learning roadmap with a checklist saved to your account.`,
         canonical: `${siteConfig.url}/roadmap/${slug}`,
         robots: roadmap?.isDemo ? "noindex, nofollow" : "index, follow",
         jsonLd: roadmap ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Roadmap", item: `${siteConfig.url}/roadmap` }, { "@type": "ListItem", position: 2, name: roadmap.title, item: `${siteConfig.url}/roadmap/${slug}` }] } : undefined,
@@ -895,7 +865,7 @@ function RoadmapPage({ slug }) {
                     <span><Map size={17} aria-hidden="true" /></span>
                     <strong>Your roadmap progress</strong>
                 </header>
-                <p className="learn-roadmap-progress-description">Your checklist is saved on this device as you complete each phase.</p>
+                <p className="learn-roadmap-progress-description">Your checklist is saved to your account and syncs across devices.</p>
                 <div className="learn-progress-ring" style={{ "--progress": `${progress}%` }} aria-label={`${progress}% complete`}><strong>{progress}%</strong></div>
                 <div><strong>{completedPhases}/{phases.length}</strong><span>phases done</span></div>
                 <div><strong>{phases.reduce((count, phase) => count + (phase.cheatSheetSlugs?.length || (phase.cheatSheetSlug ? 1 : 0)), 0)}</strong><span>cheat sheets</span></div>
@@ -923,7 +893,7 @@ function RoadmapPage({ slug }) {
                     <article className="learn-roadmap-phase__card">
                         <span className="learn-kicker">{phase.weekLabel || `Phase ${phaseIndex + 1}`}</span><span className={`learn-phase-status learn-phase-status--${state}`}>{state === "current" ? <ArrowRight aria-hidden="true" size={12} /> : state === "done" ? <Check aria-hidden="true" size={12} /> : <LockKeyhole aria-hidden="true" size={12} />}{state === "current" ? "In progress" : state === "done" ? "Done" : "Next"}</span>
                         <h2>{phase.title}</h2>
-                        <div className="learn-checklist learn-phase-checklist">{topics.map((item, topicIndex) => { const id = `${phaseIndex}-${topicIndex}`; return <label key={item} className={checked[id] ? "is-done" : ""}><input type="checkbox" checked={Boolean(checked[id])} onChange={(event) => setChecked((current) => ({ ...current, [id]: event.target.checked }))} /><span>{item}</span></label>; })}</div>
+                        <div className="learn-checklist learn-phase-checklist">{topics.map((item, topicIndex) => { const id = `${phaseIndex}-${topicIndex}`; return <label key={item} className={checked[id] ? "is-done" : ""}><input type="checkbox" checked={Boolean(checked[id])} onChange={(event) => setRoadmapProgress(slug, { ...checked, [id]: event.target.checked }).catch((saveError) => { console.error("Could not save roadmap progress:", saveError); toast.error("Could not save roadmap progress. Please try again."); })} /><span>{item}</span></label>; })}</div>
                         <div className="learn-phase-project"><h3>Mini project</h3><p>{phase.project || phase.description || "Build a small project using the topics in this phase."}</p></div>
                         <div className="learn-phase-actions"><Link to={sheetHref}>Open matching cheat sheet</Link></div>
                     </article>

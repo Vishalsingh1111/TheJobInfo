@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { baseUrl } from '../Baseurl';
 import { learnApiBaseUrl } from '../Learn/learnApi';
+import { useUserData } from '../Context/UserDataContext';
 
 const GLOBAL_SEARCH_PAGES = [
     { title: 'All jobs', detail: 'Browse current job listings', type: 'Jobs', href: '/Job-Portal', keywords: 'jobs openings careers' },
@@ -36,6 +37,7 @@ const searchScore = (query, title, detail = '') => {
 const Navbar = () => {
     const { pathname } = useLocation();
     const navigate = useNavigate();
+    const { user, activity, addAlert } = useUserData();
     const [globalSearch, setGlobalSearch] = useState('');
     const [searchSuggestions, setSearchSuggestions] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
@@ -54,16 +56,8 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPinned, setDropdownPinned] = useState(false);
-    const [savedJobs, setSavedJobs] = useState([]);
     const [alertOpen, setAlertOpen] = useState(false);
-    const [alertCount, setAlertCount] = useState(() => {
-        try {
-            const alerts = JSON.parse(localStorage.getItem('tji_alerts') || '[]');
-            return Array.isArray(alerts) ? alerts.length : 0;
-        } catch {
-            return 0;
-        }
-    });
+    const [alertError, setAlertError] = useState('');
 
     const dropdownRefs = useRef({});
     const mobileMenuRef = useRef(null);
@@ -88,21 +82,6 @@ const Navbar = () => {
             console.error("Could not save the theme preference:", error);
         }
     }, [theme]);
-
-    // Sticky on scroll
-    useEffect(() => {
-        const syncSavedJobs = () => {
-            try { setSavedJobs(JSON.parse(localStorage.getItem('savedJobs') || '[]')); }
-            catch { setSavedJobs([]); }
-        };
-        syncSavedJobs();
-        window.addEventListener('saved-jobs-updated', syncSavedJobs);
-        window.addEventListener('storage', syncSavedJobs);
-        return () => {
-            window.removeEventListener('saved-jobs-updated', syncSavedJobs);
-            window.removeEventListener('storage', syncSavedJobs);
-        };
-    }, []);
 
     useEffect(() => {
         const handleScroll = () => setSticky(window.scrollY > 0);
@@ -543,9 +522,9 @@ const Navbar = () => {
                             <button type="button" onClick={openMobileSearch} className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 xl:hidden" aria-label="Search the site">
                                 <Search className="h-4 w-4" />
                             </button>
-                            <button type="button" onClick={() => setAlertOpen(true)} className="relative flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:h-10 sm:w-10" aria-label="Job alerts">
+                            <button type="button" onClick={() => { setAlertError(''); setAlertOpen(true); }} className="relative flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:h-10 sm:w-10" aria-label="Job alerts">
                                 <Bell className="h-4 w-4" />
-                                {alertCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[#059669] text-[9px] font-extrabold text-white">{alertCount}</span>}
+                                {activity.alerts.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[#059669] text-[9px] font-extrabold text-white">{activity.alerts.length}</span>}
                             </button>
                             {/* Theme toggle */}
                             <button
@@ -561,7 +540,18 @@ const Navbar = () => {
 
                             <Link to="/saved-jobs" className="relative hidden h-10 w-10 items-center justify-center rounded-[12px] border border-[#D6E9DD] bg-white text-[#14532D] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-300 sm:flex" aria-label="Saved jobs" title="Saved jobs">
                                 <Bookmark className="h-4 w-4" />
-                                {savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{savedJobs.length}</span>}
+                                {activity.savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{activity.savedJobs.length}</span>}
+                            </Link>
+
+                            <Link
+                                to="/profile"
+                                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-200 bg-emerald-50 text-sm font-bold text-emerald-800 dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-200 sm:h-10 sm:w-10"
+                                aria-label="Manage profile"
+                                title="Manage profile"
+                            >
+                                {user?.picture
+                                    ? <img src={user.picture} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                                    : (user?.name || user?.email || "U").slice(0, 1).toUpperCase()}
                             </Link>
 
                             {/* Hamburger — only on < lg */}
@@ -664,8 +654,8 @@ const Navbar = () => {
                             ))}
 
                             <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/40 dark:bg-blue-950/20 sm:hidden">
-                                <p className="mb-2 flex items-center gap-2 text-sm font-bold text-blue-800 dark:text-blue-200"><Bookmark className="h-4 w-4" /> Saved jobs ({savedJobs.length})</p>
-                                {savedJobs.length ? savedJobs.slice(0, 4).map(job => <Link key={job._id} to={`/jobdetail/${job.slug || job._id}`} onClick={closeMobile} className="block truncate py-2 text-sm text-gray-700 dark:text-gray-200">{job.title}</Link>) : <p className="text-xs text-gray-500 dark:text-gray-400">Tap the bookmark on a listing to save it here.</p>}
+                                <p className="mb-2 flex items-center gap-2 text-sm font-bold text-blue-800 dark:text-blue-200"><Bookmark className="h-4 w-4" /> Saved jobs ({activity.savedJobs.length})</p>
+                                {activity.savedJobs.length ? activity.savedJobs.slice(0, 4).map(job => <Link key={job._id} to={`/jobdetail/${job.slug || job._id}`} onClick={closeMobile} className="block truncate py-2 text-sm text-gray-700 dark:text-gray-200">{job.title}</Link>) : <p className="text-xs text-gray-500 dark:text-gray-400">Tap the bookmark on a listing to save it here.</p>}
                                 <Link to="/saved-jobs" onClick={closeMobile} className="mt-2 block rounded-lg bg-teal-700 px-3 py-2 text-center text-sm font-bold text-white">View saved jobs</Link>
                             </div>
 
@@ -693,20 +683,22 @@ const Navbar = () => {
                 <div className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/30 px-4" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title" onMouseDown={(event) => { if (event.target === event.currentTarget) setAlertOpen(false); }}>
                     <form
                         className="w-full max-w-md rounded-[16px] border border-[#D6E9DD] bg-white p-6 shadow-[0_20px_50px_rgba(11,61,46,.18)] dark:border-gray-700 dark:bg-gray-900"
-                        onSubmit={(event) => {
+                        onSubmit={async (event) => {
                             event.preventDefault();
                             const data = new FormData(event.currentTarget);
-                            let alerts = [];
-                            try { alerts = JSON.parse(localStorage.getItem('tji_alerts') || '[]'); } catch { alerts = []; }
-                            if (!Array.isArray(alerts)) alerts = [];
-                            alerts.push({ role: data.get('role'), city: data.get('city'), level: data.get('level'), delivery: data.get('delivery') });
-                            localStorage.setItem('tji_alerts', JSON.stringify(alerts));
-                            setAlertCount(alerts.length);
-                            setAlertOpen(false);
+                            try {
+                                await addAlert({ role: data.get('role'), city: data.get('city'), level: data.get('level'), delivery: data.get('delivery') });
+                                setAlertError('');
+                                setAlertOpen(false);
+                            } catch (error) {
+                                console.error('Could not save job alert:', error);
+                                setAlertError(error.response?.data?.error || 'Could not save this alert. Please try again.');
+                            }
                         }}
                     >
                         <h2 id="alert-modal-title" className="text-xl font-extrabold text-[#06281D] dark:text-emerald-100">Create job alert</h2>
                         <p className="mt-1 text-sm text-[#5A6B62] dark:text-gray-300">Choose where and how you want to receive job updates.</p>
+                        {alertError && <p className="mt-3 text-sm text-red-600" role="alert">{alertError}</p>}
                         <div className="mt-5 grid gap-3">
                             <label className="grid gap-1 text-sm font-semibold text-[#0E1F17] dark:text-gray-200">Role<input name="role" required placeholder="e.g. Software Engineer" className="h-[46px] rounded-[12px] border border-[#D6E9DD] bg-white px-[14px] font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" /></label>
                             <label className="grid gap-1 text-sm font-semibold text-[#0E1F17] dark:text-gray-200">City<input name="city" required placeholder="e.g. Bengaluru" className="h-[46px] rounded-[12px] border border-[#D6E9DD] bg-white px-[14px] font-normal text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" /></label>

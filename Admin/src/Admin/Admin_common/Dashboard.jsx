@@ -36,6 +36,7 @@ import TechBlog from '../TechBlogs/TechBlogForm';
 import ShowContactMsg from '../Admin_common/Showcontactmsg';
 import Logout from '../Admin_authentications/AdminLogout';
 import AdminLearn from '../Learn/AdminLearn';
+import UserManagement from './UserManagement';
 
 // ── Stat Card ──────────────────────────────────────────────────────────────
 const StatCard = ({ icon: Icon, title, value, subtitle, trend, bg, iconBg }) => (
@@ -100,6 +101,8 @@ function AdminDashboard() {
     const [dailyVisitors, setDailyVisitors] = useState([]);
     const [learnResources, setLearnResources] = useState({ sheets: [], roadmaps: [] });
     const [visitorError, setVisitorError] = useState('');
+    const [userCount, setUserCount] = useState(null);
+    const [userCountError, setUserCountError] = useState('');
 
     // ── dark mode toggle ──
     useEffect(() => {
@@ -116,6 +119,17 @@ function AdminDashboard() {
     const fetchAllStats = async () => {
         try {
             setLoading(true);
+            const userCountRequest = axios.get(`${baseUrl}/admin/users`, { params: { page: 1, limit: 1 } })
+                .then(({ data }) => {
+                    if (!Number.isInteger(data.total) || data.total < 0) throw new Error('Invalid user total received');
+                    setUserCount(data.total);
+                    setUserCountError('');
+                })
+                .catch((error) => {
+                    console.error('Error fetching registered user count:', error);
+                    setUserCount(null);
+                    setUserCountError('User count could not be loaded');
+                });
             const [jobsRes, messagesRes, subscribersRes, , sheetsRes, roadmapsRes] = await Promise.all([
                 axios.get(`${baseUrl}/job`).catch(() => ({ data: [] })),
                 axios.get(`${baseUrl}/contact`).catch(() => ({ data: [] })),
@@ -137,6 +151,7 @@ function AdminDashboard() {
                     return { data: [] };
                 }),
             ]);
+            await userCountRequest;
 
             const jobs = Array.isArray(jobsRes.data) ? jobsRes.data : [];
             const messages = Array.isArray(messagesRes.data) ? messagesRes.data : [];
@@ -201,6 +216,12 @@ function AdminDashboard() {
                 { label: 'Cheat sheets', icon: PlusCircle, action: () => setSelectedContent('LearnCheatSheets') },
                 { label: 'Roadmaps', icon: Map, action: () => setSelectedContent('LearnRoadmaps') },
             ],
+        },
+        {
+            id: 'users',
+            label: 'Users',
+            icon: Users,
+            action: () => setSelectedContent('UserManagement'),
         },
         {
             id: 'queries',
@@ -275,7 +296,7 @@ function AdminDashboard() {
                 )}
 
                 {/* ── Top stats row ── */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
                     <StatCard
                         icon={Briefcase}
                         title="Total Jobs Posted"
@@ -301,6 +322,14 @@ function AdminDashboard() {
                         trend={stats.subscribers.recent}
                         bg="bg-white dark:bg-gray-900"
                         iconBg="bg-gradient-to-br from-emerald-500 to-teal-600"
+                    />
+                    <StatCard
+                        icon={UserPlus}
+                        title="Registered Users"
+                        value={userCount === null ? "—" : userCount.toLocaleString('en-IN')}
+                        subtitle={userCountError || "All user accounts"}
+                        bg="bg-white dark:bg-gray-900"
+                        iconBg="bg-gradient-to-br from-indigo-500 to-violet-600"
                     />
                     <StatCard
                         icon={Users}
@@ -532,7 +561,8 @@ function AdminDashboard() {
                                         onClick={() => { item.action(); setSidebarOpen(false); }}
                                         className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${(item.id === 'dashboard' && selectedContent === 'Dashboard') ||
                                             (item.id === 'queries' && selectedContent === 'ShowContactMsg') ||
-                                            (item.id === 'learn' && ['LearnCheatSheets', 'LearnRoadmaps'].includes(selectedContent))
+                                            (item.id === 'learn' && ['LearnCheatSheets', 'LearnRoadmaps'].includes(selectedContent)) ||
+                                            (item.id === 'users' && selectedContent === 'UserManagement')
                                             ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md'
                                             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                                             }`}
@@ -578,6 +608,8 @@ function AdminDashboard() {
                                         ? 'Jobs Management'
                                         : selectedContent === 'ShowContactMsg'
                                             ? 'Messages'
+                                            : selectedContent === 'UserManagement'
+                                                ? 'Users'
                                             : selectedContent}
                             </span>
                         </div>
@@ -604,6 +636,7 @@ function AdminDashboard() {
                         {selectedContent === 'ShowContactMsg' && <ShowContactMsg />}
                         {selectedContent === 'LearnCheatSheets' && <AdminLearn view="cheat-sheets" />}
                         {selectedContent === 'LearnRoadmaps' && <AdminLearn view="roadmaps" />}
+                        {selectedContent === 'UserManagement' && <UserManagement />}
                     </main>
                 </div>
             </div>

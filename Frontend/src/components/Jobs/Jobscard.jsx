@@ -2,6 +2,8 @@
 import React from 'react';
 import { MapPin, ArrowRight, Sparkles, Bookmark, ArrowUpDown } from 'lucide-react';
 import { isJobRecent } from '../Common/jobDateHelpers';
+import { useUserData } from '../../Context/UserDataContext';
+import toast from 'react-hot-toast';
 
 // ── Gradients ──────────────────────────────────────────────────────────────
 const GRADIENTS = [
@@ -73,39 +75,30 @@ const Jobcard = ({ item, onClick, index }) => {
     const isRecent = isJobRecent(item);
     const workMode = item.workMode || (/remote|work from home|wfh/i.test(item.location || '') ? 'Remote' : 'Onsite');
     const posted = formatTimeAgo(item.postedAt || item.createdAt);
-    const [saved, setSaved] = React.useState(() => {
-        try {
-            const jobs = JSON.parse(localStorage.getItem('savedJobs') || '[]');
-            return Array.isArray(jobs) && jobs.some((job) => (job._id || job.slug) === (item._id || item.slug));
-        } catch {
-            return false;
-        }
-    });
+    const { activity, toggleSavedJob } = useUserData();
+    const saved = activity.savedJobs.some((job) => (job._id || job.slug) === (item._id || item.slug));
 
-    const toggleSave = (event) => {
+    const toggleSave = async (event) => {
         event.stopPropagation();
-        let jobs = [];
-        try { jobs = JSON.parse(localStorage.getItem('savedJobs') || '[]'); } catch { jobs = []; }
-        if (!Array.isArray(jobs)) jobs = [];
-        const key = item._id || item.slug;
-        const exists = jobs.some((job) => (job._id || job.slug) === key);
-        const next = exists ? jobs.filter((job) => (job._id || job.slug) !== key) : [item, ...jobs];
-        localStorage.setItem('savedJobs', JSON.stringify(next));
-        setSaved(!exists);
-        window.dispatchEvent(new Event('saved-jobs-updated'));
+        try {
+            await toggleSavedJob(item);
+        } catch (error) {
+            console.error('Could not update saved jobs:', error);
+            toast.error(error.response?.data?.error || 'Could not update saved jobs. Please try again.');
+        }
     };
 
     return (
         <article onClick={onClick} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClick(); } }} role="link" tabIndex={0} className="group h-full cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_14px_32px_rgba(15,23,42,0.14)] dark:border-gray-800 dark:bg-[var(--color-surface)] dark:hover:border-blue-800">
-            <div className={`relative h-[118px] overflow-hidden bg-gradient-to-br ${gradient} px-[18px] py-4 text-white`}>
+            <div className={`relative h-[140px] overflow-hidden bg-gradient-to-br ${gradient} px-[18px] py-4 text-white`}>
                 <div aria-hidden="true" className="absolute -right-[30px] -top-[30px] h-[130px] w-[130px] rounded-full border-[16px] border-white/10" />
                 <div className="relative flex items-center gap-2">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-white text-xs font-extrabold text-[#14532D] shadow">{(item.company || 'C').slice(0, 1).toUpperCase()}</span>
                     <span className="min-w-0 flex-1 truncate text-xs font-semibold">{item.company}</span>
                     {isRecent && <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-700"><Sparkles aria-hidden="true" className="h-3 w-3" />New</span>}
                 </div>
-                <p className="relative mt-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/80">WE ARE HIRING</p>
-                <h2 className="job-card-thumbnail-title relative mt-1 line-clamp-2 text-[17px] font-extrabold leading-[1.2] text-white dark:text-white" style={{ color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.12)' }}>{item.title}</h2>
+                <p className="job-card-hiring-label relative mt-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/80">WE ARE HIRING</p>
+                <h2 className="job-card-thumbnail-title relative mb-1 mt-1 line-clamp-2 text-[17px] font-extrabold leading-[1.2] text-white dark:text-white" style={{ color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,.12)' }}>{item.title}</h2>
             </div>
 
             <div className="job-card-body flex min-h-[145px] flex-col px-[18px] pb-4 pt-[14px]">

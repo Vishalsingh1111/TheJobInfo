@@ -8,6 +8,7 @@ import { baseUrl } from './Baseurl';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsentNotice from './components/ConsentNotice';
+import GoogleAuthGate from './components/GoogleAuthGate';
 import refreshCurrentPage from './components/Common/refreshCurrentPage';
 import './components/Common/PublicInfoPages.css';
 
@@ -29,6 +30,7 @@ const ExperiencedJobs = lazy(() => import('./components/Jobs/Experiencedjob'));
 const InternshipJobs = lazy(() => import('./components/Jobs/Internship'));
 const LearnPage = lazy(() => import('./Learn/LearnPage'));
 const SavedJobs = lazy(() => import('./components/Jobs/SavedJobs'));
+const ProfilePage = lazy(() => import('./components/User/ProfilePage'));
 function SeoRoute({ children, ...metadata }) {
   useSeo(metadata);
   return children;
@@ -199,7 +201,7 @@ const App = () => {
   }, [pathname]);
 
   return (
-    <>
+    <GoogleAuthGate>
       <div className='dark:bg-slate-900 dark:text-white'>
         <ScrollToTop />
         <SamePageRefreshHandler />
@@ -221,6 +223,7 @@ const App = () => {
               <Route path='/Experienced-Jobs' element={<SeoRoute title="Experienced Jobs"><ExperiencedJobs /></SeoRoute>} />
               <Route path='/Internships' element={<SeoRoute title="Internships"><InternshipJobs /></SeoRoute>} />
               <Route path='/saved-jobs' element={<SeoRoute title="Saved Jobs"><SavedJobs /></SeoRoute>} />
+              <Route path='/profile' element={<SeoRoute title="My profile"><ProfilePage /></SeoRoute>} />
               <Route path='/saved' element={<Navigate to="/saved-jobs" replace />} />
               <Route path='/jobdetail/:slug' element={<BlogDetail />} />
               <Route path='/privacy-policy' element={<SeoRoute title="Privacy Policy"><PrivacyPolicy /></SeoRoute>} />
@@ -252,7 +255,7 @@ const App = () => {
         <Toaster />
         <ConsentNotice />
       </div>
-    </>
+    </GoogleAuthGate>
   );
 }
 

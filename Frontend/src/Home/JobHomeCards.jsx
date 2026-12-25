@@ -13,6 +13,8 @@ import { jobListFaqs } from '../Content/faqs';
 import { getActiveJobLocations, matchesJobLocation } from '../components/Common/Filterbar';
 import SocialFollowCard from '../components/Common/SocialFollowCard';
 import { LearningResourcesHub } from '../Learn/LearnConnections';
+import { useUserData } from '../Context/UserDataContext';
+import toast from 'react-hot-toast';
 const HOME_JOBS_PAGE_SIZE = 9;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -234,10 +236,7 @@ const JobCard = ({ job, index, onClick, saved, onToggleSave }) => {
 const JobsHeroSection = () => {
     const navigate = useNavigate();
     const [allJobs, setAllJobs] = useState([]);
-    const [savedJobs, setSavedJobs] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('savedJobs') || '[]'); }
-        catch { return []; }
-    });
+    const { activity, toggleSavedJob } = useUserData();
     const [stats, setStats] = useState(null);
     const [learnStats, setLearnStats] = useState(null);
     const [totalVisitors, setTotalVisitors] = useState(null);
@@ -439,14 +438,13 @@ const JobsHeroSection = () => {
         navigate(`/jobdetail/${job.slug || job._id}`);
     };
 
-    const toggleSavedJob = (job) => {
-        setSavedJobs(current => {
-            const exists = current.some(savedJob => savedJob._id === job._id);
-            const next = exists ? current.filter(savedJob => savedJob._id !== job._id) : [job, ...current];
-            localStorage.setItem('savedJobs', JSON.stringify(next));
-            window.dispatchEvent(new Event('saved-jobs-updated'));
-            return next;
-        });
+    const handleToggleSavedJob = async (job) => {
+        try {
+            await toggleSavedJob(job);
+        } catch (error) {
+            console.error('Could not update saved jobs:', error);
+            toast.error(error.response?.data?.error || 'Could not update saved jobs. Please try again.');
+        }
     };
 
     return (
@@ -481,26 +479,26 @@ const JobsHeroSection = () => {
                             role="search"
                         >
                             <label className="flex min-w-0 flex-[1.15] items-center gap-3 px-3">
-                                <Search className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+                                <Search className="h-5 w-5 shrink-0 text-slate-500 dark:text-gray-400" aria-hidden="true" />
                                 <input
                                     type="search"
                                     aria-label="Search jobs by title, company, location, or keywords"
                                     placeholder="Job title or company"
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
-                                    className="min-w-0 flex-1 border-0 bg-transparent py-3 text-base font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0"
+                                    className="min-w-0 flex-1 border-0 bg-transparent py-3 text-base font-medium text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0 dark:[color-scheme:dark] dark:text-gray-100 dark:placeholder:text-gray-500"
                                 />
                                 {search && (
-                                    <button type="button" onClick={() => setSearch('')} aria-label="Clear job search" className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
+                                    <button type="button" onClick={() => setSearch('')} aria-label="Clear job search" className="rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-100">
                                         <X className="h-4 w-4" />
                                     </button>
                                 )}
                             </label>
                             <label className="flex min-w-0 flex-[0.85] items-center gap-3 border-l border-slate-200 px-3 dark:border-gray-700">
                                 <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                                <input type="search" aria-label="Location" placeholder="Location" value={heroLocation} onChange={(event) => setHeroLocation(event.target.value)} className="min-w-0 flex-1 border-0 bg-transparent text-sm text-gray-900 outline-none placeholder:text-slate-400 focus:ring-0" />
+                                <input type="search" aria-label="Location" placeholder="Location" value={heroLocation} onChange={(event) => setHeroLocation(event.target.value)} className="min-w-0 flex-1 border-0 bg-transparent text-sm text-gray-900 outline-none placeholder:text-slate-400 focus:ring-0 dark:[color-scheme:dark] dark:text-gray-100 dark:placeholder:text-gray-500" />
                             </label>
-                            <button type="submit" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 text-sm font-bold text-white shadow-md transition hover:bg-teal-800">
+                            <button type="submit" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 text-sm font-bold text-white shadow-md transition hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500">
                                 Find jobs
                             </button>
                         </form>
@@ -527,8 +525,8 @@ const JobsHeroSection = () => {
                                     })}
                                     className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                                         popularSelections.some((selection) => (type ? selection.type === type : selection.location === label))
-                                            ? 'bg-[#14532D] text-white'
-                                            : 'border border-[#D6E9DD] bg-[#ECFDF5] text-[#14532D]'
+                                            ? 'bg-[#14532D] text-white dark:bg-emerald-700 dark:text-white'
+                                            : 'border border-[#D6E9DD] bg-[#ECFDF5] text-[#14532D] dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-200 dark:hover:bg-gray-700'
                                     }`}
                                 >
                                     {label}
@@ -664,7 +662,7 @@ const JobsHeroSection = () => {
                             ) : displayedJobs.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                                     {displayedJobs.map((job, i) => (
-                                        <JobCard key={job._id} job={job} index={i} onClick={() => go(job)} saved={savedJobs.some(savedJob => savedJob._id === job._id)} onToggleSave={toggleSavedJob} />
+                                        <JobCard key={job._id} job={job} index={i} onClick={() => go(job)} saved={activity.savedJobs.some(savedJob => (savedJob._id || savedJob.slug) === (job._id || job.slug))} onToggleSave={handleToggleSavedJob} />
                                     ))}
                                 </div>
                             ) : (

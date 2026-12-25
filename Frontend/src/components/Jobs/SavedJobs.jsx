@@ -1,29 +1,13 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BriefcaseBusiness, ChevronDown, GitCompareArrows, Bell } from "lucide-react";
+import toast from "react-hot-toast";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import { useSeo } from "../../hooks/useSeo";
+import { useUserData } from "../../Context/UserDataContext";
 
 const STATUSES = ["Saved", "Applied", "Interviewing", "Offer"];
-
-const readSavedJobs = () => {
-    try {
-        const saved = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-        return Array.isArray(saved) ? saved.filter((job) => job && (job._id || job.slug)) : [];
-    } catch {
-        return [];
-    }
-};
-
-const readStatuses = () => {
-    try {
-        const statuses = JSON.parse(localStorage.getItem("savedJobsStatus") || "{}");
-        return statuses && typeof statuses === "object" ? statuses : {};
-    } catch {
-        return {};
-    }
-};
 
 export default function SavedJobs() {
     useSeo({
@@ -31,49 +15,41 @@ export default function SavedJobs() {
         description: "Keep saved roles in one place and track each application.",
     });
 
-    const [jobs, setJobs] = useState(readSavedJobs);
-    const [statuses, setStatuses] = useState(readStatuses);
+    const { activity, setSavedJobStatus, toggleSavedJob } = useUserData();
+    const jobs = activity.savedJobs;
+    const statuses = activity.savedJobsStatus;
     const [activeStatus, setActiveStatus] = useState("All");
     const [selected, setSelected] = useState([]);
 
-    useEffect(() => {
-        const sync = () => {
-            setJobs(readSavedJobs());
-            setStatuses(readStatuses());
-        };
-        window.addEventListener("saved-jobs-updated", sync);
-        window.addEventListener("storage", sync);
-        return () => {
-            window.removeEventListener("saved-jobs-updated", sync);
-            window.removeEventListener("storage", sync);
-        };
-    }, []);
-
-    const statusFor = (job) => statuses[job._id || job.slug] || "Saved";
+    const statusFor = useCallback((job) => statuses[job._id || job.slug] || "Saved", [statuses]);
 
     const counts = useMemo(() => ({
         Saved: jobs.filter((job) => statusFor(job) === "Saved").length,
         Applied: jobs.filter((job) => statusFor(job) === "Applied").length,
         Interviewing: jobs.filter((job) => statusFor(job) === "Interviewing").length,
         Offer: jobs.filter((job) => statusFor(job) === "Offer").length,
-    }), [jobs, statuses]);
+    }), [jobs, statusFor]);
 
-    const visibleJobs = activeStatus === "All"
+    const visibleJobs = useMemo(() => activeStatus === "All"
         ? jobs
-        : jobs.filter((job) => statusFor(job) === activeStatus);
+        : jobs.filter((job) => statusFor(job) === activeStatus), [activeStatus, jobs, statusFor]);
 
-    const setStatus = (job, status) => {
-        const key = job._id || job.slug;
-        const next = { ...statuses, [key]: status };
-        setStatuses(next);
-        localStorage.setItem("savedJobsStatus", JSON.stringify(next));
+    const setStatus = async (job, status) => {
+        try {
+            await setSavedJobStatus(job, status);
+        } catch (error) {
+            console.error("Could not update application status:", error);
+            toast.error(error.response?.data?.error || "Could not update application status. Please try again.");
+        }
     };
 
-    const removeJob = (job) => {
-        const next = jobs.filter((item) => (item._id || item.slug) !== (job._id || job.slug));
-        setJobs(next);
-        localStorage.setItem("savedJobs", JSON.stringify(next));
-        window.dispatchEvent(new Event("saved-jobs-updated"));
+    const removeJob = async (job) => {
+        try {
+            await toggleSavedJob(job);
+        } catch (error) {
+            console.error("Could not remove saved job:", error);
+            toast.error(error.response?.data?.error || "Could not remove this saved job. Please try again.");
+        }
     };
 
     const toggleSelected = (job) => {
@@ -210,8 +186,8 @@ export default function SavedJobs() {
                         <aside className="space-y-5">
                             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-gray-800 dark:bg-gray-900">
                                 <h2 className="font-extrabold text-slate-900 dark:text-white">Job alerts</h2>
-                                <p className="mt-2 text-sm text-slate-500 dark:text-gray-400">0 active alerts</p>
-                                <button type="button" className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white">
+                                <p className="mt-2 text-sm text-slate-500 dark:text-gray-400">{activity.alerts.length} active alert{activity.alerts.length === 1 ? "" : "s"}</p>
+                                <button type="button" onClick={() => window.dispatchEvent(new Event("open-job-alert"))} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white">
                                     <Bell className="h-4 w-4" />
                                     Create alert
                                 </button>
@@ -219,7 +195,7 @@ export default function SavedJobs() {
                             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-gray-800 dark:bg-gray-900">
                                 <h2 className="font-extrabold text-slate-900 dark:text-white">Sync across devices</h2>
                                 <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-gray-400">
-                                    Saved jobs are stored on this device for quick access.
+                                    Saved jobs and application status sync with your account across devices.
                                 </p>
                             </div>
                         </aside>

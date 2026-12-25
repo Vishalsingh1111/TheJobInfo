@@ -13,6 +13,8 @@ import AdSlot from '../AdSlot';
 import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
+import { useUserData } from '../../Context/UserDataContext';
+import toast from 'react-hot-toast';
 
 import {
     MapPin, Briefcase, IndianRupee, CheckCircle2,
@@ -473,41 +475,15 @@ const JobDetail = () => {
     const [expired, setExpired] = useState(false);
     const [relatedJobs, setRelatedJobs] = useState([]);
     const [openFaqId, setOpenFaqId] = useState(null);
-    const [savedJob, setSavedJob] = useState(false);
+    const { activity, toggleSavedJob } = useUserData();
+    const savedJob = activity.savedJobs.some((job) => (job._id || job.slug) === (item?._id || item?.slug));
 
-    useEffect(() => {
-        if (!item?._id) return;
-        const syncSavedJob = () => {
-            try {
-                const saved = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-                setSavedJob(Array.isArray(saved) && saved.some((job) => job?._id === item._id));
-            } catch (error) {
-                console.error("Could not read saved jobs:", error);
-                setSavedJob(false);
-            }
-        };
-        syncSavedJob();
-        window.addEventListener("saved-jobs-updated", syncSavedJob);
-        window.addEventListener("storage", syncSavedJob);
-        return () => {
-            window.removeEventListener("saved-jobs-updated", syncSavedJob);
-            window.removeEventListener("storage", syncSavedJob);
-        };
-    }, [item?._id]);
-
-    const toggleSavedJob = () => {
+    const handleToggleSavedJob = async () => {
         try {
-            const saved = JSON.parse(localStorage.getItem("savedJobs") || "[]");
-            const jobs = Array.isArray(saved) ? saved : [];
-            const isSaved = jobs.some((job) => job?._id === item._id);
-            const next = isSaved
-                ? jobs.filter((job) => job?._id !== item._id)
-                : [item, ...jobs];
-            localStorage.setItem("savedJobs", JSON.stringify(next));
-            setSavedJob(!isSaved);
-            window.dispatchEvent(new Event("saved-jobs-updated"));
+            await toggleSavedJob(item);
         } catch (error) {
-            console.error("Could not save this job:", error);
+            console.error("Could not update saved jobs:", error);
+            toast.error(error.response?.data?.error || "Could not update saved jobs. Please try again.");
         }
     };
 
@@ -809,7 +785,7 @@ const JobDetail = () => {
                                         </div>
                                     </div>
                                     <div className="mt-6 flex flex-wrap items-center gap-3">
-                                        <button type="button" onClick={toggleSavedJob} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-700 dark:hover:bg-blue-950/30 dark:hover:text-blue-300">
+                                        <button type="button" onClick={handleToggleSavedJob} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-blue-700 dark:hover:bg-blue-950/30 dark:hover:text-blue-300">
                                             <Bookmark className={`h-4 w-4 ${savedJob ? "fill-current text-teal-600" : ""}`} />
                                             {savedJob ? "Saved" : "Save job"}
                                         </button>

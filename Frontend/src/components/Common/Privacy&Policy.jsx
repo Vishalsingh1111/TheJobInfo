@@ -19,8 +19,16 @@ const PrivacyPolicy = () => {
             title: '1. Information We Collect',
             content: [
                 {
+                    subtitle: 'Google Account Information',
+                    text: 'To use the website, you sign in with Google. We receive and store your Google account identifier, name, email address, and profile photo URL to create and maintain your account.'
+                },
+                {
+                    subtitle: 'Account Activity',
+                    text: 'We store the jobs you save, their application statuses, your job-alert preferences, completed cheat sheets, and roadmap checklist progress in your account so these items are available across devices. Theme preference remains on your device.'
+                },
+                {
                     subtitle: 'Information You Provide',
-                    text: 'If you submit the contact form, we receive the name, email address, optional phone number, and message you provide. If you subscribe to job alerts, we receive your email address.'
+                    text: 'If you submit the contact form, we receive the name, email address, optional phone number, and message you provide.'
                 },
                 {
                     subtitle: 'Usage Information',
@@ -39,11 +47,11 @@ const PrivacyPolicy = () => {
             content: [
                 {
                     subtitle: 'To Provide & Improve Services',
-                    text: 'We use submitted contact details to respond to messages and subscriber email addresses to provide the requested newsletter.'
+                    text: 'We use Google account information to authenticate you and display your profile. We use saved jobs, alert preferences, and learning progress to provide and sync your account features. Submitted contact details are used to respond to messages.'
                 },
                 {
                     subtitle: 'To Communicate With You',
-                    text: 'Visitors do not need an account to browse public listings. Contact us to request deletion of a message or newsletter subscription.'
+                    text: 'Job-alert preferences are saved to your account, but currently do not send email or Telegram notifications. You can contact us to request deletion of your account data.'
                 },
                 {
                     subtitle: 'For Analytics',
@@ -62,7 +70,7 @@ const PrivacyPolicy = () => {
                 },
                 {
                     subtitle: 'Service Providers',
-                    text: 'Hosting, database, and email providers may process information as needed to operate the site and respond to requests. Employer application pages have their own privacy practices.'
+                    text: 'Google processes sign-in requests under its own privacy terms. Hosting and database providers may process account and activity information as needed to operate the site. Authorized administrators can view accounts and deactivate or permanently remove an account and its stored activity. Employer application pages have their own privacy practices.'
                 },
                 {
                     subtitle: 'Legal Requirements',
@@ -77,7 +85,7 @@ const PrivacyPolicy = () => {
             content: [
                 {
                     subtitle: 'What Are Cookies',
-                    text: 'The site may store theme or consent preferences in local storage. Public job browsing does not require an account.'
+                    text: 'The site uses an HTTP-only session cookie to keep you signed in. Theme and consent preferences are stored locally on your device. Signing in is required to use the website.'
                 },
                 {
                     subtitle: 'Types of Cookies We Use',
@@ -115,7 +123,7 @@ const PrivacyPolicy = () => {
                 },
                 {
                     subtitle: 'Deletion',
-                    text: `You can request deletion of contact messages or a newsletter subscription by emailing ${siteConfig.email}. We will verify and process requests as required by law.`
+                    text: `You can request deletion of your account and its saved activity, or of contact messages, by emailing ${siteConfig.email}. We will verify and process requests as required by law.`
                 },
                 {
                     subtitle: 'Data Portability',

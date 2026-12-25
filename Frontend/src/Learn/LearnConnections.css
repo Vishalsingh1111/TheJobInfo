@@ -16,7 +16,8 @@
 .job-learning-roadmap__label { color: #fff; font-size: 10px; font-weight: 850; letter-spacing: .14em; }
 .job-learning-sheets__label { display: none; }
 .job-learning-roadmap__track { display: flex; flex: 1; justify-content: flex-end; gap: 5px; }
-.job-learning-roadmap__track i { width: 24px; height: 5px; border-radius: 999px; background: var(--color-secondary); }
+.job-learning-roadmap__track i { width: 24px; height: 5px; border-radius: 999px; background: #fff; }
+.dark .job-learning-roadmap__track i { background: var(--color-secondary); }
 .job-learning-roadmap__track i:nth-child(2) { animation-delay: 80ms; }
 .job-learning-roadmap__track i:nth-child(3) { animation-delay: 160ms; }
 .job-learning-roadmap__track i:nth-child(4) { animation-delay: 240ms; }
@@ -83,6 +84,8 @@
 .job-learning-error a { display: inline-flex; align-items: center; gap: 5px; color: #1d4ed8; font-size: 12px; font-weight: 800; }
 
 .learn-opportunities { position: relative; margin: 34px 0; }
+.learn-opportunities .job-card-hiring-label { margin-top: 16px; }
+.learn-opportunities .job-card-thumbnail-title { margin-top: 8px; }
 .learn-opportunities__heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 19px; }
 .learn-opportunities__heading h2 { margin: 7px 0 5px; color: #0f172a; font-size: clamp(22px, 2.7vw, 29px); font-weight: 850; letter-spacing: -.035em; line-height: 1.15; }
 .learn-opportunities__heading p { max-width: 720px; margin: 0; color: #64748b; font-size: 13px; line-height: 1.6; }
@@ -99,9 +102,9 @@
 
 .dark .job-learning-showcase__heading h2,.dark .job-learning-roadmap__body h3,.dark .job-learning-sheets__heading h3,.dark .job-learning-compact__copy h2,.dark .job-learning-compact__heading h2 { color: #f8fafc; }
 .dark .job-learning-showcase__heading p,.dark .job-learning-roadmap__body p,.dark .job-learning-sheets__heading p,.dark .job-learning-compact__copy p,.dark .job-learning-sheets__empty,.dark .job-learning-compact__empty { color: #a7b3c2; }
-.dark .job-learning-showcase__all { border-color: #263a59; background: #111d31; color: #93c5fd; }
+.dark .job-learning-showcase__all { background: transparent; color: #5eead4; }
 .dark .learn-opportunities__all { background: transparent; color: #93c5fd; }
-.dark .job-learning-showcase__all:hover { background: #172844; }
+.dark .job-learning-showcase__all:hover { background: transparent; color: #99f6e4; }
 .dark .learn-opportunities__all:hover { background: transparent; }
 .dark .job-learning-roadmap,.dark .job-learning-sheets,.dark .job-learning-compact__roadmap,.dark .job-learning-compact__sheets { border-color: #303030; background: #151515; }
 .dark .job-learning-roadmap__meta span { border-color: #303030; background: #1e1e1e; color: #d1d9e6; }

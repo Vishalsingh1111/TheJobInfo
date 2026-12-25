@@ -54,7 +54,6 @@ export default function SupportPaymentProvider({
 }) {
     const location = useLocation();
     const { user } = useUserData();
-    const popupTriggerChecked = useRef(false);
     const [config, setConfig] = useState(null);
     const [configLoading, setConfigLoading] = useState(true);
     const [configError, setConfigError] = useState("");
@@ -65,6 +64,7 @@ export default function SupportPaymentProvider({
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyError, setHistoryError] = useState("");
     const [modal, setModal] = useState(null);
+    const [popupReadyLocation, setPopupReadyLocation] = useState(null);
     const [currentTime, setCurrentTime] = useState(Date.now());
     const closeModal = useCallback(() => setModal(null), []);
     const hasActiveSupport = Boolean(
@@ -139,12 +139,21 @@ export default function SupportPaymentProvider({
     }, [config?.enabled, user?.id]);
 
     useEffect(() => {
-        if (popupTriggerChecked.current || !supportEnabled || !user?.id) return;
-        popupTriggerChecked.current = true;
-        if (!hasActiveSupport) {
-            setModal((current) => current || { id: `${Date.now()}-${Math.random()}` });
+        if (!user?.id || hasActiveSupport) {
+            setPopupReadyLocation(null);
+            return undefined;
         }
-    }, [hasActiveSupport, supportEnabled, user?.id]);
+        setPopupReadyLocation(null);
+        const routeKey = location.key;
+        const timer = window.setTimeout(() => setPopupReadyLocation(routeKey), 1000);
+        return () => window.clearTimeout(timer);
+    }, [hasActiveSupport, location.key, user?.id]);
+
+    useEffect(() => {
+        if (popupReadyLocation !== location.key || !supportEnabled || hasActiveSupport) return;
+        setModal((current) => current || { id: `${Date.now()}-${Math.random()}` });
+        return undefined;
+    }, [hasActiveSupport, location.key, popupReadyLocation, supportEnabled]);
 
     useEffect(() => {
         if (!hasActiveSupport || user?.supporterLifetime || !user?.supporterUntil) return undefined;

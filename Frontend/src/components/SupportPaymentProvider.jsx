@@ -11,9 +11,7 @@ import { canShowSupportPopupCloseButton } from "../utils/supportPopupSettings";
 import "./SupportPayment.css";
 
 const supportUrl = `${baseUrl}/api/support`;
-const fallbackSupportTiers = [
-    { amount: 10, days: 30, label: "1 month" },
-];
+const fallbackSupportAmounts = [10];
 
 function getPaymentStep(payment, status, config) {
     if (!payment) return "choose";
@@ -64,7 +62,6 @@ export default function SupportPaymentProvider({
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyError, setHistoryError] = useState("");
     const [modal, setModal] = useState(null);
-    const [popupReadyLocation, setPopupReadyLocation] = useState(null);
     const [currentTime, setCurrentTime] = useState(Date.now());
     const closeModal = useCallback(() => setModal(null), []);
     const hasActiveSupport = Boolean(
@@ -74,7 +71,7 @@ export default function SupportPaymentProvider({
 
     useEffect(() => {
         if (!supportEnabled) {
-            setConfig({ enabled: false, amounts: [], tiers: [] });
+            setConfig({ enabled: false, amounts: [] });
             setConfigLoading(false);
             return undefined;
         }
@@ -86,7 +83,7 @@ export default function SupportPaymentProvider({
             .catch((error) => {
                 if (!active) return;
                 const data = error.response?.data;
-                setConfig({ enabled: Boolean(data?.enabled ?? supportEnabled), amounts: data?.amounts || [], tiers: data?.tiers || [] });
+                setConfig({ enabled: Boolean(data?.enabled ?? supportEnabled), amounts: data?.amounts || [] });
                 setConfigError(getErrorMessage(error, "Support payments are temporarily unavailable."));
                 console.error("Could not load support payment configuration:", error);
             })
@@ -139,23 +136,6 @@ export default function SupportPaymentProvider({
     }, [config?.enabled, user?.id]);
 
     useEffect(() => {
-        if (!user?.id || hasActiveSupport) {
-            setPopupReadyLocation(null);
-            return undefined;
-        }
-        setPopupReadyLocation(null);
-        const routeKey = location.key;
-        const timer = window.setTimeout(() => setPopupReadyLocation(routeKey), 1000);
-        return () => window.clearTimeout(timer);
-    }, [hasActiveSupport, location.key, user?.id]);
-
-    useEffect(() => {
-        if (popupReadyLocation !== location.key || !supportEnabled || hasActiveSupport) return;
-        setModal((current) => current || { id: `${Date.now()}-${Math.random()}` });
-        return undefined;
-    }, [hasActiveSupport, location.key, popupReadyLocation, supportEnabled]);
-
-    useEffect(() => {
         if (!hasActiveSupport || user?.supporterLifetime || !user?.supporterUntil) return undefined;
         const expiresAt = new Date(user.supporterUntil).getTime();
         if (!Number.isFinite(expiresAt)) return undefined;
@@ -175,6 +155,26 @@ export default function SupportPaymentProvider({
         if (hasActiveSupport) setModal(null);
     }, [hasActiveSupport]);
 
+    const requestApplyLink = useCallback(async (identifier) => {
+        try {
+            const { data } = await axios.post(
+                `${supportUrl}/apply/${encodeURIComponent(identifier)}`,
+                {},
+                { withCredentials: true }
+            );
+            return data.applyLink;
+        } catch (error) {
+            if (error.response?.status === 429 && error.response.data?.quotaExceeded) {
+                setModal((current) => current || {
+                    id: `${Date.now()}-${Math.random()}`,
+                    quotaExceeded: true,
+                });
+                return null;
+            }
+            throw error;
+        }
+    }, []);
+
     const value = {
         enabled: Boolean(supportEnabled && config?.enabled !== false),
         configLoading,
@@ -186,6 +186,7 @@ export default function SupportPaymentProvider({
         history,
         historyLoading,
         historyError,
+        requestApplyLink,
         refreshStatus,
         loadHistory,
     };
@@ -204,6 +205,7 @@ export default function SupportPaymentProvider({
                     statusError={statusError}
                     refreshStatus={refreshStatus}
                     supportPopupCloseEnabled={supportPopupCloseEnabled}
+                    quotaExceeded={modal.quotaExceeded}
                     onLater={closeModal}
                 />
             )}
@@ -220,6 +222,7 @@ function SupportDialog({
     statusError,
     refreshStatus,
     supportPopupCloseEnabled,
+    quotaExceeded = false,
     onLater,
 }) {
     const panelRef = useRef(null);
@@ -421,13 +424,7 @@ function SupportDialog({
         setStep("choose");
     };
 
-    const supporterUntil = status?.supporterLifetime ? null : status?.supporterUntil;
-    const supportTiers = config?.tiers;
-    const visibleTiers = supportTiers?.length ? supportTiers : fallbackSupportTiers;
-    const selectedTier = visibleTiers.find(({ amount: tierAmount }) => tierAmount === amount) || visibleTiers[0];
-    const membershipRemaining = supporterUntil
-        ? Math.max(0, Math.ceil((new Date(supporterUntil).getTime() - Date.now()) / 86400000))
-        : null;
+    const visibleAmounts = config?.amounts?.length ? config.amounts : fallbackSupportAmounts;
 
     return (
         <div className="support-overlay" role="presentation">
@@ -444,8 +441,8 @@ function SupportDialog({
                     <div className="support-brand">
                         <span className="support-brand__icon"><HeartHandshake className="h-5 w-5" aria-hidden="true" /></span>
                         <div>
-                            <span className="support-brand__eyebrow">Optional support</span>
-                            <h2 id="support-dialog-title">Support TheJobInfo</h2>
+                            <span className="support-brand__eyebrow">{quotaExceeded ? "Daily apply quota" : "Optional support"}</span>
+                            <h2 id="support-dialog-title">{quotaExceeded ? "Get unlimited apply access" : "Support TheJobInfo"}</h2>
                         </div>
                     </div>
                     {canShowSupportPopupCloseButton(supportPopupCloseEnabled, payment?.status) && (
@@ -455,24 +452,28 @@ function SupportDialog({
                     )}
                 </header>
                 <p id="support-dialog-description" className="support-sr-only">
-                    Optional UPI support for TheJobInfo.
+                    {quotaExceeded
+                        ? "Today's free apply quota has been used. Pay to get unlimited apply access."
+                        : "Optional UPI support for TheJobInfo."}
                 </p>
 
                 <div className="support-dialog__body">
                     {step === "choose" && (
                         <div className="support-step">
                             <p className="support-intro">
-                                We need your support for website maintenance and to keep job listings and career resources available.
+                                {quotaExceeded
+                                    ? "Today's free apply quota has been used. Pay to get unlimited apply access."
+                                    : "We need your support for website maintenance and to keep job listings and career resources available."}
                             </p>
                             {(configError || statusError) && <div className="support-alert" role="alert">{configError || statusError}</div>}
                             {payment?.status === "rejected" && (
                                 <div className="support-alert" role="alert">
-                                    Previous request rejected: {payment.rejectReason || "The payment could not be verified."} Start a new request using the current ₹{visibleTiers[0].amount} {visibleTiers[0].label} offer.
+                                    Previous request rejected: {payment.rejectReason || "The payment could not be verified."} Start a new request using the current ₹{visibleAmounts[0]} offer.
                                 </div>
                             )}
-                            <p className="support-field-label">One-time support</p>
+                            <p className="support-field-label">One-time payment</p>
                             <div className="support-amounts" role="radiogroup" aria-label="Support amount">
-                                {visibleTiers.map(({ amount: option, label }) => (
+                                {visibleAmounts.map((option) => (
                                     <button
                                         key={option}
                                         type="button"
@@ -482,7 +483,6 @@ function SupportDialog({
                                         onClick={() => setAmount(option)}
                                     >
                                         <span>₹{option}</span>
-                                        <small>{label}</small>
                                     </button>
                                 ))}
                             </div>
@@ -496,7 +496,7 @@ function SupportDialog({
                                     ? "Loading support offer…"
                                     : working
                                         ? "Preparing payment…"
-                                        : `Continue with ₹${amount} for ${selectedTier?.label || "1 month"}`}
+                                        : `Continue with ₹${amount}`}
                             </button>
                             <p className="support-disclaimer">
                                 One-time support, never recurring. Upload your payment receipt details for manual review.
@@ -650,10 +650,7 @@ function SupportDialog({
                         <div className="support-step support-status-screen">
                             <div className="support-status-icon is-verified"><CheckCircle2 className="h-8 w-8" aria-hidden="true" /></div>
                             <h3>Thank you for supporting us!</h3>
-                            <p>Your Supporter badge is active{status?.supporterLifetime ? " for life" : supporterUntil ? ` until ${formatDate(supporterUntil)}` : ""}.</p>
-                            {!status?.supporterLifetime && membershipRemaining !== null && (
-                                <p className="support-membership-remaining">{membershipRemaining} day{membershipRemaining === 1 ? "" : "s"} remaining</p>
-                            )}
+                            <p>Your Supporter badge is active.</p>
                             <span className="supporter-badge"><ShieldCheck className="h-4 w-4" /> Supporter</span>
                         </div>
                     )}
@@ -707,11 +704,6 @@ SupportDialog.propTypes = {
     config: PropTypes.shape({
         enabled: PropTypes.bool,
         amounts: PropTypes.arrayOf(PropTypes.number),
-        tiers: PropTypes.arrayOf(PropTypes.shape({
-            amount: PropTypes.number.isRequired,
-            days: PropTypes.number.isRequired,
-            label: PropTypes.string.isRequired,
-        })),
     }),
     configLoading: PropTypes.bool,
     configError: PropTypes.string,
@@ -725,5 +717,6 @@ SupportDialog.propTypes = {
     statusError: PropTypes.string,
     refreshStatus: PropTypes.func.isRequired,
     supportPopupCloseEnabled: PropTypes.bool,
+    quotaExceeded: PropTypes.bool,
     onLater: PropTypes.func.isRequired,
 };

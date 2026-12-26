@@ -10,7 +10,7 @@ Use Node.js 20 or later. Each app has one local `.env` file and no `.env.example
 
 Check `Backend/.env` for `MONGO_URI` and a private `JWT_SECRET`. Keep any existing credentials there; do not copy them into source control. From `Backend/`, run `npm install`, `npm test`, then `npm start`. Create the first admin with `npm run create:admin`. If you forget the admin username or password, run `npm run reset:admin-password`; it lists usernames and interactively resets the selected account's password.
 
-The public website requires Google sign-in. In Google Cloud, register these authorized JavaScript origins:
+Google sign-in is required by default. Set `GOOGLE_SIGN_IN_REQUIRED=false` in the backend environment to let visitors use the site without a login prompt; Google sign-in remains available for account features. In Google Cloud, register these authorized JavaScript origins:
 
 - `http://localhost:5173`
 - `https://thejobinfo.in`
@@ -20,7 +20,7 @@ Register these authorized redirect URIs:
 - `http://localhost:4000/auth/google/callback`
 - `https://dcoder-backend.onrender.com/auth/google/callback`
 
-Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and `FRONTEND_URL` in the backend environment. Use the local callback and `http://localhost:5173` for local development; use the production callback and `https://thejobinfo.in` in production. `JWT_SECRET` is also required to sign user sessions. The frontend checks the HTTP-only session cookie; if the visitor is signed out, it shows a required sign-in dialog after one second. Google sign-in starts only when the visitor clicks the button, then returns them to their original path and query.
+Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and `FRONTEND_URL` in the backend environment. Use the local callback and `http://localhost:5173` for local development; use the production callback and `https://thejobinfo.in` in production. `JWT_SECRET` is also required to sign user sessions. When `GOOGLE_SIGN_IN_REQUIRED=true` (or unset), the frontend checks the HTTP-only session cookie and shows a required sign-in dialog after one second if the visitor is signed out. When it is `false`, visitors can use public site features without signing in. Google sign-in starts only when the visitor clicks the button, then returns them to their original path and query.
 
 The backend stores Google account details and signed-in user activity in MongoDB: saved jobs and application statuses, job-alert preferences, completed cheat sheets, and roadmap checklist progress. This data syncs across devices. Theme and consent preferences remain local. Admins can view accounts, deactivate/reactivate accounts, and permanently remove an account with its stored activity. Job-alert preferences do not currently send notifications.
 

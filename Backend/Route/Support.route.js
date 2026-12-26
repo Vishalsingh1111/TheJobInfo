@@ -5,6 +5,7 @@ import { requireUser } from "../Middleware/userAuth.js";
 import {
     claimSupportPayment,
     createSupportIntent,
+    getApplyLink,
     getMySupportStatus,
     getSupportConfig,
     getSupportHistory,
@@ -50,6 +51,7 @@ router.get("/config", getSupportConfig);
 router.use(requireSupportEnabled, requireUser);
 router.get("/me", asyncRoute(getMySupportStatus));
 router.get("/history", asyncRoute(getSupportHistory));
+router.post("/apply/:identifier", asyncRoute(getApplyLink));
 router.post("/intent", asyncRoute(createSupportIntent));
 router.post("/:id/claim", parseScreenshot, asyncRoute(claimSupportPayment));
 router.post("/popup", asyncRoute(updateSupportPopup));

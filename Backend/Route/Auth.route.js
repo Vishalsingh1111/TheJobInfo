@@ -7,6 +7,7 @@ import User from "../Modal/User.modal.js";
 import {
     createGoogleSessionToken,
     getSafeReturnTo,
+    isGoogleSignInRequired,
     verifyGoogleSessionToken,
 } from "../Utils/googleAuth.js";
 import { findUserForSession } from "../Utils/userSession.js";
@@ -173,6 +174,15 @@ router.post("/logout", (req, res) => {
 });
 
 router.get("/me", async (req, res) => {
+    if (!isGoogleSignInRequired()) {
+        return res.json({
+            googleSignInRequired: false,
+            supportEnabled: false,
+            supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
+            user: null,
+        });
+    }
+
     let config;
     try {
         config = getAuthConfig();
@@ -218,6 +228,7 @@ router.get("/me", async (req, res) => {
             res.cookie(sessionCookieName, upgradedToken, getSessionCookieOptions());
         }
         return res.json({
+            googleSignInRequired: true,
             supportEnabled: process.env.SUPPORT_ENABLED === "true",
             supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
             user: {

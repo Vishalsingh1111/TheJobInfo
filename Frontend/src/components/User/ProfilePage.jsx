@@ -65,11 +65,6 @@ export default function ProfilePage() {
         { label: "Roadmaps started", value: Object.keys(activity.roadmapProgress).length, icon: GraduationCap, href: "/learn/roadmaps" },
     ];
     const isSupporter = supportStatus?.isSupporter ?? Boolean(profileUser.isSupporter);
-    const supporterLifetime = supportStatus?.supporterLifetime ?? Boolean(profileUser.supporterLifetime);
-    const supporterUntil = supportStatus?.supporterUntil || profileUser.supporterUntil;
-    const remainingDays = supporterUntil
-        ? Math.max(0, Math.ceil((new Date(supporterUntil).getTime() - Date.now()) / 86400000))
-        : null;
     const latestPayment = supportStatus?.latestPayment;
     const formatSupportDate = (value) => {
         if (!value) return "—";
@@ -137,16 +132,7 @@ export default function ProfilePage() {
                                 </h2>
                                 {isSupporter && (
                                     <p className="mt-2 text-sm text-slate-600 dark:text-gray-300">
-                                        {supporterLifetime
-                                            ? "Your Supporter thank-you badge is active for life."
-                                            : supporterUntil
-                                                ? `Supporter badge expires on ${formatSupportDate(supporterUntil)}${remainingDays !== null ? ` · ${remainingDays} day${remainingDays === 1 ? "" : "s"} remaining` : ""}.`
-                                                : "Your Supporter thank-you badge is active."}
-                                    </p>
-                                )}
-                                {!isSupporter && !supporterLifetime && supporterUntil && (
-                                    <p className="mt-2 text-sm text-slate-600 dark:text-gray-300">
-                                        Supporter badge expired on {formatSupportDate(supporterUntil)}.
+                                        Your Supporter thank-you badge is active.
                                     </p>
                                 )}
                                 {!isSupporter && latestPayment && (
@@ -196,7 +182,7 @@ export default function ProfilePage() {
                                 {supportHistory.map((payment) => (
                                     <article key={payment.id} className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0">
                                         <div className="min-w-0">
-                                            <p className="font-bold text-slate-900 dark:text-white">₹{payment.amount}{payment.supportTerm ? ` · ${payment.supportTerm} thank-you badge` : ""} <span className="mx-1 text-slate-300">·</span> <span className="font-mono text-sm">{payment.reference}</span></p>
+                                            <p className="font-bold text-slate-900 dark:text-white">₹{payment.amount} <span className="mx-1 text-slate-300">·</span> <span className="font-mono text-sm">{payment.reference}</span></p>
                                             <p className="mt-1 text-xs text-slate-500 dark:text-gray-400">Created {formatSupportDate(payment.createdAt)}{payment.utr ? ` · UTR ${payment.utr}` : ""}{payment.verifiedAt ? ` · Verified ${formatSupportDate(payment.verifiedAt)}` : ""}{payment.expiresAt && payment.status === "pending" ? ` · Expires ${formatSupportDate(payment.expiresAt)}` : ""}</p>
                                             {payment.rejectReason && <p className="mt-1 text-xs font-semibold text-rose-700 dark:text-rose-300">Reason: {payment.rejectReason}</p>}
                                         </div>

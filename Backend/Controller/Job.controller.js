@@ -13,6 +13,16 @@ import {
     parseJobListPagination,
     withDerivedJobLevel,
 } from "../Utils/jobMetadata.js";
+import { isSupportEnabled } from "../Utils/supportPayments.js";
+
+export function serializePublicJob(job) {
+    const serialized = job.toObject ? job.toObject() : { ...job };
+    if (isSupportEnabled()) {
+        serialized.hasApplyLink = Boolean(serialized.applyLink);
+        delete serialized.applyLink;
+    }
+    return withDerivedJobLevel(serialized);
+}
 
 // ── Helper: generate slug from title + company + id ──────────────────────────
 const generateSlug = (title, company, id) => {
@@ -91,7 +101,7 @@ export const getJob = async (req, res) => {
         const sortBy = sortMap[sort] || { id: -1 };
         const pagination = parseJobListPagination(req.query);
         const serializeJobs = (jobs) => jobs
-            .map((job) => withDerivedJobLevel(job.toObject()))
+            .map(serializePublicJob)
             .filter((job) => {
                 if (!requestedLevel) return true;
                 if (requestedLevel === "fresher" || requestedLevel === "experienced") {
@@ -138,7 +148,7 @@ export const getJobBySlug = async (req, res) => {
         if (job.expiresAt && job.expiresAt < new Date()) {
             return res.status(410).json({ error: "Job is no longer accepting applications" });
         }
-        res.status(200).json(job);
+        res.status(200).json(serializePublicJob(job));
     } catch (error) {
         console.error("Error fetching job by slug:", error);
         res.status(500).json({ error: "Error fetching job" });
@@ -152,7 +162,7 @@ export const getJobById = async (req, res) => {
         if (job.expiresAt && job.expiresAt < new Date()) {
             return res.status(410).json({ error: "Job is no longer accepting applications" });
         }
-        return res.status(200).json(job);
+        return res.status(200).json(serializePublicJob(job));
     } catch (error) {
         return res.status(400).json({ error: "Invalid job ID" });
     }

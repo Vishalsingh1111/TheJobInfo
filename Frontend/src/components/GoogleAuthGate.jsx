@@ -40,6 +40,12 @@ export default function GoogleAuthGate({ children }) {
         axios.get(`${baseUrl}/auth/me`, { withCredentials: true })
             .then(({ data }) => {
                 if (isMounted) {
+                    if (data.googleSignInRequired === false) {
+                        setUser(null);
+                        setSupportEnabled(false);
+                        setStatus("optional");
+                        return;
+                    }
                     setUser(data.user);
                     setSupportEnabled(Boolean(data.supportEnabled));
                     setSupportPopupCloseEnabled(getSupportPopupCloseEnabled(data.supportPopupCloseEnabled));

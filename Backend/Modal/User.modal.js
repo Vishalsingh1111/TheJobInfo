@@ -44,6 +44,8 @@ const userSchema = new mongoose.Schema({
     supportPopup: { type: supportPopupSchema, default: () => ({}) },
     supportIntentDay: { type: String, default: "" },
     supportIntentCount: { type: Number, default: 0 },
+    applyQuotaDay: { type: String, default: "" },
+    applyQuotaCount: { type: Number, default: 0 },
     lastLoginAt: { type: Date, default: Date.now },
     activity: { type: activitySchema, default: () => ({}) },
 }, { timestamps: true });

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import cloudinary from "../config/cloudinary.config.js";
+import Job from "../Modal/Job.modal.js";
 import User from "../Modal/User.modal.js";
 import SupportPayment from "../Modal/SupportPayment.modal.js";
 import { notifySupportClaim } from "./Telegram.service.js";
@@ -18,14 +19,10 @@ let legacyAmountIndexMigration;
 
 function sendPayment(payment, config) {
     const amount = formatPaise(payment.amountPaise);
-    const tier = getSupportTier(payment.baseAmount, payment.supportMonths);
     return {
         id: String(payment._id),
         amount,
         baseAmount: payment.baseAmount,
-        supportDays: tier?.days || null,
-        supportTerm: tier?.label || "",
-        supportMonths: payment.supportMonths || null,
         reference: payment.reference,
         createdAt: payment.createdAt,
         upiId: config.upiId,
@@ -139,8 +136,6 @@ export function getSupportConfig(_req, res) {
         return res.json({
             enabled: true,
             amounts: config.amounts,
-            tiers: config.tiers,
-            durationMonths: config.durationMonths,
             upiId: config.upiId,
             payeeName: config.payeeName,
         });
@@ -357,18 +352,93 @@ export async function getMySupportStatus(req, res) {
     });
 }
 
+export async function getApplyLink(req, res) {
+    const identifier = String(req.params.identifier || "");
+    if (!identifier || identifier.length > 180) {
+        return res.status(400).json({ error: "Choose a valid job listing." });
+    }
+
+    const jobFilter = /^[a-f\d]{24}$/i.test(identifier)
+        ? { $or: [{ _id: identifier }, { slug: identifier }] }
+        : { slug: identifier };
+    const job = await Job.findOne(jobFilter).select("applyLink expiresAt");
+    if (!job) return res.status(404).json({ error: "Job listing not found." });
+    if (job.expiresAt && job.expiresAt < new Date()) {
+        return res.status(410).json({ error: "This job is no longer accepting applications." });
+    }
+    if (!job.applyLink) return res.status(404).json({ error: "This job has no application link." });
+
+    const now = new Date();
+    const day = now.toISOString().slice(0, 10);
+    const activeSupportExpression = {
+        $or: [
+            { $eq: ["$supporterLifetime", true] },
+            {
+                $and: [
+                    { $eq: ["$isSupporter", true] },
+                    { $gt: ["$supporterUntil", now] },
+                ],
+            },
+        ],
+    };
+    const user = await User.findOneAndUpdate(
+        {
+            _id: req.user._id,
+            isActive: true,
+            $or: [
+                { supporterLifetime: true },
+                { isSupporter: true, supporterUntil: { $gt: now } },
+                { applyQuotaDay: { $ne: day } },
+                { applyQuotaCount: { $lt: 1 } },
+            ],
+        },
+        [{
+            $set: {
+                applyQuotaCount: {
+                    $cond: [
+                        activeSupportExpression,
+                        { $ifNull: ["$applyQuotaCount", 0] },
+                        {
+                            $cond: [
+                                { $eq: ["$applyQuotaDay", day] },
+                                { $add: [{ $ifNull: ["$applyQuotaCount", 0] }, 1] },
+                                1,
+                            ],
+                        },
+                    ],
+                },
+                applyQuotaDay: {
+                    $cond: [
+                        activeSupportExpression,
+                        { $ifNull: ["$applyQuotaDay", day] },
+                        day,
+                    ],
+                },
+            },
+        }],
+        { new: true }
+    );
+    if (!user) {
+        return res.status(429).json({
+            quotaExceeded: true,
+            error: "Today's free apply quota has been used. Pay to get unlimited apply access.",
+        });
+    }
+
+    return res.json({ applyLink: job.applyLink });
+}
+
 export async function getSupportHistory(req, res) {
     const payments = await SupportPayment.find({ userId: req.user._id })
         .sort({ createdAt: -1 })
         .limit(50)
-        .select("amountPaise baseAmount supportMonths reference payerName payerContact paymentDate utr status rejectReason expiresAt claimedAt verifiedAt createdAt")
+        .select("amountPaise baseAmount reference payerName payerContact paymentDate utr status rejectReason expiresAt claimedAt verifiedAt createdAt")
         .lean();
     return res.json({
         payments: payments.map((payment) => ({
             id: String(payment._id),
             amount: formatPaise(payment.amountPaise),
             baseAmount: payment.baseAmount,
-            supportTerm: getSupportTier(payment.baseAmount, payment.supportMonths)?.label || "",
             payerName: payment.payerName || "",
             payerContact: payment.payerContact || "",
             paymentDate: payment.paymentDate || null,

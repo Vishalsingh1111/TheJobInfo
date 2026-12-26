@@ -3,6 +3,10 @@ import jwt from "jsonwebtoken";
 const SESSION_ISSUER = "thejobinfo";
 const SESSION_AUDIENCE = "thejobinfo-web";
 
+export function isGoogleSignInRequired() {
+    return process.env.GOOGLE_SIGN_IN_REQUIRED?.trim().toLowerCase() !== "false";
+}
+
 export function getSafeReturnTo(value) {
     if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
         return "/";

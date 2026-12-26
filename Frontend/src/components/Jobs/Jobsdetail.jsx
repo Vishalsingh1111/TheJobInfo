@@ -14,6 +14,7 @@ import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
 import { useUserData } from '../../Context/UserDataContext';
+import { useSupportPayments } from '../../Context/useSupportPayments';
 import toast from 'react-hot-toast';
 
 import {
@@ -476,7 +477,30 @@ const JobDetail = () => {
     const [relatedJobs, setRelatedJobs] = useState([]);
     const [openFaqId, setOpenFaqId] = useState(null);
     const { activity, toggleSavedJob } = useUserData();
+    const { enabled: supportEnabled, requestApplyLink } = useSupportPayments();
+    const [openingApplyLink, setOpeningApplyLink] = useState(false);
     const savedJob = activity.savedJobs.some((job) => (job._id || job.slug) === (item?._id || item?.slug));
+
+    const handleApplyNow = async () => {
+        const applyWindow = window.open("about:blank", "_blank");
+        if (!applyWindow) {
+            toast.error("Allow pop-ups to open the application link.");
+            return;
+        }
+        applyWindow.opener = null;
+        setOpeningApplyLink(true);
+        try {
+            const applyLink = await requestApplyLink(getJobIdentifier(item));
+            if (applyLink) applyWindow.location.href = applyLink;
+            else applyWindow.close();
+        } catch (error) {
+            applyWindow.close();
+            console.error("Could not retrieve the application link:", error);
+            toast.error(error.response?.data?.error || "Could not open this application link. Please try again.");
+        } finally {
+            setOpeningApplyLink(false);
+        }
+    };
 
     const handleToggleSavedJob = async () => {
         try {
@@ -1133,7 +1157,7 @@ const JobDetail = () => {
                                     {!hiddenSections.has('applyLinks') && <div id="toc-links" className="scroll-mt-8">
                                         <SectionTitle text="Apply Links" />
                                         <div className="grid gap-4">
-                                            {item.applyLink && (
+                                            {(item.applyLink || item.hasApplyLink) && (
                                                 <div className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-5 dark:border-teal-900/70 dark:bg-gray-900 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                                                     <div>
                                                         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Official application</p>
@@ -1142,10 +1166,20 @@ const JobDetail = () => {
                                                         </p>
                                                         <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">Review the employer’s current requirements and submit your application on their website.</p>
                                                     </div>
-                                                    <a href={item.applyLink} target="_blank" rel="noopener noreferrer nofollow"
-                                                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
-                                                        Apply Now <ArrowRight className="h-4 w-4" />
-                                                    </a>
+                                                    {supportEnabled ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => void handleApplyNow()}
+                                                            disabled={openingApplyLink}
+                                                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
+                                                            {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
+                                                        </button>
+                                                    ) : (
+                                                        <a href={item.applyLink} target="_blank" rel="noopener noreferrer nofollow"
+                                                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
+                                                            Apply Now <ArrowRight className="h-4 w-4" />
+                                                        </a>
+                                                    )}
                                                 </div>
                                             )}
                                             <div className="grid gap-3 sm:grid-cols-2">

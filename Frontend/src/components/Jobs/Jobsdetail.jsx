@@ -552,22 +552,6 @@ const JobDetail = () => {
     useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [slug]);
 
     useEffect(() => {
-        if (document.querySelector('script[data-thejobinfo-monetag="true"]')) return undefined;
-
-        const script = document.createElement("script");
-        script.async = true;
-        script.dataset.zone = "12574116";
-        script.dataset.thejobinfoMonetag = "true";
-        script.src = "https://nap5k.com/tag.min.js";
-        script.addEventListener("error", () => {
-            console.error("Could not load the Monetag ad tag.");
-            script.remove();
-        }, { once: true });
-        document.head.appendChild(script);
-        return undefined;
-    }, []);
-
-    useEffect(() => {
         let cancelled = false;
         setLoading(true);
         setItem(null);

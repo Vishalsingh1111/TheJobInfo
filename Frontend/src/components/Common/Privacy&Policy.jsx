@@ -89,7 +89,7 @@ const PrivacyPolicy = () => {
                 },
                 {
                     subtitle: 'Types of Cookies We Use',
-                    text: 'Monetag In-Page Push ads may load on job-detail pages regardless of whether you accept or dismiss the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, or personalization under their own policies and applicable law. Google AdSense placements are disabled by default; if enabled, they load only when the advertising preference is accepted.'
+                    text: 'The Monetag In-Page Push tag is installed sitewide and may load ads regardless of whether you accept or dismiss the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, or personalization under their own policies and applicable law. Google AdSense placements are disabled by default; if enabled, they load only when the advertising preference is accepted.'
                 },
                 {
                     subtitle: 'Managing Cookies',
@@ -207,7 +207,7 @@ const PrivacyPolicy = () => {
                             <span className="policy-card__number"><ExternalLink size={15} /></span>
                             <div className="policy-card__content">
                                 <h2>Third-party advertising</h2>
-                                <p>Monetag In-Page Push ads may be loaded on job-detail pages whether or not you accept the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, and personalization. Google AdSense placements remain disabled by default and, if enabled, follow the advertising preference described above. Third-party providers process information under their own policies and applicable law.</p>
+                                <p>The Monetag In-Page Push tag is installed sitewide and may load ads whether or not you accept the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, and personalization. Google AdSense placements remain disabled by default and, if enabled, follow the advertising preference described above. Third-party providers process information under their own policies and applicable law.</p>
                                 <p>
                                     You can opt out of personalized advertising through{' '}
                                     <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>

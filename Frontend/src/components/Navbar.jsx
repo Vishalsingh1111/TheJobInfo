@@ -37,7 +37,7 @@ const searchScore = (query, title, detail = '') => {
 const Navbar = () => {
     const { pathname } = useLocation();
     const navigate = useNavigate();
-    const { user, activity, addAlert } = useUserData();
+    const { user, googleSignInRequired, activity, addAlert } = useUserData();
     const [globalSearch, setGlobalSearch] = useState('');
     const [searchSuggestions, setSearchSuggestions] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
@@ -559,16 +559,18 @@ const Navbar = () => {
                                 {activity.savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{activity.savedJobs.length}</span>}
                             </Link>
 
-                            <Link
-                                to="/profile"
-                                className={`box-border flex h-10 w-10 min-h-10 min-w-10 flex-none aspect-square items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 dark:bg-gray-800 dark:text-emerald-200 sm:h-11 sm:w-11 sm:min-h-11 sm:min-w-11 ${supporterActive ? "supporter-gradient-border supporter-gradient-border--navbar" : "border border-emerald-200 p-0 dark:border-gray-700"}`}
-                                aria-label="Manage profile"
-                                title={supporterActive ? "Manage profile · Supporter" : "Manage profile"}
-                            >
-                                {user?.picture
-                                    ? <img src={user.picture} alt="" referrerPolicy="no-referrer" className="block h-full w-full rounded-full object-cover" />
-                                    : (user?.name || user?.email || "U").slice(0, 1).toUpperCase()}
-                            </Link>
+                            {googleSignInRequired && (
+                                <Link
+                                    to="/profile"
+                                    className={`box-border flex h-10 w-10 min-h-10 min-w-10 flex-none aspect-square items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 dark:bg-gray-800 dark:text-emerald-200 sm:h-11 sm:w-11 sm:min-h-11 sm:min-w-11 ${supporterActive ? "supporter-gradient-border supporter-gradient-border--navbar" : "border border-emerald-200 p-0 dark:border-gray-700"}`}
+                                    aria-label="Manage profile"
+                                    title={supporterActive ? "Manage profile · Supporter" : "Manage profile"}
+                                >
+                                    {user?.picture
+                                        ? <img src={user.picture} alt="" referrerPolicy="no-referrer" className="block h-full w-full rounded-full object-cover" />
+                                        : (user?.name || user?.email || "U").slice(0, 1).toUpperCase()}
+                                </Link>
+                            )}
 
                             {/* Hamburger — only on < lg */}
                             <button

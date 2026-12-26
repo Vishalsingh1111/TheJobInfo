@@ -77,7 +77,7 @@ export default function GoogleAuthGate({ children }) {
 
     if (status === "authenticated") {
         return (
-            <UserDataProvider user={user}>
+            <UserDataProvider user={user} googleSignInRequired>
                 <SupportPaymentProvider
                     supportEnabled={supportEnabled}
                     supportPopupCloseEnabled={supportPopupCloseEnabled}
@@ -100,7 +100,7 @@ export default function GoogleAuthGate({ children }) {
 
     return (
         <>
-            <UserDataProvider user={null}>
+            <UserDataProvider user={null} googleSignInRequired={status !== "optional"}>
                 <SupportPaymentProvider supportEnabled={false}>{children}</SupportPaymentProvider>
             </UserDataProvider>
             {showLoginDialog && (

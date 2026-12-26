@@ -81,7 +81,7 @@ function normalizeActivity(activity = {}) {
     };
 }
 
-export function UserDataProvider({ user, children }) {
+export function UserDataProvider({ user, googleSignInRequired = true, children }) {
     const [activity, setActivity] = useState(EMPTY_ACTIVITY);
     const [activityLoading, setActivityLoading] = useState(true);
     const [activityError, setActivityError] = useState("");
@@ -189,6 +189,7 @@ export function UserDataProvider({ user, children }) {
 
     const value = useMemo(() => ({
         user,
+        googleSignInRequired,
         activity,
         activityLoading,
         activityError,
@@ -201,6 +202,7 @@ export function UserDataProvider({ user, children }) {
         setRoadmapProgress,
     }), [
         user,
+        googleSignInRequired,
         activity,
         activityLoading,
         activityError,
@@ -230,6 +232,7 @@ export function UserDataProvider({ user, children }) {
 
 UserDataProvider.propTypes = {
     user: PropTypes.shape({ id: PropTypes.string.isRequired }),
+    googleSignInRequired: PropTypes.bool,
     children: PropTypes.node.isRequired,
 };
 

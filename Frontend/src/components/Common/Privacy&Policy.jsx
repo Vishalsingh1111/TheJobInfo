@@ -89,7 +89,7 @@ const PrivacyPolicy = () => {
                 },
                 {
                     subtitle: 'Types of Cookies We Use',
-                    text: 'The site is preparing for Google AdSense, but ad placements are disabled by default. If enabled, Google and its partners may use cookies or similar technologies for advertising, subject to your settings and applicable consent requirements.'
+                    text: 'Monetag In-Page Push ads may load on job-detail pages regardless of whether you accept or dismiss the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, or personalization under their own policies and applicable law. Google AdSense placements are disabled by default; if enabled, they load only when the advertising preference is accepted.'
                 },
                 {
                     subtitle: 'Managing Cookies',
@@ -207,7 +207,7 @@ const PrivacyPolicy = () => {
                             <span className="policy-card__number"><ExternalLink size={15} /></span>
                             <div className="policy-card__content">
                                 <h2>Third-party advertising</h2>
-                                <p>Ad placements are disabled by default. If advertising is later enabled, Google AdSense and its partners may use cookies and similar technologies for ad delivery and personalization under their own privacy policies and applicable consent requirements.</p>
+                                <p>Monetag In-Page Push ads may be loaded on job-detail pages whether or not you accept the cookie notice. Monetag and its partners may use cookies or similar technologies and process device or connection information for ad delivery, measurement, and personalization. Google AdSense placements remain disabled by default and, if enabled, follow the advertising preference described above. Third-party providers process information under their own policies and applicable law.</p>
                                 <p>
                                     You can opt out of personalized advertising through{' '}
                                     <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>

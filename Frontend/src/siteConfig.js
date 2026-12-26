@@ -9,7 +9,7 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/the.jobinfo/",
     facebook: import.meta.env.VITE_FACEBOOK_URL || "",
     youtube: import.meta.env.VITE_YOUTUBE_URL || "https://www.youtube.com/@d-coder1898",
-    policyUpdated: "2026-12-25",
+    policyUpdated: "2026-12-26",
     ads: {
         enabled: false,
         client: "ca-pub-5353195701572191",

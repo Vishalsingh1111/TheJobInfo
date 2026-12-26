@@ -40,7 +40,7 @@ export default function ConsentNotice() {
             <aside className="fixed inset-x-3 bottom-3 z-[60] rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl shadow-slate-950/15 backdrop-blur dark:border-gray-700 dark:bg-gray-900/95 sm:inset-x-5 sm:bottom-5">
                 <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <p className="max-w-3xl text-sm leading-6 text-slate-700 dark:text-gray-300">
-                        This site may use cookies or similar storage for preferences and, if enabled, advertising. Read our <Link className="underline" to="/privacy-policy">Privacy Policy</Link>.
+                        This site uses storage for preferences and may show third-party ads. Some ad services may use cookies or similar technologies even if you dismiss this notice. Read our <Link className="underline" to="/privacy-policy">Privacy Policy</Link>.
                     </p>
                     <div className="flex shrink-0 gap-2">
                         <button className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800" onClick={() => choose("dismissed")}>Dismiss</button>

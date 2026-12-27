@@ -28,6 +28,7 @@ import adminSupportRoutes from "./Route/AdminSupport.route.js";
 import { startFreehireCron } from "./Controller/Freehire.cron.js";
 import { startLearnScheduleCron } from "./Controller/LearnSchedule.cron.js";
 import { startSupportExpiryCron } from "./Controller/Support.cron.js";
+import { startTelegramScheduleCron } from "./Controller/TelegramSchedule.cron.js";
 
 
 dotenv.config();
@@ -144,6 +145,7 @@ mongoose.connection.on('error', (err) => {
 startFreehireCron();
 startLearnScheduleCron();
 startSupportExpiryCron();
+startTelegramScheduleCron();
 
 // API Routes
 

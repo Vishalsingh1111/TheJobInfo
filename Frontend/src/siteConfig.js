@@ -5,9 +5,9 @@ export const siteConfig = {
     email: "contactthejobinfo.in@gmail.com",
     location: "Kaimur, Bihar, India",
     founder: "Vishal Singh",
-    telegram: import.meta.env.VITE_TELEGRAM_URL || "",
+    telegram: import.meta.env.VITE_TELEGRAM_URL || "https://t.me/dcoder75",
     instagram: "https://www.instagram.com/the.jobinfo/",
-    facebook: import.meta.env.VITE_FACEBOOK_URL || "",
+    facebook: import.meta.env.VITE_FACEBOOK_URL || "https://www.facebook.com/profile.php?id=61597071920908",
     youtube: import.meta.env.VITE_YOUTUBE_URL || "https://www.youtube.com/@d-coder1898",
     policyUpdated: "2026-12-27",
     ads: {

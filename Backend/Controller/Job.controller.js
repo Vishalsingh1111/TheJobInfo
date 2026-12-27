@@ -1,7 +1,6 @@
 import Job from "../Modal/Job.modal.js";
 import cloudinary from "../config/cloudinary.config.js";
 import { syncFreehireJobs } from "./Freehiresync.service.js";
-import { getTelegramSkipReason, postJobToTelegram, shouldPostToTelegram } from "./Telegram.service.js";
 import {
     createDedupeKey,
     deriveJobLevel,
@@ -366,11 +365,6 @@ export const createJob = async (req, res) => {
         });
 
         await newJob.save();
-        if (shouldPostToTelegram(newJob)) {
-            void postJobToTelegram(newJob).catch((error) => console.error("Telegram job post failed:", error.message));
-        } else {
-            console.log(`[telegram] skipped: ${getTelegramSkipReason(newJob)}`);
-        }
         return res.status(201).json({ message: "Created successfully", job: newJob });
     } catch (error) {
         console.error("Error creating job:", error);

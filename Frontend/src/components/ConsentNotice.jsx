@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Instagram, Send } from "lucide-react";
+import { Facebook, Instagram, Send, Youtube } from "lucide-react";
 import { siteConfig } from "../siteConfig";
 
 function readStorage(key) {
@@ -56,6 +56,8 @@ export default function ConsentNotice() {
     const socialLinks = [
         { label: "Telegram", href: siteConfig.telegram, icon: Send, color: "bg-sky-600 hover:bg-sky-700" },
         { label: "Instagram", href: siteConfig.instagram, icon: Instagram, color: "bg-slate-800 hover:bg-slate-900" },
+        { label: "YouTube", href: siteConfig.youtube, icon: Youtube, color: "bg-red-800 hover:bg-red-900" },
+        { label: "Facebook", href: siteConfig.facebook, icon: Facebook, color: "bg-[#1877F2] hover:bg-[#166FE5]" },
     ].filter((link) => link.href);
 
     if (socialLinks.length === 0) return null;
@@ -69,9 +71,16 @@ export default function ConsentNotice() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     {socialLinks.map(({ label, href, icon: Icon, color }) => (
-                        <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white ${color}`}>
-                            <Icon className="h-4 w-4" />
-                            Follow on {label}
+                        <a
+                            key={label}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Follow TheJobInfo on ${label}`}
+                            title={label}
+                            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl text-white ${color}`}
+                        >
+                            <Icon aria-hidden="true" className="h-5 w-5" />
                         </a>
                     ))}
                     <button type="button" onClick={dismissFollow} className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800">

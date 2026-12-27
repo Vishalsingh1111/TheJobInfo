@@ -1,5 +1,4 @@
-import React from "react";
-import { Instagram, Send, Youtube } from "lucide-react";
+import { Facebook, Instagram, Send, Youtube } from "lucide-react";
 import { siteConfig } from "../../siteConfig";
 
 const socialLinks = [
@@ -19,10 +18,15 @@ const socialLinks = [
     },
     {
         label: "YouTube",
-        action: "Subscribe",
         href: siteConfig.youtube,
         icon: Youtube,
         className: "bg-red-800 text-white hover:bg-red-900 focus-visible:ring-red-700",
+    },
+    {
+        label: "Facebook",
+        href: siteConfig.facebook,
+        icon: Facebook,
+        className: "bg-[#1877F2] text-white hover:bg-[#166FE5] focus-visible:ring-blue-500",
     },
 ].filter(({ href }) => href);
 
@@ -33,20 +37,18 @@ export default function SocialFollowCard() {
             <p className="mt-2 text-[12px] leading-[1.55] text-[#5A6B62] dark:text-gray-400">
                 Get job updates and career tips on our social channels.
             </p>
-            <div className="mt-4 space-y-2.5">
-                {socialLinks.map(({ label, action, href, icon: Icon, className }) => (
+            <div className="mt-4 grid grid-cols-4 gap-2.5">
+                {socialLinks.map(({ label, href, icon: Icon, className }) => (
                     <a
                         key={label}
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${action} TheJobInfo on ${label}`}
-                        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold !text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${className}`}
+                        aria-label={`${label} TheJobInfo`}
+                        title={label}
+                        className={`flex h-12 w-12 items-center justify-center justify-self-center rounded-xl !text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${className}`}
                     >
-                        <span className="flex items-center gap-2">
-                            <Icon className="h-4 w-4" />
-                            {action} on {label}
-                        </span>
+                        <Icon aria-hidden="true" className="h-5 w-5" />
                     </a>
                 ))}
             </div>

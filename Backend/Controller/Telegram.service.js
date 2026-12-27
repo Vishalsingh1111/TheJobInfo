@@ -85,7 +85,7 @@ export function getTelegramSkipReason(job) {
     return "";
 }
 
-const getCleanRole = (title) => {
+export const getCleanRole = (title) => {
     let t = String(title || "").trim();
     if (!t) return "";
     if (t.includes("|")) t = t.split("|").pop().trim();
@@ -106,8 +106,7 @@ export const buildMessage = (job) => {
     if (job.location) lines.push(`Location : ${job.location}`);
     if (job.jobType) lines.push(`Job Type : ${job.jobType}`);
     if (job.experience) lines.push(`Experience: ${job.experience}`);
-    const site = String(process.env.SITE_URL || "").replace(/\/+$/, "");
-    lines.push("", `Apply Link: ${site}/jobdetail/${job.slug || job._id}`);
+    if (job.applyLink) lines.push("", `Apply directly: ${job.applyLink}`);
     return lines.join("\n");
 };
 

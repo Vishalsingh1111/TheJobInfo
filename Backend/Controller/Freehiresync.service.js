@@ -880,7 +880,6 @@ import PendingJobImport from "../Modal/PendingJobImport.modal.js";
 import sanitizeHtml from "sanitize-html";
 import { generateJobContent } from "./Geminijob.service.js";
 import { isPopularCompany } from "./Popularcompanies.js";
-import { getTelegramSkipReason, postJobToTelegram, shouldPostToTelegram } from "./Telegram.service.js";
 import {
     createDedupeKey,
     createCandidateSearchPlans,
@@ -1592,7 +1591,7 @@ export async function syncFreehireJobs() {
         let aiSkipped = 0;
         let pauseForAiFailure = false;
         let nextAiRetryAt = null;
-        const funnel = { fetched: 0, freshness: 0, popular: 0, duplicate: 0, quota: 0, aiSuccess: 0, published: 0, telegramSent: 0 };
+        const funnel = { fetched: 0, freshness: 0, popular: 0, duplicate: 0, quota: 0, aiSuccess: 0, published: 0 };
         const rejections = new Map();
         const rejectedBy = {};
         let firstSample = null;
@@ -1725,18 +1724,6 @@ export async function syncFreehireJobs() {
                     const res = await Job.insertMany(docs, { ordered: false });
                     inserted = res.length;
                     funnel.published += inserted;
-                    for (const job of res) {
-                        if (!shouldPostToTelegram(job)) {
-                            console.log(`[telegram] skipped: ${getTelegramSkipReason(job)}`);
-                            continue;
-                        }
-                        try {
-                            const result = await postJobToTelegram(job);
-                            if (result?.sent) funnel.telegramSent += 1;
-                        } catch (error) {
-                            console.error("[freehire] Telegram post failed:", error.message);
-                        }
-                    }
                     completedPendingIds.push(...res.map((job) => job.externalId));
                     docs.forEach((job) => console.log(`[freehire] saved "${job.title}" at ${job.company}`));
                 } catch (err) {
@@ -1750,7 +1737,7 @@ export async function syncFreehireJobs() {
         if (completedPendingIds.length) {
             await PendingJobImport.deleteMany({ externalId: { $in: completedPendingIds } });
         }
-        console.log(`[freehire-funnel] fetched=${funnel.fetched} freshness=${funnel.freshness} popular=${funnel.popular} duplicate=${funnel.duplicate} quota=${funnel.quota} aiSuccess=${funnel.aiSuccess} published=${funnel.published} telegramSent=${funnel.telegramSent}`);
+        console.log(`[freehire-funnel] fetched=${funnel.fetched} freshness=${funnel.freshness} popular=${funnel.popular} duplicate=${funnel.duplicate} quota=${funnel.quota} aiSuccess=${funnel.aiSuccess} published=${funnel.published}`);
 
         console.log(`[freehire-funnel] rejectedBy=${JSON.stringify(rejectedBy)} (counted across all searches)`);
         if (!funnel.freshness && firstSample) console.log(`[freehire-funnel] sample job: ${JSON.stringify(firstSample)}`);

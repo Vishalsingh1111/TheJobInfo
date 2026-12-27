@@ -30,6 +30,7 @@ test("evening post makes apply links clickable and visibly labels sponsored link
         {
             company: "Example & Corp",
             title: "Software Engineer - Off-Campus Hiring 2026",
+            slug: "software-engineer-example",
             applyLink: "https://jobs.example.com/apply/123",
             salary: "₹8–10 LPA",
             location: "Nashik, India",
@@ -49,8 +50,8 @@ test("evening post makes apply links clickable and visibly labels sponsored link
     assert.match(messages[0], /Role: Software Engineer\n/);
     assert.match(messages[0], /Salary: ₹8–10 LPA/);
     assert.match(messages[0], /Location: Nashik, India/);
-    assert.match(messages[0], /href="https:\/\/jobs\.example\.com\/apply\/123">APPLY NOW<\/a>/);
-    assert.doesNotMatch(messages[0], /No Link Inc|jobdetail/);
+    assert.match(messages[0], /href="https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example">VIEW JOB DETAILS<\/a>/);
+    assert.doesNotMatch(messages[0], /jobs\.example\.com\/apply\/123|No Link Inc/);
     assert.equal((messages[0].match(/>EXPLORE NOW<\/a>/g) || []).length, 1);
     assert.ok(messages[0].trim().endsWith(">EXPLORE NOW</a>"));
     assert.match(messages[0], /href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/);
@@ -76,6 +77,7 @@ test("long daily roundup splits at entry boundaries within Telegram's message li
     const jobs = Array.from({ length: 3 }, (_, index) => ({
         company: `Company ${index} ${"x".repeat(1800)}`,
         title: "Developer",
+        slug: `developer-${index}`,
         applyLink: `https://jobs.example.com/apply/${index}`,
     }));
     const messages = buildDailyJobsMessages(jobs, new Date("2026-12-27T12:00:00.000Z"), [

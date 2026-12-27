@@ -124,25 +124,27 @@ function chunkMessage(heading, blocks) {
 }
 
 export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSponsoredLinks()) {
+    const siteUrl = validateHttpUrl(process.env.SITE_URL || "https://thejobinfo.in", "Site URL").replace(/\/+$/, "");
     const eligibleJobs = jobs.flatMap((job) => {
         const company = cleanLine(job.company);
         const role = cleanLine(getCleanRole(job.title));
         const salary = cleanLine(job.salary) || "Not disclosed";
         const location = cleanLine(job.location) || cleanLine(job.city) || "India";
-        let applyLink;
+        const identifier = cleanLine(job.slug || job._id);
         try {
-            applyLink = validateHttpUrl(job.applyLink, "Job application link");
+            validateHttpUrl(job.applyLink, "Job application link");
         } catch (error) {
             console.error(`[telegram] skipping "${company || role || "job"}": ${error.message}`);
             return [];
         }
-        if (!company || !role) return [];
+        if (!company || !role || !identifier) return [];
+        const jobUrl = new URL(`/jobdetail/${encodeURIComponent(identifier)}`, `${siteUrl}/`).href;
         return [
             `🏢 Company: ${escapeHtml(company)}\n` +
             `💼 Role: ${escapeHtml(role)}\n` +
             `💰 Salary: ${escapeHtml(salary)}\n` +
             `📍 Location: ${escapeHtml(location)}\n\n` +
-            `🔗 <a href="${escapeHtml(applyLink)}">APPLY NOW</a>`,
+            `🔗 <a href="${escapeHtml(jobUrl)}">VIEW JOB DETAILS</a>`,
         ];
     });
     const heading = "🚀 FRESHER & EXPERIENCED JOB UPDATE OF TODAY";
@@ -201,7 +203,7 @@ async function postDailyJobs(now = new Date()) {
         postedAt: { $gte: start, $lt: end },
         $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
-        .select("company title applyLink salary location city postedAt")
+        .select("company title slug applyLink salary location city postedAt")
         .sort({ postedAt: 1 })
         .lean();
     const messages = buildDailyJobsMessages(jobs, now);

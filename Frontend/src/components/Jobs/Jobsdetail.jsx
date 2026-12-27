@@ -9,7 +9,7 @@ import DOMPurify from 'dompurify';
 import { baseUrl } from '../../Baseurl';
 import { siteConfig } from '../../siteConfig';
 import { useSeo } from '../../hooks/useSeo';
-import AdsterraJobDetailAd from '../AdsterraJobDetailAd';
+import AdsterraAd from '../AdsterraAd';
 import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
@@ -1153,7 +1153,7 @@ const JobDetail = () => {
                                         </React.Fragment>
                                     ))}
 
-                                    {!expired && !hiddenSections.has('applyLinks') && <AdsterraJobDetailAd />}
+                                    {!expired && !hiddenSections.has('applyLinks') && <AdsterraAd />}
 
                                     {/* Apply Links */}
                                     {!hiddenSections.has('applyLinks') && <div id="toc-links" className="scroll-mt-8">

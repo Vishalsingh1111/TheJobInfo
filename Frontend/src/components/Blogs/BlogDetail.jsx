@@ -11,6 +11,7 @@ import BlogCard, { AutoBlogImageCompact, CATEGORY_COLORS, DIFF_COLORS } from './
 import { siteConfig } from '../../siteConfig';
 import { useSeo } from '../../hooks/useSeo';
 import AdSlot from '../AdSlot';
+import AdsterraAd from '../AdsterraAd';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 
 import {
@@ -672,6 +673,10 @@ const BlogDetail = () => {
                                     <TableOfContents sections={tocSections} />
                                 </div>
 
+                                <div className="order-5">
+                                    <AdsterraAd />
+                                </div>
+
                                 {/* ── Article Body ── */}
                                 <div id="blog-content" className="order-5 px-5 pb-6 sm:px-7">
 
@@ -686,7 +691,6 @@ const BlogDetail = () => {
                                                         >
                                                             <BlogContentBlock block={block} index={index} firstFaqIndex={firstFaqIndex} />
                                                         </div>
-                                                        {index === 2 && <AdSlot name="blogArticle" />}
                                                     </React.Fragment>
                                                 ))}
                                             </div>

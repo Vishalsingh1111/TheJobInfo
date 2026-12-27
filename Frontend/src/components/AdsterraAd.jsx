@@ -11,7 +11,7 @@ function getAdUnit() {
     return AD_UNITS.find(({ maxWidth }) => viewportWidth <= maxWidth);
 }
 
-export default function AdsterraJobDetailAd() {
+export default function AdsterraAd() {
     const adRef = useRef(null);
 
     useEffect(() => {

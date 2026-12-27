@@ -43,7 +43,7 @@ export default function LegalInfoPage({
 
                         <section className="legal-info-page__contact">
                             <h2>{contactHeading}</h2>
-                            <p>{contactDescription} <a href="/Contact">Use the contact form</a>.</p>
+                            <p>{contactDescription} <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.</p>
                         </section>
                     </div>
                     <aside className="legal-info-page__sidebar" aria-label="Follow TheJobInfo">

@@ -15,6 +15,7 @@ import SocialFollowCard from '../components/Common/SocialFollowCard';
 import { LearningResourcesHub } from '../Learn/LearnConnections';
 import { useUserData } from '../Context/UserDataContext';
 import toast from 'react-hot-toast';
+import AdsterraAd from '../components/AdsterraAd';
 const HOME_JOBS_PAGE_SIZE = 9;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -606,6 +607,10 @@ const JobsHeroSection = () => {
                     </span>
                 </button>)}
             </section>
+
+            <div className="mx-auto max-w-[1312px] px-3 sm:px-4">
+                <AdsterraAd />
+            </div>
 
             {/* ══ MAIN LAYOUT ══ */}
             <div className="mx-auto max-w-[1312px] px-3 py-12 sm:px-4">

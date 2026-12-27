@@ -8,6 +8,7 @@ import Footer from '../Footer';
 import Breadcrumb from '../Common/Breadcrumb';
 import SocialFollowCard from '../Common/SocialFollowCard';
 import AdSlot from '../AdSlot';
+import AdsterraAd from '../AdsterraAd';
 import { baseUrl } from '../../Baseurl';
 
 const CATEGORIES = ['All', 'Interview Tips', 'HR Round', 'DSA', 'System Design', 'Resume Tips', 'Aptitude'];
@@ -112,6 +113,10 @@ export default function BlogPage() {
                             </form>
                         </section>
                     </div>
+                </div>
+
+                <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                    <AdsterraAd />
                 </div>
 
                 <div className="mx-auto max-w-7xl px-4 pb-12 pt-3 sm:px-6">

@@ -7,6 +7,7 @@ import { siteConfig } from "../siteConfig";
 import { useSeo } from "../hooks/useSeo";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import AdsterraAd from "../components/AdsterraAd";
 import SocialFollowCard from "../components/Common/SocialFollowCard";
 import { LearnJobsSection } from "./LearnConnections";
 import { learnApiBaseUrl } from "./learnApi";
@@ -215,11 +216,6 @@ RoadmapCard.propTypes = {
     roadmap: PropTypes.shape({ slug: PropTypes.string, title: PropTypes.string, weeks: PropTypes.oneOfType([PropTypes.number, PropTypes.string]), steps: PropTypes.array, phases: PropTypes.array, summary: PropTypes.string, type: PropTypes.string, level: PropTypes.string, topic: PropTypes.string }).isRequired,
 };
 
-function LearnAdSlot({ enabled, position }) {
-    return enabled ? <aside className={`learn-ad learn-ad--${position}`} aria-label="Advertisement">Advertisement</aside> : null;
-}
-LearnAdSlot.propTypes = { enabled: PropTypes.bool, position: PropTypes.string };
-
 function CheatSheetHomePage({ home, loading, error }) {
     const [query, setQuery] = useState("");
     const { completedCheatSheets } = useCompletion();
@@ -289,6 +285,7 @@ function CheatSheetHomePage({ home, loading, error }) {
                 </div>
             </aside>
         </header>
+        <AdsterraAd />
         <section className="learn-section">
             <div className="learn-section-heading"><div><h2>Choose a language</h2><p>Every sheet is grouped by language and topic.</p></div></div>
             <div className="learn-language-grid">
@@ -307,7 +304,6 @@ function CheatSheetHomePage({ home, loading, error }) {
             {latest.length ? <div className="learn-resource-grid">{latest.map((sheet) => <CheatSheetCard key={sheet.slug} sheet={sheet} />)}</div> : <EmptyState>No cheat sheets have been published yet.</EmptyState>}
         </section>
         <LearnJobsSection jobs={home?.jobs} relatedJobCount={home?.relatedJobCount} relatedLabel="your learning interests" variant="home" title="Put your new skills to work" description="Browse current openings and take the next step when you are ready." />
-        <LearnAdSlot enabled={home?.adsEnabled === true} position="content" />
     </main>;
 }
 CheatSheetHomePage.propTypes = { home: PropTypes.object, loading: PropTypes.bool, error: PropTypes.string };
@@ -323,6 +319,7 @@ function HomePage({ home, loading, error }) {
             <h1>Pick a way to <em>keep learning.</em></h1>
             <p>Browse visual cheat sheets and practical roadmaps. Each resource has its own focused library.</p>
         </header>
+        <AdsterraAd />
         <section className="learn-resource-choices" aria-label="Learning resource types">
             <Link className="learn-resource-choice" to="/learn/cheat-sheets">
                 <span className="learn-resource-choice__icon"><FileText size={22} /></span>
@@ -356,6 +353,7 @@ function CheatSheetLibraryPage({ home, loading, error }) {
             <h1>Cheat sheets, <em>organized by language.</em></h1>
             <p>Select a language to explore its topics. Open any resource to read generated pages, uploaded images, or PDFs.</p>
         </header>
+        <AdsterraAd />
         <section className="learn-section">
             <div className="learn-section-heading"><div><h2>Select Language</h2><p>Browse cheat sheets by the language or skill you want to learn</p></div></div>
             <div className="learn-topic-grid">
@@ -458,6 +456,7 @@ function CheatSheetTopicPage({ topic, data, home, loading, error }) {
                 </div>
             </aside>
         </header>
+        <AdsterraAd />
         <section className="learn-section">
             <div className="learn-sheet-toolbar">
                 <div className="learn-section-heading"><h2>{filteredSheets.length} {filteredSheets.length === 1 ? "topic" : "topics"}</h2></div>
@@ -466,7 +465,6 @@ function CheatSheetTopicPage({ topic, data, home, loading, error }) {
             {pagedSheets.length
                 ? <>
                     <div className="learn-resource-grid">{pagedSheets.slice(0, 8).map((sheet) => <CheatSheetCard key={sheet.slug} sheet={sheet} />)}</div>
-                    {pagedSheets.length > 8 && <LearnAdSlot enabled={home?.adsEnabled === true} position="between-results" />}
                     {pagedSheets.length > 8 && <div className="learn-resource-grid">{pagedSheets.slice(8).map((sheet) => <CheatSheetCard key={sheet.slug} sheet={sheet} />)}</div>}
                 </>
                 : <EmptyState>No cheat sheets are published for {label} yet.</EmptyState>}
@@ -541,6 +539,7 @@ function RoadmapsPage({ home, loading, error }) {
                 </div>
             </aside>
         </header>
+        <AdsterraAd />
         <section className="learn-section">
             <div className="learn-section-heading"><div><h2>Explore roadmaps</h2><p>Pick a learning path and make steady progress</p></div></div>
             {featuredRoadmap && <article className="learn-featured-roadmap">
@@ -557,7 +556,6 @@ function RoadmapsPage({ home, loading, error }) {
         </section>
         <section className="learn-section"><div className="learn-section-heading"><div><h2>How roadmaps work</h2></div></div><div className="learn-how-grid">{[["1", "Pick a roadmap", "Choose a language, role or career goal."], ["2", "Follow each phase", "Tick topics as you finish them. Progress stays on your device."], ["3", "Revise with cheat sheets", "Every topic can link to a sheet you can read or download."]].map(([number, title, copy]) => <article key={number}><b>{number}</b><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
         <LearnJobsSection jobs={home?.jobs} relatedJobCount={home?.relatedJobCount} relatedLabel="your roadmap skills" variant="roadmap-library" title="Find roles for the skills you are building" />
-        <LearnAdSlot enabled={home?.adsEnabled === true} position="content" />
     </main>;
 }
 RoadmapsPage.propTypes = { home: PropTypes.object, loading: PropTypes.bool, error: PropTypes.string };
@@ -574,6 +572,7 @@ function TopicPage({ topic, data, loading, error }) {
             <div><div className="learn-topic-avatar">{label.slice(0, 1)}</div><h1>Learn <em>{label}</em></h1><p>Find practical {label} roadmaps and cheat sheets in one place.</p></div>
             <div className="learn-topic-stats">{[["Roadmaps", data?.roadmaps?.length || 0], ["Cheat sheets", data?.cheatSheets?.length || 0], ["Open jobs", data?.jobs?.length || 0]].map(([name, count]) => <div key={name}><strong>{count}</strong><span>{name}</span></div>)}</div>
         </header>
+        <AdsterraAd />
         <div className="learn-topic-columns">
             <section className="learn-roadmap-panel">
                 <span className="learn-kicker">ROADMAPS</span><h2>{label} learning plans</h2>
@@ -778,6 +777,7 @@ function CheatSheetPage({ slug, home }) {
                 {sheet.publishedAt && <span>Updated {new Date(sheet.publishedAt).toLocaleDateString()}</span>}
             </div>
         </header>
+        <AdsterraAd />
         <div className="learn-viewer-layout">
             <section ref={viewerRef} className={`learn-viewer-panel${isPdfViewer ? " learn-viewer-panel--pdf" : ""}${isFullscreen ? " learn-viewer-panel--fullscreen" : ""}`} aria-label={`${sheet.title} viewer`}>
                     <div className="learn-viewer-toolbar">
@@ -814,7 +814,6 @@ function CheatSheetPage({ slug, home }) {
                     <small role="status" aria-live="polite">{shareMessage}</small>
                 </section>
                 <section className="learn-sidebar-card"><h2>More {sheet.languageName || topicLabel(topic)} topics</h2>{siblings.slice(0, 6).map((item) => <Link className="learn-related-link" key={item.slug} to={`/cheatsheet/${topic}/${item.slug}`}>{item.title}<span>{item.pageCount || item.assets?.length || 0} pages</span></Link>)}</section>
-                <LearnAdSlot enabled={home?.adsEnabled === true} position="sidebar" />
             </aside>
         </div>
         <section className="learn-sheet-details">
@@ -913,6 +912,7 @@ function RoadmapPage({ slug }) {
                 <div><strong>{phases.reduce((count, phase) => count + (phase.cheatSheetSlugs?.length || (phase.cheatSheetSlug ? 1 : 0)), 0)}</strong><span>cheat sheets</span></div>
             </div>
         </header>
+        <AdsterraAd />
         <div className="learn-roadmap-legend" aria-label="Roadmap step statuses"><span><Check size={14} /> Done</span><span><i className="learn-legend-current" /> In progress</span><span><LockKeyhole size={13} /> Next</span></div>
         <div className="learn-roadmap-path" style={{ "--progress": `${progress}%` }}>
             <svg className="learn-roadmap-svg" viewBox={`0 0 100 ${192 + phases.length * 380}`} preserveAspectRatio="none" aria-hidden="true">

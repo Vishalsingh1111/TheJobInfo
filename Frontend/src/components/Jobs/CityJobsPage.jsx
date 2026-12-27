@@ -7,6 +7,7 @@ import Breadcrumb from "../Common/Breadcrumb";
 import Jobcard from "./Jobscard";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import AdSlot from "../AdSlot";
+import AdsterraAd from "../AdsterraAd";
 import { LearningResourcesHub } from "../../Learn/LearnConnections";
 import { baseUrl } from "../../Baseurl";
 import { siteConfig } from "../../siteConfig";
@@ -71,6 +72,8 @@ export default function CityJobsPage({ fresherOnly = false }) {
                         </div>
                         {(topCompanies.length > 0 || commonRoles.length > 0) && <p className="mt-4 text-sm text-slate-500 dark:text-gray-400">{topCompanies.length ? `Hiring companies: ${topCompanies.join(", ")}` : ""}{topCompanies.length && commonRoles.length ? " · " : ""}{commonRoles.length ? `Categories: ${commonRoles.join(", ")}` : ""}</p>}
                     </header>
+
+                    <AdsterraAd />
 
                     <div className="grid items-start gap-5 lg:grid-cols-12">
                         <section className="min-w-0 lg:col-span-9" aria-label={`Job listings in ${city}`}>

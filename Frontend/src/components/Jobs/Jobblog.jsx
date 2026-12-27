@@ -17,6 +17,7 @@ import { useSeo } from '../../hooks/useSeo';
 import useJobPageFilters from "./useJobPageFilters";
 import JobCategoryLinks from "./JobCategoryLinks";
 import AdSlot from "../AdSlot";
+import AdsterraAd from "../AdsterraAd";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import JobPrepFaq from "./JobPrepFaq";
 import { siteConfig } from "../../siteConfig";
@@ -161,6 +162,8 @@ const Jobboard = () => {
                     </div>
                     <button type="submit" className="fresher-search-button">Search</button>
                 </form>
+
+                <AdsterraAd />
 
                 <div className="fresher-content-grid">
                     <aside className="fresher-sidebar">

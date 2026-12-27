@@ -2,7 +2,7 @@ export const siteConfig = {
     name: "TheJobInfo",
     url: import.meta.env.VITE_SITE_URL || "https://thejobinfo.in",
     tagline: "Job listings and practical career guidance",
-    email: import.meta.env.VITE_CONTACT_EMAIL || "contactthejobinfo.in@gmail.com",
+    email: "contactthejobinfo.in@gmail.com",
     location: "Kaimur, Bihar, India",
     founder: "Vishal Singh",
     telegram: import.meta.env.VITE_TELEGRAM_URL || "",

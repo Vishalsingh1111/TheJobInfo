@@ -15,6 +15,7 @@ import useJobPageFilters from "./useJobPageFilters";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import AdSlot from "../AdSlot";
+import AdsterraAd from "../AdsterraAd";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import JobPrepFaq from "./JobPrepFaq";
 import { siteConfig } from "../../siteConfig";
@@ -193,6 +194,8 @@ const FreshersJobs = () => {
                         </div>
                         <button type="submit" className="fresher-search-button">Search</button>
                     </form>
+
+                    <AdsterraAd />
 
                     <div className="fresher-content-grid">
                     <aside className="fresher-sidebar">

@@ -1153,6 +1153,8 @@ const JobDetail = () => {
                                         </React.Fragment>
                                     ))}
 
+                                    {!expired && !hiddenSections.has('applyLinks') && <AdsterraJobDetailAd />}
+
                                     {/* Apply Links */}
                                     {!hiddenSections.has('applyLinks') && <div id="toc-links" className="scroll-mt-8">
                                         <SectionTitle text="Apply Links" />
@@ -1216,8 +1218,6 @@ const JobDetail = () => {
                                 </div>
                             </div>
                             {/* ── END SINGLE WHITE CARD ── */}
-
-                            {!expired && <AdsterraJobDetailAd />}
 
                             {/* Prev / Next */}
                             <PrevNextBar prevJob={prevJob} nextJob={nextJob} onCardClick={handleCardClick} />

@@ -19,20 +19,6 @@ export default function AdsterraJobDetailAd() {
         if (!adContainer) return undefined;
 
         const renderAd = () => {
-            let cookieChoice;
-            try {
-                cookieChoice = localStorage.getItem("thejobinfo-cookie-choice");
-            } catch (error) {
-                console.error("Could not read advertising consent:", error);
-                return;
-            }
-
-            if (cookieChoice !== "accepted") {
-                adContainer.replaceChildren();
-                delete adContainer.dataset.unit;
-                return;
-            }
-
             const unit = getAdUnit();
             if (adContainer.dataset.unit === unit.key) return;
 
@@ -57,11 +43,9 @@ export default function AdsterraJobDetailAd() {
         };
 
         renderAd();
-        window.addEventListener("thejobinfo-cookie-choice", renderAd);
         window.addEventListener("resize", renderAd);
 
         return () => {
-            window.removeEventListener("thejobinfo-cookie-choice", renderAd);
             window.removeEventListener("resize", renderAd);
             adContainer.replaceChildren();
         };

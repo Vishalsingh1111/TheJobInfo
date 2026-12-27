@@ -9,7 +9,7 @@ import DOMPurify from 'dompurify';
 import { baseUrl } from '../../Baseurl';
 import { siteConfig } from '../../siteConfig';
 import { useSeo } from '../../hooks/useSeo';
-import AdSlot from '../AdSlot';
+import AdsterraJobDetailAd from '../AdsterraJobDetailAd';
 import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
@@ -1217,7 +1217,7 @@ const JobDetail = () => {
                             </div>
                             {/* ── END SINGLE WHITE CARD ── */}
 
-                            {!expired && <AdSlot name="jobDetail" />}
+                            {!expired && <AdsterraJobDetailAd />}
 
                             {/* Prev / Next */}
                             <PrevNextBar prevJob={prevJob} nextJob={nextJob} onCardClick={handleCardClick} />

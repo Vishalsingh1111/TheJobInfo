@@ -25,7 +25,7 @@ const sections = [
     {
         title: "Advertising and external websites",
         paragraphs: [
-            "The site loads Monetag advertising code, which may display ads. Monetag and its partners may use cookies or similar technologies and process device or connection information under their own privacy policies. You can manage cookies in your browser and review the choices offered by advertising providers.",
+            "The site loads Monetag and Adsterra advertising code, which may display ads. These providers and their partners may use cookies or similar technologies and process device or connection information under their own privacy policies. You can manage cookies in your browser and review the choices offered by advertising providers.",
             "Job application links lead to external websites. Those sites have their own privacy practices; review them before sharing personal information.",
         ],
     },

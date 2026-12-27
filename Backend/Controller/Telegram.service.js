@@ -106,7 +106,16 @@ export const buildMessage = (job) => {
     if (job.location) lines.push(`Location : ${job.location}`);
     if (job.jobType) lines.push(`Job Type : ${job.jobType}`);
     if (job.experience) lines.push(`Experience: ${job.experience}`);
-    if (job.applyLink) lines.push("", `Apply directly: ${job.applyLink}`);
+    const identifier = String(job.slug || job._id || "").trim();
+    if (identifier) {
+        let siteUrl = "https://thejobinfo.in";
+        try {
+            siteUrl = new URL(process.env.SITE_URL || siteUrl).href.replace(/\/+$/, "");
+        } catch {
+            console.error("[telegram] invalid SITE_URL; falling back to https://thejobinfo.in");
+        }
+        lines.push("", `View Job Details: ${new URL(`/jobdetail/${encodeURIComponent(identifier)}`, `${siteUrl}/`).href}`);
+    }
     return lines.join("\n");
 };
 

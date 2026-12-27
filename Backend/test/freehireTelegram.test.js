@@ -19,6 +19,7 @@ test("Freehire import sends newly published jobs to Telegram", async () => {
             {
                 title: "Senior Systems Engineer",
                 company: "Example Corp",
+                slug: "senior-systems-engineer-example",
                 applyLink: "https://jobs.example.com/senior-systems-engineer",
             },
         ]);
@@ -29,6 +30,9 @@ test("Freehire import sends newly published jobs to Telegram", async () => {
         const payload = JSON.parse(requests[0].options.body);
         assert.equal(payload.chat_id, "@test-channel");
         assert.match(payload.text, /Company: Example Corp/);
+        assert.match(payload.text, /https:\/\/thejobinfo\.in\/jobdetail\/senior-systems-engineer-example/);
+        assert.doesNotMatch(payload.text, /jobs\.example\.com\/senior-systems-engineer/);
+        assert.doesNotMatch(payload.text, /Apply directly:/);
         assert.deepEqual(payload.link_preview_options, { is_disabled: true });
     } finally {
         globalThis.fetch = previousFetch;

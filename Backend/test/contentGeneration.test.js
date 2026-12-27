@@ -108,10 +108,13 @@ test("Telegram details omit the hiring headline and posting dates", () => {
         experience: "Fresher",
         lastDate: "31 Dec 2026",
         createdAt: new Date("2026-11-07T00:00:00.000Z"),
+        applyLink: "https://jobs.example.com/apply/software-engineer",
     });
 
     assert.match(message, /Company: Example/);
     assert.match(message, /Role : Software Engineer/);
+    assert.match(message, /View Job Details: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
+    assert.doesNotMatch(message, /jobs\.example\.com\/apply\/software-engineer|Apply directly:/);
     assert.doesNotMatch(message, /is Hiring|Last Date|Posted On|2026/);
 });
 

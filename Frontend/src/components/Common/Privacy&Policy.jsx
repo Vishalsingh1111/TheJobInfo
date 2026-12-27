@@ -24,7 +24,7 @@ const PrivacyPolicy = () => {
                 },
                 {
                     subtitle: 'Account Activity',
-                    text: 'We store the jobs you save, their application statuses, your job-alert preferences, completed cheat sheets, and roadmap checklist progress in your account so these items are available across devices. Theme preference remains on your device.'
+                    text: 'When you are signed in, we store saved jobs, application statuses, job-alert preferences, completed cheat sheets, and roadmap checklist progress in your account so they are available across devices. When you are signed out, saved jobs and their application statuses are stored in your browser’s local storage on that device. Theme preference remains on your device.'
                 },
                 {
                     subtitle: 'Information You Provide',

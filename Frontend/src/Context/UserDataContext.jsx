@@ -52,6 +52,23 @@ function readLegacyActivity() {
     };
 }
 
+function readLocalSavedJobsActivity() {
+    return normalizeActivity({
+        savedJobs: parseLocalValue("savedJobs", []),
+        savedJobsStatus: parseLocalValue("savedJobsStatus", {}),
+    });
+}
+
+function persistLocalSavedJobs(savedJobs, savedJobsStatus) {
+    try {
+        localStorage.setItem("savedJobs", JSON.stringify(savedJobs));
+        localStorage.setItem("savedJobsStatus", JSON.stringify(savedJobsStatus));
+    } catch (error) {
+        console.error("Could not save jobs locally:", error);
+        throw error;
+    }
+}
+
 function clearLegacyActivity() {
     try {
         ["savedJobs", "savedJobsStatus", "tji_alerts", "learn-completed-cheat-sheets"].forEach((key) => localStorage.removeItem(key));
@@ -82,10 +99,12 @@ function normalizeActivity(activity = {}) {
 }
 
 export function UserDataProvider({ user, googleSignInRequired = true, children }) {
-    const [activity, setActivity] = useState(EMPTY_ACTIVITY);
+    const [activity, setActivity] = useState(() => (
+        user?.id ? EMPTY_ACTIVITY : readLocalSavedJobsActivity()
+    ));
     const [activityLoading, setActivityLoading] = useState(true);
     const [activityError, setActivityError] = useState("");
-    const activityRef = useRef(EMPTY_ACTIVITY);
+    const activityRef = useRef(activity);
 
     const commitActivity = useCallback((nextActivity) => {
         const normalized = normalizeActivity(nextActivity);
@@ -119,14 +138,13 @@ export function UserDataProvider({ user, googleSignInRequired = true, children }
 
     useEffect(() => {
         if (!user?.id) {
-            activityRef.current = EMPTY_ACTIVITY;
-            setActivity(EMPTY_ACTIVITY);
+            commitActivity(readLocalSavedJobsActivity());
             setActivityError("");
             setActivityLoading(false);
             return;
         }
         loadActivity();
-    }, [loadActivity, user?.id]);
+    }, [commitActivity, loadActivity, user?.id]);
 
     const saveActivity = useCallback(async (path, body) => {
         if (!user?.id) throw new Error("Sign in to save account activity.");
@@ -150,15 +168,26 @@ export function UserDataProvider({ user, googleSignInRequired = true, children }
             : [job, ...current.savedJobs];
         const savedJobsStatus = { ...current.savedJobsStatus };
         if (exists) delete savedJobsStatus[jobId];
+        if (!user?.id) {
+            persistLocalSavedJobs(savedJobs, savedJobsStatus);
+            commitActivity({ ...current, savedJobs, savedJobsStatus });
+            return;
+        }
         await saveActivity("saved-jobs", { savedJobs, savedJobsStatus });
-    }, [saveActivity]);
+    }, [commitActivity, saveActivity, user?.id]);
 
     const setSavedJobStatus = useCallback(async (job, status) => {
         const jobId = String(job?._id || job?.slug || "");
         if (!jobId) throw new Error("This saved job has no ID.");
-        const savedJobsStatus = { ...activityRef.current.savedJobsStatus, [jobId]: status };
-        await saveActivity("saved-jobs", { savedJobs: activityRef.current.savedJobs, savedJobsStatus });
-    }, [saveActivity]);
+        const current = activityRef.current;
+        const savedJobsStatus = { ...current.savedJobsStatus, [jobId]: status };
+        if (!user?.id) {
+            persistLocalSavedJobs(current.savedJobs, savedJobsStatus);
+            commitActivity({ ...current, savedJobsStatus });
+            return;
+        }
+        await saveActivity("saved-jobs", { savedJobs: current.savedJobs, savedJobsStatus });
+    }, [commitActivity, saveActivity, user?.id]);
 
     const removeAlert = useCallback(async (alertId) => {
         const alerts = activityRef.current.alerts.filter((alert) => String(alert._id) !== String(alertId));

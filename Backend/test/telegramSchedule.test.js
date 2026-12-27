@@ -14,11 +14,15 @@ test("daily job range is midnight-to-midnight in India time", () => {
 
 test("morning post includes all configured social links", () => {
     const message = buildSocialLinksMessage();
-    assert.match(message, /href="https:\/\/t\.me\/dcoder75">Telegram<\/a>/);
-    assert.match(message, /href="https:\/\/www\.instagram\.com\/the\.jobinfo\/">Instagram<\/a>/);
-    assert.match(message, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=61597071920908">Facebook<\/a>/);
-    assert.match(message, /href="https:\/\/thejobinfo\.in\/">Website<\/a>/);
-    assert.match(message, /href="https:\/\/www\.youtube\.com\/@d-coder1898">YouTube<\/a>/);
+    assert.match(message, /<b>CONNECT WITH THE JOB INFO<\/b>/);
+    assert.match(message, /<b>FOLLOW US EVERYWHERE<\/b>/);
+    assert.match(message, /href="https:\/\/t\.me\/thejobinfo">@thejobinfo<\/a>/);
+    assert.match(message, /href="https:\/\/www\.instagram\.com\/the\.jobinfo\/">@thejobinfo<\/a>/);
+    assert.match(message, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=61597071920908">THE JOB INFO<\/a>/);
+    assert.match(message, /href="https:\/\/thejobinfo\.in\/">https:\/\/thejobinfo\.in<\/a>/);
+    assert.match(message, /href="https:\/\/www\.youtube\.com\/@d-coder1898">@d-coder1898<\/a>/);
+    assert.match(message, /Daily Fresher Job Updates/);
+    assert.match(message, /THE JOB INFO/);
 });
 
 test("evening post makes apply links clickable and visibly labels sponsored links", () => {
@@ -27,6 +31,8 @@ test("evening post makes apply links clickable and visibly labels sponsored link
             company: "Example & Corp",
             title: "Software Engineer - Off-Campus Hiring 2026",
             applyLink: "https://jobs.example.com/apply/123",
+            salary: "₹8–10 LPA",
+            location: "Nashik, India",
         },
         {
             company: "No Link Inc",
@@ -41,11 +47,13 @@ test("evening post makes apply links clickable and visibly labels sponsored link
     assert.equal(messages.length, 1);
     assert.match(messages[0], /Company: Example &amp; Corp/);
     assert.match(messages[0], /Role: Software Engineer\n/);
-    assert.match(messages[0], /href="https:\/\/jobs\.example\.com\/apply\/123">Apply Now<\/a>/);
+    assert.match(messages[0], /Salary: ₹8–10 LPA/);
+    assert.match(messages[0], /Location: Nashik, India/);
+    assert.match(messages[0], /href="https:\/\/jobs\.example\.com\/apply\/123">APPLY NOW<\/a>/);
     assert.doesNotMatch(messages[0], /No Link Inc|jobdetail/);
-    assert.equal((messages[0].match(/Ad: <a href="https:\/\/ads\.example\.com\/(?:one|two)">View more<\/a>/g) || []).length, 2);
-    assert.ok(messages[0].indexOf("Ad: <a") < messages[0].indexOf("Company: Example &amp; Corp"));
-    assert.ok(messages[0].indexOf("Company: Example &amp; Corp") < messages[0].lastIndexOf("Ad: <a"));
+    assert.equal((messages[0].match(/Sponsored: <a href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/g) || []).length, 2);
+    assert.ok(messages[0].indexOf("Sponsored: <a") < messages[0].indexOf("Company: Example &amp; Corp"));
+    assert.ok(messages[0].indexOf("Company: Example &amp; Corp") < messages[0].lastIndexOf("Sponsored: <a"));
 });
 
 test("long daily roundup splits at entry boundaries within Telegram's message limit", () => {
@@ -61,11 +69,11 @@ test("long daily roundup splits at entry boundaries within Telegram's message li
 
     assert.ok(messages.length > 1);
     assert.ok(messages.every((message) => message.length <= 4000));
-    assert.equal(messages.join("\n").match(/Ad: <a href="https:\/\/ads\.example\.com\/(?:one|two)">View more<\/a>/g)?.length, 2);
+    assert.equal(messages.join("\n").match(/Sponsored: <a href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/g)?.length, 2);
 });
 
 test("evening post includes sponsored links even when there are no eligible jobs", () => {
     const [message] = buildDailyJobsMessages([], new Date("2026-12-27T12:00:00.000Z"));
-    assert.match(message, /No fresher or internship jobs/);
-    assert.equal((message.match(/Ad: <a href=/g) || []).length, 2);
+    assert.match(message, /No fresher, experienced, or internship jobs/);
+    assert.equal((message.match(/Sponsored: <a href=/g) || []).length, 2);
 });

@@ -6,11 +6,11 @@ const TIMEZONE = "Asia/Kolkata";
 const INDIA_OFFSET_MINUTES = 330;
 const TELEGRAM_MESSAGE_LIMIT = 4000;
 const socialLinks = [
-    ["Telegram", "TELEGRAM_SOCIAL_TELEGRAM_URL", "https://t.me/dcoder75"],
-    ["Instagram", "TELEGRAM_SOCIAL_INSTAGRAM_URL", "https://www.instagram.com/the.jobinfo/"],
-    ["Facebook", "TELEGRAM_SOCIAL_FACEBOOK_URL", "https://www.facebook.com/profile.php?id=61597071920908"],
-    ["Website", "TELEGRAM_SOCIAL_WEBSITE_URL", "https://thejobinfo.in/"],
-    ["YouTube", "TELEGRAM_SOCIAL_YOUTUBE_URL", "https://www.youtube.com/@d-coder1898"],
+    ["Instagram", "@thejobinfo", "TELEGRAM_SOCIAL_INSTAGRAM_URL", "https://www.instagram.com/the.jobinfo/"],
+    ["Telegram", "@thejobinfo", "TELEGRAM_SOCIAL_TELEGRAM_URL", "https://t.me/thejobinfo"],
+    ["Website", "https://thejobinfo.in", "TELEGRAM_SOCIAL_WEBSITE_URL", "https://thejobinfo.in/"],
+    ["Facebook", "THE JOB INFO", "TELEGRAM_SOCIAL_FACEBOOK_URL", "https://www.facebook.com/profile.php?id=61597071920908"],
+    ["YouTube", "@d-coder1898", "TELEGRAM_SOCIAL_YOUTUBE_URL", "https://www.youtube.com/@d-coder1898"],
 ];
 const defaultSponsoredLinks = [
     "https://uplcm.com/4/12575239",
@@ -55,11 +55,43 @@ function escapeHtml(value) {
 }
 
 export function buildSocialLinksMessage() {
-    const lines = socialLinks.map(([label, envName, fallback]) => {
+    const getLink = ([label, display, envName, fallback]) => {
         const url = validateHttpUrl(process.env[envName] || fallback, envName);
-        return `• <a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
-    });
-    return `Follow TheJobInfo:\n${lines.join("\n")}`;
+        return [label, display, url];
+    };
+    const [instagram, telegram, website, facebook, youtube] = socialLinks.map(getLink);
+
+    return [
+        "🚀 <b>CONNECT WITH THE JOB INFO</b>",
+        "",
+        "Never miss an opportunity! Stay connected with us across all social media platforms for the latest job openings, internships, walk-in drives and career updates.",
+        "",
+        "📢 <b>FOLLOW US EVERYWHERE</b>",
+        "",
+        `📸 <b>Instagram:</b> <a href="${escapeHtml(instagram[2])}">${escapeHtml(instagram[1])}</a>`,
+        `💬 <b>Telegram:</b> <a href="${escapeHtml(telegram[2])}">${escapeHtml(telegram[1])}</a>`,
+        `🌐 <b>Website:</b> <a href="${escapeHtml(website[2])}">${escapeHtml(website[1])}</a>`,
+        `📘 <b>Facebook:</b> <a href="${escapeHtml(facebook[2])}">${escapeHtml(facebook[1])}</a>`,
+        `▶️ <b>YouTube:</b> <a href="${escapeHtml(youtube[2])}">${escapeHtml(youtube[1])}</a>`,
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+        "🎯 <b>WHAT YOU GET</b>",
+        "✅ Daily Fresher Job Updates",
+        "✅ Internship Opportunities",
+        "✅ IT &amp; Non-IT Job Openings",
+        "✅ Off-Campus Drives",
+        "✅ Career &amp; Skill Updates",
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+        "❤️ Support us by following, sharing and inviting your friends.",
+        "",
+        "📤 <b>One share can help someone find their next opportunity!</b>",
+        "",
+        "<b>THE JOB INFO</b>",
+        "<i>Your Daily Dose of Career Opportunities.</i>",
+    ].join("\n");
 }
 
 function getSponsoredLinks() {
@@ -95,6 +127,8 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
     const eligibleJobs = jobs.flatMap((job) => {
         const company = cleanLine(job.company);
         const role = cleanLine(getCleanRole(job.title));
+        const salary = cleanLine(job.salary) || "Not disclosed";
+        const location = cleanLine(job.location) || cleanLine(job.city) || "India";
         let applyLink;
         try {
             applyLink = validateHttpUrl(job.applyLink, "Job application link");
@@ -104,28 +138,33 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
         }
         if (!company || !role) return [];
         return [
-            `Company: ${escapeHtml(company)}\nRole: ${escapeHtml(role)}\n` +
-            `<a href="${escapeHtml(applyLink)}">Apply Now</a>`,
+            `🏢 Company: ${escapeHtml(company)}\n` +
+            `💼 Role: ${escapeHtml(role)}\n` +
+            `💰 Salary: ${escapeHtml(salary)}\n` +
+            `📍 Location: ${escapeHtml(location)}\n\n` +
+            `🔗 <a href="${escapeHtml(applyLink)}">APPLY NOW</a>`,
         ];
     });
-    const dateLabel = new Intl.DateTimeFormat("en-GB", {
-        timeZone: TIMEZONE,
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    }).format(now);
-    const heading = `Fresher and internship jobs posted today (${dateLabel})`;
+    const heading = "🚀 FRESHER & EXPERIENCED JOB UPDATE OF TODAY";
     if (adLinks.length !== 2) {
         throw new Error("Exactly two sponsored links are required for the daily jobs post");
     }
     const blocks = eligibleJobs.length
         ? [...eligibleJobs]
-        : ["No fresher or internship jobs with a valid application link were found today."];
+        : ["No fresher, experienced, or internship jobs with a valid application link were found today."];
+    blocks.unshift("💡 Looking for something interesting?");
     for (let index = 0; index < adLinks.length; index += 1) {
         const link = validateHttpUrl(adLinks[index], `Sponsored link ${index + 1}`);
-        const position = Math.floor(((index + 1) * (eligibleJobs.length + 1)) / (adLinks.length + 1));
-        blocks.splice(position + index, 0, `<a href="${escapeHtml(link)}">View more</a>`);
+        const position = index === 0
+            ? 1
+            : blocks.length;
+        blocks.splice(position + index, 0, `👉 Sponsored: <a href="${escapeHtml(link)}">EXPLORE NOW</a>`);
     }
+    blocks.push(
+        "📢 Don't miss more opportunities!\n\n" +
+        "Follow for daily job openings, internships and career updates.\n\n" +
+        "📤 Share this post with friends who are looking for jobs!"
+    );
     return chunkMessage(heading, blocks);
 }
 
@@ -156,11 +195,11 @@ async function postDailySocialLinks() {
 async function postDailyJobs(now = new Date()) {
     const { start, end } = getIndiaDayRange(now);
     const jobs = await Job.find({
-        level: { $in: ["fresher", "internship"] },
+        level: { $in: ["fresher", "experienced", "internship", "dual"] },
         postedAt: { $gte: start, $lt: end },
         $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
-        .select("company title applyLink postedAt")
+        .select("company title applyLink salary location city postedAt")
         .sort({ postedAt: 1 })
         .lean();
     const messages = buildDailyJobsMessages(jobs, now);

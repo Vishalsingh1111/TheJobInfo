@@ -51,9 +51,25 @@ test("evening post makes apply links clickable and visibly labels sponsored link
     assert.match(messages[0], /Location: Nashik, India/);
     assert.match(messages[0], /href="https:\/\/jobs\.example\.com\/apply\/123">APPLY NOW<\/a>/);
     assert.doesNotMatch(messages[0], /No Link Inc|jobdetail/);
-    assert.equal((messages[0].match(/Sponsored: <a href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/g) || []).length, 2);
-    assert.ok(messages[0].indexOf("Sponsored: <a") < messages[0].indexOf("Company: Example &amp; Corp"));
-    assert.ok(messages[0].indexOf("Company: Example &amp; Corp") < messages[0].lastIndexOf("Sponsored: <a"));
+    assert.equal((messages[0].match(/>EXPLORE NOW<\/a>/g) || []).length, 1);
+    assert.ok(messages[0].trim().endsWith(">EXPLORE NOW</a>"));
+    assert.match(messages[0], /href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/);
+});
+
+test("evening post alternates one explore link by India calendar day", () => {
+    const links = ["https://ads.example.com/one", "https://ads.example.com/two"];
+    const firstDay = new Date("2026-12-27T12:00:00.000Z");
+    const nextDay = new Date("2026-12-28T12:00:00.000Z");
+    const [firstMessage] = buildDailyJobsMessages([], firstDay, links);
+    const [nextMessage] = buildDailyJobsMessages([], nextDay, links);
+    const firstLink = firstMessage.match(/href="([^"]+)">EXPLORE NOW<\/a>$/)?.[1];
+    const nextLink = nextMessage.match(/href="([^"]+)">EXPLORE NOW<\/a>$/)?.[1];
+
+    assert.ok(links.includes(firstLink));
+    assert.ok(links.includes(nextLink));
+    assert.notEqual(firstLink, nextLink);
+    assert.equal((firstMessage.match(/>EXPLORE NOW<\/a>/g) || []).length, 1);
+    assert.equal((nextMessage.match(/>EXPLORE NOW<\/a>/g) || []).length, 1);
 });
 
 test("long daily roundup splits at entry boundaries within Telegram's message limit", () => {
@@ -69,11 +85,13 @@ test("long daily roundup splits at entry boundaries within Telegram's message li
 
     assert.ok(messages.length > 1);
     assert.ok(messages.every((message) => message.length <= 4000));
-    assert.equal(messages.join("\n").match(/Sponsored: <a href="https:\/\/ads\.example\.com\/(?:one|two)">EXPLORE NOW<\/a>/g)?.length, 2);
+    assert.equal(messages.join("\n").match(/>EXPLORE NOW<\/a>/g)?.length, 1);
+    assert.ok(messages.at(-1).trim().endsWith(">EXPLORE NOW</a>"));
 });
 
 test("evening post includes sponsored links even when there are no eligible jobs", () => {
     const [message] = buildDailyJobsMessages([], new Date("2026-12-27T12:00:00.000Z"));
     assert.match(message, /No fresher, experienced, or internship jobs/);
-    assert.equal((message.match(/Sponsored: <a href=/g) || []).length, 2);
+    assert.equal((message.match(/>EXPLORE NOW<\/a>/g) || []).length, 1);
+    assert.ok(message.trim().endsWith(">EXPLORE NOW</a>"));
 });

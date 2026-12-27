@@ -149,22 +149,19 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
     if (adLinks.length !== 2) {
         throw new Error("Exactly two sponsored links are required for the daily jobs post");
     }
+    const { start } = getIndiaDayRange(now);
+    const adIndex = Math.floor(start.getTime() / (24 * 60 * 60_000)) % adLinks.length;
+    const adLink = validateHttpUrl(adLinks[adIndex], `Sponsored link ${adIndex + 1}`);
     const blocks = eligibleJobs.length
         ? [...eligibleJobs]
         : ["No fresher, experienced, or internship jobs with a valid application link were found today."];
     blocks.unshift("💡 Looking for something interesting?");
-    for (let index = 0; index < adLinks.length; index += 1) {
-        const link = validateHttpUrl(adLinks[index], `Sponsored link ${index + 1}`);
-        const position = index === 0
-            ? 1
-            : blocks.length;
-        blocks.splice(position + index, 0, `👉 Sponsored: <a href="${escapeHtml(link)}">EXPLORE NOW</a>`);
-    }
     blocks.push(
         "📢 Don't miss more opportunities!\n\n" +
         "Follow for daily job openings, internships and career updates.\n\n" +
         "📤 Share this post with friends who are looking for jobs!"
     );
+    blocks.push(`<a href="${escapeHtml(adLink)}">EXPLORE NOW</a>`);
     return chunkMessage(heading, blocks);
 }
 

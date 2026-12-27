@@ -880,6 +880,7 @@ import PendingJobImport from "../Modal/PendingJobImport.modal.js";
 import sanitizeHtml from "sanitize-html";
 import { generateJobContent } from "./Geminijob.service.js";
 import { isPopularCompany } from "./Popularcompanies.js";
+import { getTelegramSkipReason, postJobToTelegram, shouldPostToTelegram } from "./Telegram.service.js";
 import {
     createDedupeKey,
     createCandidateSearchPlans,
@@ -1567,6 +1568,26 @@ async function findCandidates({ seniority, popular, targetLevel }, need, seen) {
     return { items, scanned, freshness, popular: popularCount, duplicates, reasons, sample };
 }
 
+export async function postImportedJobsToTelegram(jobs) {
+    const result = { sent: 0, failed: 0, skipped: 0 };
+    for (const job of jobs) {
+        if (!shouldPostToTelegram(job)) {
+            result.skipped += 1;
+            console.log(`[freehire] Telegram post skipped: ${getTelegramSkipReason(job)}`);
+            continue;
+        }
+        try {
+            const postResult = await postJobToTelegram(job);
+            if (postResult?.sent) result.sent += 1;
+            else result.skipped += 1;
+        } catch (error) {
+            result.failed += 1;
+            console.error(`[freehire] Telegram post failed for "${job.title || job._id}": ${error.message}`);
+        }
+    }
+    return result;
+}
+
 export async function syncFreehireJobs() {
     if (Date.now() < freehirePausedUntil) {
         console.log(`[freehire] sync paused until ${new Date(freehirePausedUntil).toISOString()}`);
@@ -1591,7 +1612,18 @@ export async function syncFreehireJobs() {
         let aiSkipped = 0;
         let pauseForAiFailure = false;
         let nextAiRetryAt = null;
-        const funnel = { fetched: 0, freshness: 0, popular: 0, duplicate: 0, quota: 0, aiSuccess: 0, published: 0 };
+        const funnel = {
+            fetched: 0,
+            freshness: 0,
+            popular: 0,
+            duplicate: 0,
+            quota: 0,
+            aiSuccess: 0,
+            published: 0,
+            telegramSent: 0,
+            telegramFailed: 0,
+            telegramSkipped: 0,
+        };
         const rejections = new Map();
         const rejectedBy = {};
         let firstSample = null;
@@ -1687,6 +1719,7 @@ export async function syncFreehireJobs() {
             }
         }
         let inserted = 0;
+        const insertedJobs = [];
         const completedPendingIds = [];
         if (ready.length) {
             // oldest of the batch gets the lower id, so the newest posting ends up with the highest id (top of your list)
@@ -1724,20 +1757,27 @@ export async function syncFreehireJobs() {
                     const res = await Job.insertMany(docs, { ordered: false });
                     inserted = res.length;
                     funnel.published += inserted;
+                    insertedJobs.push(...res);
                     completedPendingIds.push(...res.map((job) => job.externalId));
                     docs.forEach((job) => console.log(`[freehire] saved "${job.title}" at ${job.company}`));
                 } catch (err) {
-                    inserted = err.insertedDocs?.length ?? 0;
+                    const partialInserts = err.insertedDocs || [];
+                    inserted = partialInserts.length;
                     funnel.published += inserted;
-                    completedPendingIds.push(...(err.insertedDocs || []).map((job) => job.externalId));
+                    insertedJobs.push(...partialInserts);
+                    completedPendingIds.push(...partialInserts.map((job) => job.externalId));
                     console.error("[freehire] insert had errors:", err.writeErrors?.length || err.message);
                 }
             }
         }
+        const telegramResults = await postImportedJobsToTelegram(insertedJobs);
+        funnel.telegramSent += telegramResults.sent;
+        funnel.telegramFailed += telegramResults.failed;
+        funnel.telegramSkipped += telegramResults.skipped;
         if (completedPendingIds.length) {
             await PendingJobImport.deleteMany({ externalId: { $in: completedPendingIds } });
         }
-        console.log(`[freehire-funnel] fetched=${funnel.fetched} freshness=${funnel.freshness} popular=${funnel.popular} duplicate=${funnel.duplicate} quota=${funnel.quota} aiSuccess=${funnel.aiSuccess} published=${funnel.published}`);
+        console.log(`[freehire-funnel] fetched=${funnel.fetched} freshness=${funnel.freshness} popular=${funnel.popular} duplicate=${funnel.duplicate} quota=${funnel.quota} aiSuccess=${funnel.aiSuccess} published=${funnel.published} telegramSent=${funnel.telegramSent} telegramFailed=${funnel.telegramFailed} telegramSkipped=${funnel.telegramSkipped}`);
 
         console.log(`[freehire-funnel] rejectedBy=${JSON.stringify(rejectedBy)} (counted across all searches)`);
         if (!funnel.freshness && firstSample) console.log(`[freehire-funnel] sample job: ${JSON.stringify(firstSample)}`);

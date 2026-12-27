@@ -127,10 +127,17 @@ export const postJobToTelegram = async (job) => {
         const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chatId, text: buildMessage(job) }),
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: buildMessage(job),
+                link_preview_options: { is_disabled: true },
+            }),
             signal: AbortSignal.timeout(15000),
         });
-        if (!res.ok) throw new Error(`Telegram API responded ${res.status}: ${await res.text()}`);
+        const result = await res.json();
+        if (!res.ok || result?.ok !== true) {
+            throw new Error(`Telegram API responded ${result?.description || res.status}`);
+        }
         return { sent: true };
     } catch (err) {
         console.error("Telegram post failed:", err.cause?.code || err.message);

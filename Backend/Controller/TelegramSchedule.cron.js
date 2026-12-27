@@ -175,7 +175,12 @@ async function sendTelegramMessage(text) {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+        body: JSON.stringify({
+            chat_id: chatId,
+            text,
+            parse_mode: "HTML",
+            link_preview_options: { is_disabled: true },
+        }),
         signal: AbortSignal.timeout(15_000),
     });
     const result = await response.json();

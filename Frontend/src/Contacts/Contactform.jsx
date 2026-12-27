@@ -42,9 +42,9 @@ const ContactForm = () => {
     };
 
     const contactDetails = [
-        { icon: MapPin, label: 'Location', value: 'Kaimur, Bihar, India', color: 'bg-teal-900' },
-        { icon: Mail, label: 'Email', value: siteConfig.email, color: 'bg-blue-900' },
-        { icon: Clock, label: 'Response time', value: '1 to 2 working days', color: 'bg-emerald-900' },
+        { icon: MapPin, label: 'Location', value: 'Kaimur, Bihar, India' },
+        { icon: Mail, label: 'Email', value: siteConfig.email },
+        { icon: Clock, label: 'Response time', value: '1 to 2 working days' },
     ];
 
     const reasons = [
@@ -104,71 +104,38 @@ const ContactForm = () => {
 
                 <div className="public-page__container public-page__body contact-page__content">
                     <div className="contact-page__grid">
-
-                        {/* ── LEFT SIDEBAR ── */}
-                        <div className="contact-page__sidebar">
-
-                            {/* Contact details */}
-                            <div className="contact-card">
-                                <p className="contact-card__title">Contact details</p>
-                                    {contactDetails.map((c, i) => {
-                                        const Icon = c.icon;
-                                        return (
-                                            <div key={i} className="contact-card__row">
-                                                <div className="contact-card__icon">
-                                                    <Icon className="w-4 h-4" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs text-gray-400 dark:text-gray-500">{c.label}</p>
-                                                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{c.value}</p>
-                                                </div>
+                        <div className="contact-page__main">
+                            <section className="contact-page__details" aria-labelledby="contact-details-title">
+                                <h2 id="contact-details-title">Contact details</h2>
+                                <div className="contact-page__details-list">
+                                    {contactDetails.map(({ icon: Icon, label, value }) => (
+                                        <div key={label} className="contact-page__detail-row">
+                                            <span className="contact-page__detail-icon"><Icon className="h-4 w-4" /></span>
+                                            <div>
+                                                <p>{label}</p>
+                                                <strong>{value}</strong>
                                             </div>
-                                        );
-                                    })}
-                            </div>
-
-                            {/* Reasons to contact */}
-                            <div className="contact-card">
-                                <p className="contact-card__title">Topics</p>
-                                    {reasons.map((r, i) => {
-                                        const Icon = r.icon;
-                                        return (
-                                            <div key={i} className="contact-topic">
-                                                <Icon className="h-4 w-4" />
-                                                <div>
-                                                    <strong>{r.title}</strong>
-                                                    <p>{r.desc}</p>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                            </div>
-
-                            {/* Social media */}
-                            <div className="contact-card contact-card--social">
-                                <p className="contact-card__title">Follow us</p>
-                                <p className="contact-card__social-description">
-                                    Get job updates and career tips on our social channels.
-                                </p>
-                                <div className="contact-social-links">
-                                    {socialLinks.filter((social) => social.href).map((s, i) => (
-                                        <a
-                                            key={i}
-                                            href={s.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-all ${s.color}`}
-                                        >
-                                            {s.icon}
-                                            {s.label === 'Telegram' ? 'Join on Telegram' : s.label === 'Instagram' ? 'Follow on Instagram' : 'Subscribe on YouTube'}
-                                        </a>
+                                        </div>
                                     ))}
                                 </div>
-                            </div>
-                        </div>
+                            </section>
 
-                        {/* ── FORM ── */}
-                        <section className="contact-form-panel">
+                            <section className="contact-page__topics" aria-labelledby="contact-topics-title">
+                                <h2 id="contact-topics-title">Topics</h2>
+                                <div className="contact-page__topic-list">
+                                    {reasons.map(({ icon: Icon, title, desc }) => (
+                                        <div key={title} className="contact-page__topic">
+                                            <Icon className="h-4 w-4" />
+                                            <div>
+                                                <strong>{title}</strong>
+                                                <p>{desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            <section className="contact-form-panel">
                                     <span className="public-page__eyebrow">Get in touch</span>
                                     <h2>Send a message</h2>
                                     <p>We&apos;d love to hear from you.</p>
@@ -263,7 +230,31 @@ const ContactForm = () => {
                                             We typically respond within one to two working days.
                                         </p>
                                     </form>
-                        </section>
+                            </section>
+                        </div>
+
+                        <aside className="contact-page__social-sidebar" aria-label="Follow TheJobInfo">
+                            <div className="contact-card contact-card--social">
+                                <p className="contact-card__title">Follow us</p>
+                                <p className="contact-card__social-description">
+                                    Get job updates and career tips on our social channels.
+                                </p>
+                                <div className="contact-social-links">
+                                    {socialLinks.filter((social) => social.href).map((social) => (
+                                        <a
+                                            key={social.label}
+                                            href={social.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-all ${social.color}`}
+                                        >
+                                            {social.icon}
+                                            {social.label === 'Telegram' ? 'Join on Telegram' : social.label === 'Instagram' ? 'Follow on Instagram' : 'Subscribe on YouTube'}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        </aside>
 
                     </div>
                 </div>

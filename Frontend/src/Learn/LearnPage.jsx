@@ -640,9 +640,12 @@ function CheatSheetPage({ slug, home }) {
     const [page, setPage] = useState(1);
     const [zoom, setZoom] = useState(50);
     const [spread, setSpread] = useState(false);
+    const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+    const [isFullscreen, setIsFullscreen] = useState(false);
     const [siblings, setSiblings] = useState([]);
     const [shareMessage, setShareMessage] = useState("");
     const autoCompletionRef = useRef("");
+    const viewerRef = useRef(null);
     useEffect(() => {
         let mounted = true;
         axios.get(language ? `${publicApi}/cheatsheets/${language}/${slug}` : `${endpoint}/cheat-sheets/${slug}`)
@@ -693,12 +696,28 @@ function CheatSheetPage({ slug, home }) {
     const pageCount = contentPages.length ? contentPages.length + 2 : imagePages.length || sheet?.pageCount || 1;
     const completionId = sheet ? cheatSheetCompletionId(sheet) : "";
     const sheetIsCompleted = Boolean(completionId && completedCheatSheets.includes(completionId));
+    const isPdfViewer = Boolean(sheet && assetUrl && assetType !== "image" && !contentPages.length && !imagePages.length);
+    const mobileSinglePage = isPdfViewer && isMobileViewport;
+    const activeSpread = spread && !mobileSinglePage;
+    const lastVisiblePage = activeSpread ? Math.min(pageCount, page + 1) : page;
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(max-width: 767px)");
+        const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+        mediaQuery.addEventListener("change", updateViewport);
+        return () => mediaQuery.removeEventListener("change", updateViewport);
+    }, []);
+    useEffect(() => {
+        const updateFullscreen = () => setIsFullscreen(document.fullscreenElement === viewerRef.current);
+        document.addEventListener("fullscreenchange", updateFullscreen);
+        return () => document.removeEventListener("fullscreenchange", updateFullscreen);
+    }, []);
+    useEffect(() => {
+        if (mobileSinglePage) setSpread(false);
+    }, [mobileSinglePage]);
     const saveCompletion = useCallback(() => markCheatSheetComplete(completionId).catch((saveError) => {
         console.error("Could not save cheat-sheet completion:", saveError);
         toast.error("Could not save completion. Please try again.");
     }), [completionId, markCheatSheetComplete]);
-    const isPdfViewer = Boolean(sheet && assetUrl && assetType !== "image" && !contentPages.length && !imagePages.length);
-    const lastVisiblePage = spread ? Math.min(pageCount, page + 1) : page;
     useEffect(() => {
         const sheetMatchesRoute = sheet?.slug === slug && (!language || (sheet.languageSlug || sheet.topic) === language);
         if (!isPdfViewer || !sheetMatchesRoute || lastVisiblePage < pageCount || autoCompletionRef.current === completionId) return;
@@ -706,6 +725,13 @@ function CheatSheetPage({ slug, home }) {
         if (!sheetIsCompleted) saveCompletion();
     }, [completionId, isPdfViewer, language, lastVisiblePage, pageCount, saveCompletion, sheet, sheetIsCompleted, slug]);
     useEffect(() => { setZoom(50); setSpread(false); }, [imagePages.length, slug]);
+    useEffect(() => {
+        const exitFallbackFullscreen = (event) => {
+            if (event.key === "Escape" && isFullscreen && !document.fullscreenElement) setIsFullscreen(false);
+        };
+        window.addEventListener("keydown", exitFallbackFullscreen);
+        return () => window.removeEventListener("keydown", exitFallbackFullscreen);
+    }, [isFullscreen]);
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(window.location.href);
@@ -716,12 +742,28 @@ function CheatSheetPage({ slug, home }) {
         }
     };
     const toggleFullscreen = async () => {
-        const viewer = document.querySelector(".learn-viewer-panel");
+        const viewer = viewerRef.current;
+        if (isFullscreen) {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else setIsFullscreen(false);
+            } catch (fullscreenError) {
+                console.error("Could not exit viewer fullscreen state:", fullscreenError);
+            }
+            return;
+        }
+        if (!viewer?.requestFullscreen) {
+            setIsFullscreen(true);
+            return;
+        }
         try {
-            if (document.fullscreenElement) await document.exitFullscreen();
-            else await viewer?.requestFullscreen?.();
+            await viewer.requestFullscreen();
+            setIsFullscreen(true);
         } catch (fullscreenError) {
-            console.error("Could not change viewer fullscreen state:", fullscreenError);
+            if (isMobileViewport) {
+                console.warn("Native fullscreen is unavailable; using in-page fullscreen:", fullscreenError);
+                setIsFullscreen(true);
+            } else console.error("Could not change viewer fullscreen state:", fullscreenError);
         }
     };
     if (error) return <main className="learn-shell"><LearnBreadcrumb items={[{ label: "Learn", to: "/learn" }]} currentLabel="Cheat sheet" /><div className="learn-empty" role="alert">{error}</div></main>;
@@ -737,18 +779,18 @@ function CheatSheetPage({ slug, home }) {
             </div>
         </header>
         <div className="learn-viewer-layout">
-            <section className="learn-viewer-panel" aria-label={`${sheet.title} viewer`}>
+            <section ref={viewerRef} className={`learn-viewer-panel${isPdfViewer ? " learn-viewer-panel--pdf" : ""}${isFullscreen ? " learn-viewer-panel--fullscreen" : ""}`} aria-label={`${sheet.title} viewer`}>
                     <div className="learn-viewer-toolbar">
                         <strong>{sheet.title}</strong>
                         <div className="learn-viewer-toolbar__controls">
-                            <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => { if (spread) { setSpread(false); setPage((current) => Math.max(1, current - 1)); } else setPage((current) => Math.max(1, current - 1)); }}>‹</button>
-                            <span className="learn-viewer-page-count">{spread ? `${page}-${Math.min(pageCount, page + 1)}` : page} <i>/</i> {pageCount}</span>
-                            <button type="button" aria-label="Next page" disabled={page >= pageCount} onClick={() => { if (spread) setPage((current) => Math.min(pageCount - (pageCount > current + 1 ? 1 : 0), current + 2)); else { setSpread(pageCount > 1); setPage((current) => Math.min(pageCount - 1, current + 1)); } }}>›</button>
+                            <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => { if (activeSpread) { setSpread(false); setPage((current) => Math.max(1, current - 1)); } else setPage((current) => Math.max(1, current - 1)); }}>‹</button>
+                            <span className="learn-viewer-page-count">{activeSpread ? `${page}-${Math.min(pageCount, page + 1)}` : page} <i>/</i> {pageCount}</span>
+                            <button type="button" aria-label="Next page" disabled={page >= pageCount} onClick={() => { if (mobileSinglePage) { setSpread(false); setPage((current) => Math.min(pageCount, current + 1)); } else if (activeSpread) setPage((current) => Math.min(pageCount - (pageCount > current + 1 ? 1 : 0), current + 2)); else { setSpread(pageCount > 1); setPage((current) => Math.min(pageCount - 1, current + 1)); } }}>›</button>
                             <span className="learn-viewer-control-divider" aria-hidden="true" />
                             <button type="button" aria-label="Zoom out" onClick={() => setZoom((current) => Math.max(50, current - 10))}><Minus size={15} /></button>
                             <span className="learn-viewer-zoom">{zoom}%</span>
                             <button type="button" aria-label="Zoom in" onClick={() => setZoom((current) => Math.min(150, current + 10))}><Plus size={15} /></button>
-                            <button type="button" aria-label="Toggle fullscreen" onClick={toggleFullscreen}><Maximize size={15} /><span>Full screen</span></button>
+                            <button type="button" aria-label={isFullscreen ? "Exit fullscreen" : "Toggle fullscreen"} onClick={toggleFullscreen}><Maximize size={15} /><span>{isFullscreen ? "Exit full screen" : "Full screen"}</span></button>
                         </div>
                         <button type="button" className="learn-viewer-completion" aria-label={sheetIsCompleted ? "Cheat sheet completed" : "Mark cheat sheet complete"} aria-pressed={sheetIsCompleted} disabled={sheetIsCompleted} onClick={saveCompletion}><Check size={15} />{sheetIsCompleted ? "Completed" : "Mark complete"}</button>
                     </div>
@@ -759,7 +801,7 @@ function CheatSheetPage({ slug, home }) {
                             : imagePages.length
                             ? <div className={`learn-image-viewer ${spread ? "learn-image-viewer--spread" : ""}`}>{spread ? [page, Math.min(imagePages.length, page + 1)].map((spreadPage) => <img key={spreadPage} width="612" height="792" style={{ width: `${zoom}%` }} src={imagePages[spreadPage - 1]} alt={`${sheet.title}, page ${spreadPage}`} />) : <img width="612" height="792" style={{ width: `${zoom}%` }} src={imagePages[page - 1]} alt={`${sheet.title}, page ${page}`} />}</div>
                             : assetUrl && assetType !== "image"
-                                ? <div className="learn-pdf-viewer"><iframe title={`${sheet.title} PDF viewer`} src={`${assetUrl}#toolbar=1&navpanes=0&page=${page}&zoom=${zoom}`} /></div>
+                                ? <div className="learn-pdf-viewer"><iframe title={`${sheet.title} PDF viewer`} src={`${assetUrl}#toolbar=${mobileSinglePage ? 0 : 1}&navpanes=0&page=${page}&zoom=${mobileSinglePage ? "page-fit" : zoom}`} /></div>
                                 : <div className="learn-demo-page"><ResourceThumbnail title={sheet.title} topic={topic} /><small>Demo placeholder page</small></div>}
                     </div>
             </section>

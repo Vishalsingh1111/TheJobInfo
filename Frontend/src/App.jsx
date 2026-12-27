@@ -1,12 +1,10 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Routes, Route, Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Toaster } from 'react-hot-toast';
 import { useSeo } from './hooks/useSeo';
 import { baseUrl } from './Baseurl';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
 import ConsentNotice from './components/ConsentNotice';
 import GoogleAuthGate from './components/GoogleAuthGate';
 import refreshCurrentPage from './components/Common/refreshCurrentPage';
@@ -19,7 +17,10 @@ const Pagenotfound = lazy(() => import('./components/Common/Pagenotfound'));
 const Techblog = lazy(() => import('./components/Jobs/Jobblog'));
 const BlogDetail = lazy(() => import('./components/Jobs/Jobsdetail'));
 const Contactform = lazy(() => import('./Contacts/Contactform'));
+const EditorialPolicy = lazy(() => import('./components/Common/EditorialPolicy'));
 const PrivacyPolicy = lazy(() => import('./components/Common/Privacy&Policy'));
+const Disclaimer = lazy(() => import('./components/Common/Disclaimer'));
+const AffiliateDisclosure = lazy(() => import('./components/Common/AffiliateDisclosure'));
 const TermsAndConditions = lazy(() => import('./components/Common/TermsCondition'));
 const BlogPage = lazy(() => import('./components/Blogs/BlogPage'));
 const BlogDetails = lazy(() => import('./components/Blogs/BlogDetail'));
@@ -94,58 +95,6 @@ function ResetJobPageFilters() {
   return null;
 }
 
-function EditorialPolicy() {
-  const editorialStandards = [
-    { title: "What we publish", text: "TheJobInfo publishes job listings and career guidance to help readers evaluate opportunities. We are not a recruiter and do not make hiring decisions." },
-    { title: "Job listings", text: "Listings may be submitted by an administrator or imported from a third-party feed. We aim to provide useful details and an employer application link, but vacancies and requirements can change. Readers should review the employer's current posting before applying." },
-    { title: "Corrections and reports", text: <>Please use the <Link className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 dark:text-blue-300" to="/Contact">contact page</Link> to report inaccurate, expired, or suspicious information. We review reports and update or remove listings where appropriate.</> },
-    { title: "Career content", text: "Guides should distinguish general preparation advice from employer-specific requirements. We do not invent statistics, quotes, salary details, or hiring outcomes. Draft material is not treated as published advice until reviewed." },
-  ];
-
-  return (
-    <div>
-      <SeoRoute title="Editorial Policy" description="How TheJobInfo reviews job listings and career guidance." />
-      <Navbar />
-      <main className="public-page policy-page editorial-page">
-        <header className="public-page__hero policy-page__hero page-hero-enter">
-          <div className="public-page__hero-inner policy-page__hero-inner">
-            <span className="public-page__eyebrow">Our standards</span>
-            <h1>Editorial <em>policy</em></h1>
-            <p>Last reviewed: 31 October 2026</p>
-          </div>
-        </header>
-        <div className="public-page__container public-page__body policy-page__body">
-          <aside className="public-page__card policy-toc">
-            <p className="policy-toc__label">On this page</p>
-            <nav aria-label="Editorial policy sections">
-              {editorialStandards.map(({ title }, index) => <a key={title} href={`#editorial-standard-${index}`}>{title}</a>)}
-            </nav>
-          </aside>
-          <article className="editorial-page__sections">
-            {editorialStandards.map(({ title, text }, index) => (
-              <section key={title} id={`editorial-standard-${index}`} className="public-page__card policy-card">
-                <span className="policy-card__number">{String(index + 1).padStart(2, "0")}</span>
-                <div className="policy-card__content">
-                  <h2>{title}</h2>
-                  <p>{text}</p>
-                </div>
-              </section>
-            ))}
-            <section className="policy-cta">
-              <h2>Questions about this policy?</h2>
-              <p>Tell us if a listing needs an update or a guide needs correction.</p>
-              <div className="policy-cta__actions">
-                <Link className="public-page__button" to="/Contact">Contact us <span aria-hidden="true">→</span></Link>
-              </div>
-            </section>
-          </article>
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
 const App = () => {
   const [pageRefreshKey, setPageRefreshKey] = useState(0);
   const { pathname } = useLocation();
@@ -213,7 +162,7 @@ const App = () => {
               <Route path="/" element={<Home />} />
               <Route path="/Contact" element={<SeoRoute title="Contact"><Contact /></SeoRoute>} />
               <Route path="/About" element={<About />} />
-              <Route path='/Editorial-Policy' element={<EditorialPolicy />} />
+              <Route path='/Editorial-Policy' element={<SeoRoute title="Editorial Policy" description="How TheJobInfo shares job information and handles corrections."><EditorialPolicy /></SeoRoute>} />
               <Route path='/Contactform' element={<SeoRoute title="Contact"><Contactform /></SeoRoute>} />
               <Route path='/Pagenotfound' element={<SeoRoute title="Page not found" description="The requested page could not be found." robots="noindex, follow"><Pagenotfound /></SeoRoute>} />
               <Route path='/Job-Portal' element={<Technicalblog />} />
@@ -227,7 +176,9 @@ const App = () => {
               <Route path='/saved' element={<Navigate to="/saved-jobs" replace />} />
               <Route path='/jobdetail/:slug' element={<BlogDetail />} />
               <Route path='/privacy-policy' element={<SeoRoute title="Privacy Policy"><PrivacyPolicy /></SeoRoute>} />
-              <Route path='/terms' element={<SeoRoute title="Terms"><TermsAndConditions /></SeoRoute>} />
+              <Route path='/disclaimer' element={<SeoRoute title="Disclaimer" description="Important information about job listings, external links, and career content on TheJobInfo."><Disclaimer /></SeoRoute>} />
+              <Route path='/affiliate-disclosure' element={<SeoRoute title="Affiliate Disclosure" description="How affiliate links and advertising may support TheJobInfo."><AffiliateDisclosure /></SeoRoute>} />
+              <Route path='/terms' element={<SeoRoute title="Terms of Use" description="Terms for accessing TheJobInfo and using its job and career resources."><TermsAndConditions /></SeoRoute>} />
               <Route path='/blogs' element={<SeoRoute title="Interview Articles"><BlogPage /></SeoRoute>} />
               <Route path='/blogs/:slug' element={<BlogDetails />} />
               <Route path='/learn' element={<LearnPage />} />

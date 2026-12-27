@@ -31,6 +31,8 @@ const companyLinks = [
     ['Terms of Use', '/terms'],
     ['Editorial Policy', '/Editorial-Policy'],
     ['Privacy Policy', '/privacy-policy'],
+    ['Disclaimer', '/disclaimer'],
+    ['Affiliate Disclosure', '/affiliate-disclosure'],
 ];
 
 function Footer() {
@@ -121,7 +123,7 @@ function Footer() {
                         <div className="site-footer__brand">
                             <Link to="/" className="site-footer__wordmark">THEJOBINFO</Link>
                             <p className="site-footer__description">
-                                Your ultimate destination for interview preparation, coding practice, and career growth in tech.
+                                Find job listings, keep track of roles, and build skills with practical career resources.
                             </p>
                             <a className="site-footer__email" href={`mailto:${siteConfig.email}`}>
                                 <span className="site-footer__contact-icon"><Mail aria-hidden="true" /></span>

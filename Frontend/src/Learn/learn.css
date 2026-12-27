@@ -986,20 +986,37 @@ html.dark .site-theme:has(.learn-shell) main { background-color: #050505; color:
     .learn-roadmap-phase__card { cursor: default; }
     .learn-roadmap-finish { position: relative; z-index: 1; }
     .learn-roadmap-finish strong { display: grid; place-items: center; }
-    .learn-viewer-panel:fullscreen {
+    .learn-viewer-panel:fullscreen,
+    .learn-viewer-panel--fullscreen {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
         display: flex;
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         box-sizing: border-box;
         flex-direction: column;
         overflow: hidden;
         padding: 12px;
+        border: 0;
+        border-radius: 0;
         background: var(--learn-surface);
     }
-    .learn-viewer-panel:fullscreen .learn-viewer-toolbar { flex: 0 0 auto; }
-    .learn-viewer-panel:fullscreen .learn-viewer-stage { min-height: 0; height: auto; flex: 1 1 auto; }
-    .learn-viewer-panel:fullscreen .learn-page-strip { max-height: none; height: 100%; }
+    .learn-viewer-panel:fullscreen .learn-viewer-toolbar,
+    .learn-viewer-panel--fullscreen .learn-viewer-toolbar { flex: 0 0 auto; }
+    .learn-viewer-panel:fullscreen .learn-viewer-stage,
+    .learn-viewer-panel--fullscreen .learn-viewer-stage { min-height: 0; height: auto; flex: 1 1 auto; }
+    .learn-viewer-panel:fullscreen .learn-page-strip,
+    .learn-viewer-panel--fullscreen .learn-page-strip { max-height: none; height: 100%; }
     .learn-viewer-panel:fullscreen .learn-viewer-stage .learn-image-viewer {
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        overflow: auto;
+        padding: 12px;
+    }
+    .learn-viewer-panel--fullscreen .learn-viewer-stage .learn-image-viewer {
         height: 100%;
         min-height: 0;
         max-height: none;
@@ -1011,8 +1028,20 @@ html.dark .site-theme:has(.learn-shell) main { background-color: #050505; color:
         max-height: 100%;
         object-fit: contain;
     }
+    .learn-viewer-panel--fullscreen .learn-viewer-stage .learn-image-viewer img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
     .learn-viewer-panel:fullscreen .learn-viewer-stage .learn-pdf-viewer,
     .learn-viewer-panel:fullscreen .learn-viewer-stage .learn-content-viewer {
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+    }
+    .learn-viewer-panel--fullscreen .learn-viewer-stage .learn-pdf-viewer,
+    .learn-viewer-panel--fullscreen .learn-viewer-stage .learn-content-viewer {
         height: 100%;
         min-height: 0;
         max-height: none;
@@ -1085,6 +1114,20 @@ html.dark .site-theme:has(.learn-shell) main { background-color: #050505; color:
         .learn-viewer-page-count,.learn-viewer-zoom { min-width: 38px; }
         .learn-viewer-toolbar__controls button:last-child span { display: none; }
         .learn-sheet-details { padding: 16px; }
+    }
+    @media (max-width: 767px) {
+        .learn-viewer-panel--pdf .learn-page-strip { display: none; }
+        .learn-viewer-panel--pdf .learn-viewer-stage { grid-template-columns: minmax(0, 1fr); }
+        .learn-viewer-panel:fullscreen.learn-viewer-panel--pdf .learn-viewer-stage,
+        .learn-viewer-panel--fullscreen.learn-viewer-panel--pdf .learn-viewer-stage {
+            min-height: 0;
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .learn-viewer-panel:fullscreen.learn-viewer-panel--pdf .learn-viewer-stage .learn-pdf-viewer,
+        .learn-viewer-panel--fullscreen.learn-viewer-panel--pdf .learn-viewer-stage .learn-pdf-viewer {
+            height: 100%;
+            min-height: 0;
+        }
     }
 @media (max-width: 700px) {
     .learn-language-hero { grid-template-columns: 1fr; row-gap: 16px; }

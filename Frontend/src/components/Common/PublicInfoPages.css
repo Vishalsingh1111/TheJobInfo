@@ -17,6 +17,11 @@
     background: linear-gradient(180deg, #d9f3e3 0, #fff 318px);
 }
 
+.about-page__hero,
+.contact-page__hero {
+    background: #fff;
+}
+
 .public-page__hero-inner {
     box-sizing: border-box;
     width: 100%;
@@ -64,6 +69,58 @@
 
 .public-page__body {
     padding: 26px var(--site-gutter, 24px) 76px;
+}
+
+.about-page__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 56px;
+}
+
+.about-page__content {
+    display: grid;
+    min-width: 0;
+    gap: 28px;
+}
+
+.about-page__section h2,
+.legal-info-page__section h2,
+.legal-info-page__contact h2 {
+    margin: 0 0 10px;
+    color: #10251b;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.about-page__section p,
+.legal-info-page__section p,
+.legal-info-page__contact p {
+    margin: 0;
+    color: #5b6d64;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.about-page__section p + p,
+.legal-info-page__section p + p {
+    margin-top: 10px;
+}
+
+.about-page__section a,
+.legal-info-page__section a,
+.legal-info-page__contact a {
+    color: #047857;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.about-page__sidebar,
+.legal-info-page__sidebar {
+    position: sticky;
+    top: 100px;
 }
 
 .public-page__card {
@@ -338,6 +395,12 @@
     gap: 20px;
 }
 
+.about-page__byline {
+    margin: 0;
+    color: #64756d;
+    font-size: 12px;
+}
+
 .about-value {
     padding: 22px 24px;
 }
@@ -369,7 +432,7 @@
 .contact-page__hero-inner {
     padding-top: 54px;
     padding-bottom: 44px;
-    text-align: center;
+    text-align: left;
 }
 
 .contact-page__hero h1 {
@@ -378,8 +441,8 @@
 }
 
 .contact-page__hero p {
-    max-width: 560px;
-    margin: 0 auto;
+    max-width: 720px;
+    margin: 0;
 }
 
 .contact-page__content {
@@ -555,6 +618,114 @@
     background: linear-gradient(110deg, #14532d, #059669);
 }
 
+.contact-page__grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 56px;
+}
+
+.contact-page__main {
+    display: grid;
+    min-width: 0;
+    gap: 28px;
+}
+
+.contact-page__details h2,
+.contact-page__topics h2 {
+    margin: 0 0 14px;
+    color: #10251b;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.contact-page__details-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.contact-page__detail-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.contact-page__detail-icon {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    background: #d1fae5;
+    color: #14532d;
+}
+
+.contact-page__detail-row p,
+.contact-page__detail-row strong {
+    display: block;
+    margin: 0;
+}
+
+.contact-page__detail-row p {
+    color: #64756d;
+    font-size: 11px;
+}
+
+.contact-page__detail-row strong {
+    margin-top: 2px;
+    color: #17291f;
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.contact-page__topic-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+}
+
+.contact-page__topic {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.contact-page__topic > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #059669;
+}
+
+.contact-page__topic strong {
+    display: block;
+    color: #17291f;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.contact-page__topic p {
+    margin: 2px 0 0;
+    color: #64756d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.contact-page__social-sidebar {
+    position: sticky;
+    top: 100px;
+}
+
+.contact-page .contact-form-panel {
+    padding: 28px 32px;
+    border: 1px solid #dcebe1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgb(11 61 46 / 4%);
+}
+
 .policy-page__hero-inner {
     padding-top: 42px;
     padding-bottom: 34px;
@@ -574,6 +745,33 @@
     align-items: start;
     gap: 32px;
     padding-top: 30px;
+}
+
+.legal-info-page__updated {
+    margin-top: 5px !important;
+    font-size: 12px !important;
+}
+
+.legal-info-page__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 56px;
+    padding-top: 30px;
+}
+
+.legal-info-page__sections {
+    display: grid;
+    min-width: 0;
+    gap: 26px;
+}
+
+.legal-info-page__section {
+    scroll-margin-top: 104px;
+}
+
+.legal-info-page__contact {
+    margin-top: 4px;
 }
 
 .policy-toc {
@@ -761,7 +959,17 @@
     background: var(--color-page);
 }
 
+.dark .about-page__hero,
+.dark .contact-page__hero {
+    background: #050505;
+}
+
 .dark .public-page__hero h1,
+.dark .about-page__section h2,
+.dark .legal-info-page__section h2,
+.dark .legal-info-page__contact h2,
+.dark .contact-page__details h2,
+.dark .contact-page__topics h2,
 .dark .about-hero__panel h2,
 .dark .about-card h2,
 .dark .about-values h2,
@@ -770,6 +978,8 @@
 .dark .contact-page .contact-card__title,
 .dark .contact-page .contact-card__row strong,
 .dark .contact-page .contact-topic strong,
+.dark .contact-page__detail-row strong,
+.dark .contact-page__topic strong,
 .dark .contact-page .contact-form-panel h2,
 .dark .contact-page .contact-form-panel label,
 .dark .policy-card h2 {
@@ -777,18 +987,33 @@
 }
 
 .dark .public-page__hero p,
+.dark .about-page__section p,
+.dark .legal-info-page__section p,
+.dark .legal-info-page__contact p,
 .dark .about-card > p,
 .dark .about-hero__step p,
 .dark .about-value p,
 .dark .contact-page .contact-card__row p,
 .dark .contact-page .contact-card__social-description,
 .dark .contact-page .contact-topic p,
+.dark .contact-page__detail-row p,
+.dark .contact-page__topic p,
 .dark .contact-page .contact-form-panel > p,
 .dark .policy-card p,
 .dark .policy-card__block h3,
 .dark .policy-toc__label,
 .dark .editorial-page__footer {
     color: #a7b3ac;
+}
+
+.dark .about-page__byline {
+    color: #a7b3ac;
+}
+
+.dark .about-page__section a,
+.dark .legal-info-page__section a,
+.dark .legal-info-page__contact a {
+    color: #6ee7b7;
 }
 
 .dark .public-page__eyebrow,
@@ -847,7 +1072,8 @@
 }
 
 .dark .about-value__icon,
-.dark .contact-page .contact-card__icon {
+.dark .contact-page .contact-card__icon,
+.dark .contact-page__detail-icon {
     background: #123b2b;
     color: #6ee7b7;
 }
@@ -896,6 +1122,17 @@
         gap: 28px;
     }
 
+    .about-page__body,
+    .legal-info-page__body {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 28px;
+    }
+
+    .contact-page__grid {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 28px;
+    }
+
     .about-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -919,10 +1156,23 @@
     }
 
     .about-hero__layout,
+    .about-page__body,
     .about-info-grid,
     .about-values__grid,
     .contact-page__grid,
-    .policy-page__body {
+    .policy-page__body,
+    .legal-info-page__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-page__sidebar,
+    .legal-info-page__sidebar,
+    .contact-page__social-sidebar {
+        position: static;
+    }
+
+    .contact-page__details-list,
+    .contact-page__topic-list {
         grid-template-columns: minmax(0, 1fr);
     }
 

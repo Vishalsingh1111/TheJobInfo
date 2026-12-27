@@ -2,7 +2,7 @@ export const siteConfig = {
     name: "TheJobInfo",
     url: import.meta.env.VITE_SITE_URL || "https://thejobinfo.in",
     tagline: "Job listings and practical career guidance",
-    email: import.meta.env.VITE_CONTACT_EMAIL || "contact@thejobinfo.in",
+    email: import.meta.env.VITE_CONTACT_EMAIL || "contactthejobinfo.in@gmail.com",
     location: "Kaimur, Bihar, India",
     founder: "Vishal Singh",
     telegram: import.meta.env.VITE_TELEGRAM_URL || "",
@@ -11,8 +11,13 @@ export const siteConfig = {
     youtube: import.meta.env.VITE_YOUTUBE_URL || "https://www.youtube.com/@d-coder1898",
     policyUpdated: "2026-12-27",
     ads: {
-        enabled: false,
-        client: "ca-pub-5353195701572191",
-        slots: {},
+        enabled: import.meta.env.VITE_ADS_ENABLED === "true",
+        client: import.meta.env.VITE_ADSENSE_CLIENT || "ca-pub-5353195701572191",
+        slots: {
+            home: import.meta.env.VITE_ADSENSE_SLOT_HOME || "",
+            jobList: import.meta.env.VITE_ADSENSE_SLOT_JOB_LIST || "",
+            blogArticle: import.meta.env.VITE_ADSENSE_SLOT_BLOG_ARTICLE || "",
+            blogSidebar: import.meta.env.VITE_ADSENSE_SLOT_BLOG_SIDEBAR || "",
+        },
     },
 };

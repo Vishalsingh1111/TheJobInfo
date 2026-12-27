@@ -125,10 +125,10 @@ function Footer() {
                             <p className="site-footer__description">
                                 Find job listings, keep track of roles, and build skills with practical career resources.
                             </p>
-                            <a className="site-footer__email" href={`mailto:${siteConfig.email}`}>
+                            <Link className="site-footer__email" to="/Contact">
                                 <span className="site-footer__contact-icon"><Mail aria-hidden="true" /></span>
-                                <strong>{siteConfig.email}</strong>
-                            </a>
+                                <strong>Contact TheJobInfo</strong>
+                            </Link>
                             <a className="site-footer__website" href={siteConfig.url} target="_blank" rel="noopener noreferrer">
                                 <span className="site-footer__contact-icon"><Globe2 aria-hidden="true" /></span>
                                 <span>{siteConfig.url.replace(/^https?:\/\//, '')}</span>

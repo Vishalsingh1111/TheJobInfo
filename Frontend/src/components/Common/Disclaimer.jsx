@@ -1,7 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
 import LegalInfoPage from "./LegalInfoPage";
-import { siteConfig } from "../../siteConfig";
 
 const sections = [
     {
@@ -34,7 +33,7 @@ const sections = [
     {
         title: "Use of the site",
         paragraphs: [
-            `We aim to keep information useful and current, but provide the site and its content without a guarantee that every listing is complete, accurate, or available. To report an issue, contact us at ${siteConfig.email}. Nothing in this notice limits rights that cannot be excluded under applicable law.`,
+            "We aim to keep information useful and current, but provide the site and its content without a guarantee that every listing is complete, accurate, or available. To report an issue, use our contact page. Nothing in this notice limits rights that cannot be excluded under applicable law.",
         ],
     },
 ];

@@ -36,7 +36,7 @@ const sections = [
     {
         title: "Changes and questions",
         paragraphs: [
-            "We may update these terms as the site changes. Continued use after an update means you accept the revised terms. These terms are governed by the laws of India, subject to applicable law. For questions, contact us using the email below.",
+            "We may update these terms as the site changes. Continued use after an update means you accept the revised terms. These terms are governed by the laws of India, subject to applicable law. For questions, use the contact section below.",
         ],
     },
 ];

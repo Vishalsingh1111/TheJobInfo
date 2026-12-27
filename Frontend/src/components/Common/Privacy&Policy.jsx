@@ -1,6 +1,5 @@
 import { Shield } from "lucide-react";
 import LegalInfoPage from "./LegalInfoPage";
-import { siteConfig } from "../../siteConfig";
 
 const sections = [
     {
@@ -32,13 +31,13 @@ const sections = [
     {
         title: "Your choices and data requests",
         paragraphs: [
-            <>You can remove locally saved jobs by clearing this site’s browser storage. To request access to, correction of, or deletion of account or contact information, email us at <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. We may need to verify your request.</>,
+            <>You can remove locally saved jobs by clearing this site’s browser storage. To request access to, correction of, or deletion of account or contact information, use our <a href="/Contact">contact page</a>. We may need to verify your request.</>,
         ],
     },
     {
         title: "Changes and questions",
         paragraphs: [
-            "We may update this policy as the site changes. The date above shows when it was last revised. For privacy questions, contact us using the email address below.",
+            "We may update this policy as the site changes. The date above shows when it was last revised. For privacy questions, use the contact section below.",
         ],
     },
 ];

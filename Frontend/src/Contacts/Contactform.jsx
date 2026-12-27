@@ -43,7 +43,7 @@ const ContactForm = () => {
 
     const contactDetails = [
         { icon: MapPin, label: 'Location', value: 'Kaimur, Bihar, India' },
-        { icon: Mail, label: 'Email', value: siteConfig.email },
+        { icon: Mail, label: 'Contact method', value: 'Use the form below' },
         { icon: Clock, label: 'Response time', value: '1 to 2 working days' },
     ];
 

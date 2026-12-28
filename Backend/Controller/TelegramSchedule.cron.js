@@ -123,7 +123,7 @@ function chunkMessage(heading, blocks) {
 
 export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSponsoredLinks()) {
     const siteUrl = validateHttpUrl(process.env.SITE_URL || "https://thejobinfo.in", "Site URL").replace(/\/+$/, "");
-    const eligibleJobs = jobs.flatMap((job) => {
+    const eligibleJobs = jobs.slice(0, 10).flatMap((job) => {
         const company = cleanLine(job.company);
         const role = cleanLine(getCleanRole(job.title));
         const salary = cleanLine(job.salary) || "Not disclosed";
@@ -145,7 +145,6 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
             `🔗 Apply Link: ${escapeHtml(jobUrl)}`,
         ];
     });
-    const heading = "🚀 FRESHER & EXPERIENCED JOB UPDATE OF TODAY";
     if (adLinks.length !== 2) {
         throw new Error("Exactly two sponsored links are required for the daily jobs post");
     }
@@ -154,7 +153,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
     const adLink = validateHttpUrl(adLinks[adIndex], `Sponsored link ${adIndex + 1}`);
     const blocks = eligibleJobs.length
         ? [...eligibleJobs]
-        : ["No fresher, experienced, or internship jobs with a valid application link were found today."];
+        : ["No fresher or internship jobs with a valid application link were found today."];
     blocks.unshift("💡 Looking for something interesting?");
     blocks.push(
         "📢 Don't miss more opportunities!\n\n" +
@@ -162,6 +161,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
         "📤 Share this post with friends who are looking for jobs!"
     );
     blocks.push(`EXPLORE NOW: ${escapeHtml(adLink)}`);
+    const heading = "🚀 FRESHER & INTERNSHIP JOB UPDATE OF TODAY";
     return chunkMessage(heading, blocks);
 }
 
@@ -196,12 +196,13 @@ async function postDailySocialLinks() {
 async function postDailyJobs(now = new Date()) {
     const { start, end } = getIndiaDayRange(now);
     const jobs = await Job.find({
-        level: { $in: ["fresher", "experienced", "internship", "dual"] },
+        level: { $in: ["fresher", "internship"] },
         postedAt: { $gte: start, $lt: end },
         $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
         .select("company title slug applyLink salary location city postedAt")
-        .sort({ postedAt: 1 })
+        .sort({ postedAt: -1 })
+        .limit(10)
         .lean();
     const messages = buildDailyJobsMessages(jobs, now);
     for (const message of messages) {

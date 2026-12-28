@@ -94,7 +94,24 @@ test("long daily roundup splits at entry boundaries within Telegram's message li
 
 test("evening post includes sponsored links even when there are no eligible jobs", () => {
     const [message] = buildDailyJobsMessages([], new Date("2026-12-27T12:00:00.000Z"));
-    assert.match(message, /No fresher, experienced, or internship jobs/);
+    assert.match(message, /No fresher or internship jobs/);
     assert.equal((message.match(/EXPLORE NOW:/g) || []).length, 1);
     assert.match(message.trim(), /EXPLORE NOW: https:\/\//);
+});
+
+test("daily job builder never includes more than 10 jobs", () => {
+    const jobs = Array.from({ length: 12 }, (_, index) => ({
+        company: `Company ${index}`,
+        title: "Fresher / Intern",
+        slug: `job-${index}`,
+        applyLink: `https://jobs.example.com/apply/${index}`,
+    }));
+
+    const [message] = buildDailyJobsMessages(jobs, new Date("2026-12-27T12:00:00.000Z"), [
+        "https://ads.example.com/one",
+        "https://ads.example.com/two",
+    ]);
+
+    assert.equal((message.match(/🏢 Company:/g) || []).length, 10);
+    assert.doesNotMatch(message, /Company 10|Company 11/);
 });

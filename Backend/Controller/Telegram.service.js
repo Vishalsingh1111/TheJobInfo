@@ -114,17 +114,8 @@ export const buildMessage = (job) => {
         } catch {
             console.error("[telegram] invalid SITE_URL; falling back to https://thejobinfo.in");
         }
-        lines.push("", `View Job Details: ${new URL(`/jobdetail/${encodeURIComponent(identifier)}`, `${siteUrl}/`).href}`);
-    }
-    if (job.applyLink) {
-        try {
-            const applyUrl = new URL(job.applyLink);
-            if (["http:", "https:"].includes(applyUrl.protocol)) {
-                lines.push(`Apply Link: ${applyUrl.href}`);
-            }
-        } catch {
-            console.error("[telegram] skipping invalid job application link");
-        }
+        const jobUrl = new URL(`/jobdetail/${encodeURIComponent(identifier)}`, `${siteUrl}/`).href;
+        lines.push("", `Apply Link: ${jobUrl}`);
     }
     return lines.join("\n");
 };

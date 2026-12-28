@@ -142,8 +142,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
             `💼 Role: ${escapeHtml(role)}\n` +
             `💰 Salary: ${escapeHtml(salary)}\n` +
             `📍 Location: ${escapeHtml(location)}\n\n` +
-            `🌐 View Job Details: ${escapeHtml(jobUrl)}\n` +
-            `🔗 Apply Link: ${escapeHtml(validateHttpUrl(job.applyLink, "Job application link"))}`,
+            `🔗 Apply Link: ${escapeHtml(jobUrl)}`,
         ];
     });
     const heading = "🚀 FRESHER & EXPERIENCED JOB UPDATE OF TODAY";

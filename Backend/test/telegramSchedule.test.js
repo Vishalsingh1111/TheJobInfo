@@ -25,7 +25,7 @@ test("morning post shows raw social links without a Telegram link", () => {
     assert.match(message, /THE JOB INFO/);
 });
 
-test("evening post shows raw detail and apply links and labels sponsored links", () => {
+test("evening post shows TheJobInfo detail and apply links and labels sponsored links", () => {
     const messages = buildDailyJobsMessages([
         {
             company: "Example & Corp",
@@ -50,8 +50,9 @@ test("evening post shows raw detail and apply links and labels sponsored links",
     assert.match(messages[0], /Role: Software Engineer\n/);
     assert.match(messages[0], /Salary: ₹8–10 LPA/);
     assert.match(messages[0], /Location: Nashik, India/);
-    assert.match(messages[0], /View Job Details: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
-    assert.match(messages[0], /Apply Link: https:\/\/jobs\.example\.com\/apply\/123/);
+    assert.match(messages[0], /Apply Link: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
+    assert.doesNotMatch(messages[0], /https:\/\/jobs\.example\.com\/apply\/123/);
+    assert.doesNotMatch(messages[0], /View Job Details:/);
     assert.doesNotMatch(messages[0], /No Link Inc/);
     assert.match(messages[0], /EXPLORE NOW: https:\/\/ads\.example\.com\/(?:one|two)/);
     assert.doesNotMatch(messages[0], /<a href=/);

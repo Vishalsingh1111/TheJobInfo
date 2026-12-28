@@ -113,8 +113,9 @@ test("Telegram details omit the hiring headline and posting dates", () => {
 
     assert.match(message, /Company: Example/);
     assert.match(message, /Role : Software Engineer/);
-    assert.match(message, /View Job Details: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
-    assert.match(message, /Apply Link: https:\/\/jobs\.example\.com\/apply\/software-engineer/);
+    assert.match(message, /Apply Link: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
+    assert.doesNotMatch(message, /https:\/\/jobs\.example\.com\/apply\/software-engineer/);
+    assert.doesNotMatch(message, /View Job Details:/);
     assert.doesNotMatch(message, /Apply directly:/);
     assert.doesNotMatch(message, /is Hiring|Last Date|Posted On|2026/);
 });

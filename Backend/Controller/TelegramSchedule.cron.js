@@ -7,7 +7,6 @@ const INDIA_OFFSET_MINUTES = 330;
 const TELEGRAM_MESSAGE_LIMIT = 4000;
 const socialLinks = [
     ["Instagram", "@thejobinfo", "TELEGRAM_SOCIAL_INSTAGRAM_URL", "https://www.instagram.com/the.jobinfo/"],
-    ["Telegram", "@thejobinfo", "TELEGRAM_SOCIAL_TELEGRAM_URL", "https://t.me/thejobinfo"],
     ["Website", "https://thejobinfo.in", "TELEGRAM_SOCIAL_WEBSITE_URL", "https://thejobinfo.in/"],
     ["Facebook", "THE JOB INFO", "TELEGRAM_SOCIAL_FACEBOOK_URL", "https://www.facebook.com/profile.php?id=61597071920908"],
     ["YouTube", "@d-coder1898", "TELEGRAM_SOCIAL_YOUTUBE_URL", "https://www.youtube.com/@d-coder1898"],
@@ -59,7 +58,7 @@ export function buildSocialLinksMessage() {
         const url = validateHttpUrl(process.env[envName] || fallback, envName);
         return [label, display, url];
     };
-    const [instagram, telegram, website, facebook, youtube] = socialLinks.map(getLink);
+    const [instagram, website, facebook, youtube] = socialLinks.map(getLink);
 
     return [
         "🚀 <b>CONNECT WITH THE JOB INFO</b>",
@@ -68,11 +67,10 @@ export function buildSocialLinksMessage() {
         "",
         "📢 <b>FOLLOW US EVERYWHERE</b>",
         "",
-        `📸 <b>Instagram:</b> <a href="${escapeHtml(instagram[2])}">${escapeHtml(instagram[1])}</a>`,
-        `💬 <b>Telegram:</b> <a href="${escapeHtml(telegram[2])}">${escapeHtml(telegram[1])}</a>`,
-        `🌐 <b>Website:</b> <a href="${escapeHtml(website[2])}">${escapeHtml(website[1])}</a>`,
-        `📘 <b>Facebook:</b> <a href="${escapeHtml(facebook[2])}">${escapeHtml(facebook[1])}</a>`,
-        `▶️ <b>YouTube:</b> <a href="${escapeHtml(youtube[2])}">${escapeHtml(youtube[1])}</a>`,
+        `📸 <b>Instagram:</b> ${escapeHtml(instagram[2])}`,
+        `🌐 <b>Website:</b> ${escapeHtml(website[2])}`,
+        `📘 <b>Facebook:</b> ${escapeHtml(facebook[2])}`,
+        `▶️ <b>YouTube:</b> ${escapeHtml(youtube[2])}`,
         "",
         "━━━━━━━━━━━━━━━━━━",
         "",
@@ -144,7 +142,8 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
             `💼 Role: ${escapeHtml(role)}\n` +
             `💰 Salary: ${escapeHtml(salary)}\n` +
             `📍 Location: ${escapeHtml(location)}\n\n` +
-            `🔗 <a href="${escapeHtml(jobUrl)}">VIEW JOB DETAILS</a>`,
+            `🌐 View Job Details: ${escapeHtml(jobUrl)}\n` +
+            `🔗 Apply Link: ${escapeHtml(validateHttpUrl(job.applyLink, "Job application link"))}`,
         ];
     });
     const heading = "🚀 FRESHER & EXPERIENCED JOB UPDATE OF TODAY";
@@ -163,7 +162,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
         "Follow for daily job openings, internships and career updates.\n\n" +
         "📤 Share this post with friends who are looking for jobs!"
     );
-    blocks.push(`<a href="${escapeHtml(adLink)}">EXPLORE NOW</a>`);
+    blocks.push(`EXPLORE NOW: ${escapeHtml(adLink)}`);
     return chunkMessage(heading, blocks);
 }
 
@@ -181,7 +180,6 @@ async function sendTelegramMessage(text) {
             chat_id: chatId,
             text,
             parse_mode: "HTML",
-            link_preview_options: { is_disabled: true },
         }),
         signal: AbortSignal.timeout(15_000),
     });

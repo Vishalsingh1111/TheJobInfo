@@ -116,6 +116,16 @@ export const buildMessage = (job) => {
         }
         lines.push("", `View Job Details: ${new URL(`/jobdetail/${encodeURIComponent(identifier)}`, `${siteUrl}/`).href}`);
     }
+    if (job.applyLink) {
+        try {
+            const applyUrl = new URL(job.applyLink);
+            if (["http:", "https:"].includes(applyUrl.protocol)) {
+                lines.push(`Apply Link: ${applyUrl.href}`);
+            }
+        } catch {
+            console.error("[telegram] skipping invalid job application link");
+        }
+    }
     return lines.join("\n");
 };
 
@@ -139,7 +149,6 @@ export const postJobToTelegram = async (job) => {
             body: JSON.stringify({
                 chat_id: chatId,
                 text: buildMessage(job),
-                link_preview_options: { is_disabled: true },
             }),
             signal: AbortSignal.timeout(15000),
         });

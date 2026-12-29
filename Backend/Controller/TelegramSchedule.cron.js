@@ -123,9 +123,14 @@ function chunkMessage(heading, blocks) {
 
 export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSponsoredLinks()) {
     const siteUrl = validateHttpUrl(process.env.SITE_URL || "https://thejobinfo.in", "Site URL").replace(/\/+$/, "");
-    const eligibleJobs = jobs.slice(0, 10).flatMap((job) => {
+    const eligibleJobs = jobs.filter((job) => job.level !== "experienced").flatMap((job) => {
         const company = cleanLine(job.company);
         const role = cleanLine(getCleanRole(job.title));
+        const level = {
+            fresher: "Fresher",
+            internship: "Internship",
+            dual: "Fresher / Experienced",
+        }[job.level] || "";
         const salary = cleanLine(job.salary) || "Not disclosed";
         const location = cleanLine(job.location) || cleanLine(job.city) || "India";
         const identifier = cleanLine(job.slug || job._id);
@@ -140,6 +145,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
         return [
             `🏢 Company: ${escapeHtml(company)}\n` +
             `💼 Role: ${escapeHtml(role)}\n` +
+            (level ? `🎯 Type: ${escapeHtml(level)}\n` : "") +
             `💰 Salary: ${escapeHtml(salary)}\n` +
             `📍 Location: ${escapeHtml(location)}\n\n` +
             `🔗 Apply Link: ${escapeHtml(jobUrl)}`,
@@ -153,7 +159,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
     const adLink = validateHttpUrl(adLinks[adIndex], `Sponsored link ${adIndex + 1}`);
     const blocks = eligibleJobs.length
         ? [...eligibleJobs]
-        : ["No fresher or internship jobs with a valid application link were found today."];
+        : ["No jobs or internships with a valid application link were found today."];
     blocks.unshift("💡 Looking for something interesting?");
     blocks.push(
         "📢 Don't miss more opportunities!\n\n" +
@@ -161,7 +167,7 @@ export function buildDailyJobsMessages(jobs, now = new Date(), adLinks = getSpon
         "📤 Share this post with friends who are looking for jobs!"
     );
     blocks.push(`EXPLORE NOW: ${escapeHtml(adLink)}`);
-    const heading = "🚀 FRESHER & INTERNSHIP JOB UPDATE OF TODAY";
+    const heading = "🚀 JOB & INTERNSHIP UPDATES OF TODAY";
     return chunkMessage(heading, blocks);
 }
 
@@ -196,13 +202,12 @@ async function postDailySocialLinks() {
 async function postDailyJobs(now = new Date()) {
     const { start, end } = getIndiaDayRange(now);
     const jobs = await Job.find({
-        level: { $in: ["fresher", "internship"] },
+        level: { $in: ["fresher", "internship", "dual"] },
         postedAt: { $gte: start, $lt: end },
         $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
-        .select("company title slug applyLink salary location city postedAt")
+        .select("company title slug applyLink salary location city level postedAt")
         .sort({ postedAt: -1 })
-        .limit(10)
         .lean();
     const messages = buildDailyJobsMessages(jobs, now);
     for (const message of messages) {

@@ -34,6 +34,7 @@ test("evening post shows TheJobInfo detail and apply links and labels sponsored 
             applyLink: "https://jobs.example.com/apply/123",
             salary: "₹8–10 LPA",
             location: "Nashik, India",
+            level: "dual",
         },
         {
             company: "No Link Inc",
@@ -48,6 +49,7 @@ test("evening post shows TheJobInfo detail and apply links and labels sponsored 
     assert.equal(messages.length, 1);
     assert.match(messages[0], /Company: Example &amp; Corp/);
     assert.match(messages[0], /Role: Software Engineer\n/);
+    assert.match(messages[0], /Type: Fresher \/ Experienced/);
     assert.match(messages[0], /Salary: ₹8–10 LPA/);
     assert.match(messages[0], /Location: Nashik, India/);
     assert.match(messages[0], /Apply Link: https:\/\/thejobinfo\.in\/jobdetail\/software-engineer-example/);
@@ -94,24 +96,29 @@ test("long daily roundup splits at entry boundaries within Telegram's message li
 
 test("evening post includes sponsored links even when there are no eligible jobs", () => {
     const [message] = buildDailyJobsMessages([], new Date("2026-12-27T12:00:00.000Z"));
-    assert.match(message, /No fresher or internship jobs/);
+    assert.match(message, /No jobs or internships/);
     assert.equal((message.match(/EXPLORE NOW:/g) || []).length, 1);
     assert.match(message.trim(), /EXPLORE NOW: https:\/\//);
 });
 
-test("daily job builder never includes more than 10 jobs", () => {
+test("daily post includes fresher, internship, and dual jobs, but excludes experienced-only jobs", () => {
     const jobs = Array.from({ length: 12 }, (_, index) => ({
         company: `Company ${index}`,
-        title: "Fresher / Intern",
+        title: "Software role",
         slug: `job-${index}`,
         applyLink: `https://jobs.example.com/apply/${index}`,
+        level: ["fresher", "experienced", "internship", "dual"][index % 4],
     }));
 
-    const [message] = buildDailyJobsMessages(jobs, new Date("2026-12-27T12:00:00.000Z"), [
+    const messages = buildDailyJobsMessages(jobs, new Date("2026-12-27T12:00:00.000Z"), [
         "https://ads.example.com/one",
         "https://ads.example.com/two",
     ]);
+    const post = messages.join("\n");
 
-    assert.equal((message.match(/🏢 Company:/g) || []).length, 10);
-    assert.doesNotMatch(message, /Company 10|Company 11/);
+    assert.equal((post.match(/🏢 Company:/g) || []).length, 9);
+    assert.match(post, /Type: Fresher/);
+    assert.match(post, /Type: Internship/);
+    assert.match(post, /Type: Fresher \/ Experienced/);
+    assert.doesNotMatch(post, /Company (?:1|5|9)\n/);
 });

@@ -10,6 +10,7 @@ import { baseUrl } from '../../Baseurl';
 import { siteConfig } from '../../siteConfig';
 import { useSeo } from '../../hooks/useSeo';
 import AdsterraAd from '../AdsterraAd';
+import AdsterraNativeAd from '../AdsterraNativeAd';
 import { isJobRecent } from '../Common/jobDateHelpers';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
@@ -1154,6 +1155,7 @@ const JobDetail = () => {
                                     ))}
 
                                     {!expired && !hiddenSections.has('applyLinks') && <AdsterraAd />}
+                                    {!expired && !hiddenSections.has('applyLinks') && <AdsterraNativeAd />}
 
                                     {/* Apply Links */}
                                     {!hiddenSections.has('applyLinks') && <div id="toc-links" className="scroll-mt-8">

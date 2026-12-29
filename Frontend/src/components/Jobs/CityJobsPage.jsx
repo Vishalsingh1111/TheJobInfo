@@ -8,6 +8,7 @@ import Jobcard from "./Jobscard";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import AdSlot from "../AdSlot";
 import AdsterraAd from "../AdsterraAd";
+import AdsterraNativeAd from "../AdsterraNativeAd";
 import { LearningResourcesHub } from "../../Learn/LearnConnections";
 import { baseUrl } from "../../Baseurl";
 import { siteConfig } from "../../siteConfig";
@@ -79,6 +80,7 @@ export default function CityJobsPage({ fresherOnly = false }) {
                         <section className="min-w-0 lg:col-span-9" aria-label={`Job listings in ${city}`}>
                             {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
                             {loading ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3].map((placeholder) => <div key={placeholder} className="h-[390px] rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:border-gray-800 dark:bg-gray-900" />)}</div> : jobs.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{jobs.map((job, index) => <Jobcard key={job._id} item={job} index={index} onClick={() => navigate(`/jobdetail/${job.slug || job._id}`)} />)}</div> : !error ? <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-slate-900 dark:text-white">No current listings in {city}</h2><p className="mt-2 text-sm text-slate-600 dark:text-gray-300">Check all current openings or explore another city.</p><Link className="mt-5 inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800" to="/Job-Portal">Browse all jobs</Link></div> : null}
+                            <AdsterraNativeAd />
                             {total > jobs.length && <Link className="mt-6 inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-blue-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:text-blue-300" to="/Job-Portal">View all matching listings</Link>}
                         </section>
 

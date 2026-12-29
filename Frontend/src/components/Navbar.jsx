@@ -7,6 +7,7 @@ import axios from 'axios';
 import { baseUrl } from '../Baseurl';
 import { learnApiBaseUrl } from '../Learn/learnApi';
 import { useUserData } from '../Context/UserDataContext';
+import { getGoogleSignInReturnTo, startGoogleSignIn } from '../utils/googleSignIn';
 
 const GLOBAL_SEARCH_PAGES = [
     { title: 'All jobs', detail: 'Browse current job listings', type: 'Jobs', href: '/Job-Portal', keywords: 'jobs openings careers' },
@@ -35,7 +36,8 @@ const searchScore = (query, title, detail = '') => {
 };
 
 const Navbar = () => {
-    const { pathname } = useLocation();
+    const location = useLocation();
+    const { pathname } = location;
     const navigate = useNavigate();
     const { user, googleSignInRequired, activity, addAlert } = useUserData();
     const [globalSearch, setGlobalSearch] = useState('');
@@ -559,7 +561,19 @@ const Navbar = () => {
                                 {activity.savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{activity.savedJobs.length}</span>}
                             </Link>
 
-                            {googleSignInRequired && (
+                            {!googleSignInRequired && !user && (
+                                <button
+                                    type="button"
+                                    onClick={() => startGoogleSignIn(getGoogleSignInReturnTo(location))}
+                                    className="flex h-9 items-center justify-center rounded-[12px] bg-emerald-700 px-3 text-sm font-bold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:h-10 sm:px-4"
+                                    aria-label="Sign in with Google"
+                                    title="Sign in with Google"
+                                >
+                                    Log in
+                                </button>
+                            )}
+
+                            {(googleSignInRequired || user) && (
                                 <Link
                                     to="/profile"
                                     className={`box-border flex h-10 w-10 min-h-10 min-w-10 flex-none aspect-square items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 dark:bg-gray-800 dark:text-emerald-200 sm:h-11 sm:w-11 sm:min-h-11 sm:min-w-11 ${supporterActive ? "supporter-gradient-border supporter-gradient-border--navbar" : "border border-emerald-200 p-0 dark:border-gray-700"}`}

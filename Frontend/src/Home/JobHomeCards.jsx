@@ -16,6 +16,7 @@ import { LearningResourcesHub } from '../Learn/LearnConnections';
 import { useUserData } from '../Context/UserDataContext';
 import toast from 'react-hot-toast';
 import AdsterraAd from '../components/AdsterraAd';
+import AdsterraNativeAd from '../components/AdsterraNativeAd';
 const HOME_JOBS_PAGE_SIZE = 9;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -681,6 +682,7 @@ const JobsHeroSection = () => {
                                 </div>
                             )}
                         </div>
+                        <AdsterraNativeAd />
                         {!loading && filtered.length > 0 && (
                             <div className="mb-6 flex justify-center">
                                 <button

@@ -8,6 +8,7 @@ import { useSeo } from "../hooks/useSeo";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import AdsterraAd from "../components/AdsterraAd";
+import AdsterraNativeAd from "../components/AdsterraNativeAd";
 import SocialFollowCard from "../components/Common/SocialFollowCard";
 import { LearnJobsSection } from "./LearnConnections";
 import { learnApiBaseUrl } from "./learnApi";
@@ -299,6 +300,7 @@ function CheatSheetHomePage({ home, loading, error }) {
                 {!filteredLanguages.length && <EmptyState>No matching language found.</EmptyState>}
             </div>
         </section>
+        <AdsterraNativeAd />
         <section className="learn-section">
             <div className="learn-section-heading"><div>            <h2>Latest cheat sheets</h2><p>Added this week</p></div><Link to="/cheatsheet">View all</Link></div>
             {latest.length ? <div className="learn-resource-grid">{latest.map((sheet) => <CheatSheetCard key={sheet.slug} sheet={sheet} />)}</div> : <EmptyState>No cheat sheets have been published yet.</EmptyState>}
@@ -336,6 +338,7 @@ function HomePage({ home, loading, error }) {
                 <b>{home?.totals?.roadmaps || 0} published paths <ArrowRight size={15} /></b>
             </Link>
         </section>
+        <AdsterraNativeAd />
         <LearnJobsSection jobs={home?.jobs} relatedJobCount={home?.relatedJobCount} relatedLabel="your learning interests" variant="library" title="Skills meet opportunity" description="Explore current roles while you build your next set of skills." />
     </main>;
 }
@@ -365,6 +368,7 @@ function CheatSheetLibraryPage({ home, loading, error }) {
                 {!languages.length && <EmptyState>No cheat-sheet languages have been published yet.</EmptyState>}
             </div>
         </section>
+        <AdsterraNativeAd />
         <LearnJobsSection jobs={home?.jobs} relatedJobCount={home?.relatedJobCount} variant="library" />
     </main>;
 }
@@ -468,6 +472,7 @@ function CheatSheetTopicPage({ topic, data, home, loading, error }) {
                     {pagedSheets.length > 8 && <div className="learn-resource-grid">{pagedSheets.slice(8).map((sheet) => <CheatSheetCard key={sheet.slug} sheet={sheet} />)}</div>}
                 </>
                 : <EmptyState>No cheat sheets are published for {label} yet.</EmptyState>}
+            <AdsterraNativeAd />
             {pageCount > 1 && <nav className="learn-topic-pagination" aria-label="Cheat sheet pages">
                 <button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage((page) => page - 1)}>Previous</button>
                 {pageItems.map((page) => <button key={page} type="button" className={currentPage === page ? "is-active" : ""} aria-current={currentPage === page ? "page" : undefined} onClick={() => setCurrentPage(page)}>{page}</button>)}
@@ -554,6 +559,7 @@ function RoadmapsPage({ home, loading, error }) {
                 ? <div className="learn-roadmap-grid">{roadmaps.map((roadmap) => <RoadmapCard key={roadmap.slug} roadmap={roadmap} />)}</div>
                 : <EmptyState>No roadmaps are published for this topic yet.</EmptyState>}
         </section>
+        <AdsterraNativeAd />
         <section className="learn-section"><div className="learn-section-heading"><div><h2>How roadmaps work</h2></div></div><div className="learn-how-grid">{[["1", "Pick a roadmap", "Choose a language, role or career goal."], ["2", "Follow each phase", "Tick topics as you finish them. Progress stays on your device."], ["3", "Revise with cheat sheets", "Every topic can link to a sheet you can read or download."]].map(([number, title, copy]) => <article key={number}><b>{number}</b><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
         <LearnJobsSection jobs={home?.jobs} relatedJobCount={home?.relatedJobCount} relatedLabel="your roadmap skills" variant="roadmap-library" title="Find roles for the skills you are building" />
     </main>;
@@ -590,6 +596,7 @@ function TopicPage({ topic, data, loading, error }) {
                 {cheatSheets.length ? <div className="learn-resource-grid">{cheatSheets.map((sheet) => <CheatSheetCard sheet={sheet} key={sheet.slug} />)}</div> : <EmptyState>No cheat sheets are available for this topic yet.</EmptyState>}
             </section>
         </div>
+        <AdsterraNativeAd />
         <LearnJobsSection
             jobs={data?.jobs}
             relatedJobCount={data?.relatedJobCount}
@@ -816,6 +823,7 @@ function CheatSheetPage({ slug, home }) {
                 <section className="learn-sidebar-card"><h2>More {sheet.languageName || topicLabel(topic)} topics</h2>{siblings.slice(0, 6).map((item) => <Link className="learn-related-link" key={item.slug} to={`/cheatsheet/${topic}/${item.slug}`}>{item.title}<span>{item.pageCount || item.assets?.length || 0} pages</span></Link>)}</section>
             </aside>
         </div>
+        <AdsterraNativeAd />
         <section className="learn-sheet-details">
             <span className="learn-kicker">INSIDE THIS CHEAT SHEET</span>
             <h2>What is on this sheet?</h2>
@@ -943,6 +951,7 @@ function RoadmapPage({ slug }) {
             })}
             <div className="learn-roadmap-finish"><strong><Trophy size={21} /></strong><span>Job ready</span></div>
         </div>
+        <AdsterraNativeAd />
         <LearnJobsSection jobs={roadmap.jobs} relatedJobCount={roadmap.relatedJobCount} relatedLabel={topicLabel(roadmap.topic)} variant="roadmap" title="Turn this roadmap into your next opportunity" description="Roles are selected from the skills and milestones in this learning path." />
     </main>;
 }

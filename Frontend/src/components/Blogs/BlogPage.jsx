@@ -9,6 +9,7 @@ import Breadcrumb from '../Common/Breadcrumb';
 import SocialFollowCard from '../Common/SocialFollowCard';
 import AdSlot from '../AdSlot';
 import AdsterraAd from '../AdsterraAd';
+import AdsterraNativeAd from '../AdsterraNativeAd';
 import { baseUrl } from '../../Baseurl';
 
 const CATEGORIES = ['All', 'Interview Tips', 'HR Round', 'DSA', 'System Design', 'Resume Tips', 'Aptitude'];
@@ -163,6 +164,7 @@ export default function BlogPage() {
                                 </>
                             ) : null}
 
+                            <AdsterraNativeAd />
                             {total > LIMIT && !loading && !error && <nav className="flex justify-center gap-2 pt-2" aria-label="Guide pages">
                                 {Array.from({ length: Math.min(Math.ceil(total / LIMIT), 3) }, (_, index) => index + 1).map(number => <button key={number} type="button" onClick={() => goToPage(number)} aria-current={page === number ? 'page' : undefined} className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-bold ${page === number ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 bg-white text-slate-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200'}`}>{number}</button>)}
                                 {Math.ceil(total / LIMIT) > 3 && <span className="px-2 py-2 text-sm text-slate-500">…</span>}

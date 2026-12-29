@@ -12,6 +12,7 @@ import Navbar from "../Navbar";
 import Footer from "../Footer";
 import AdSlot from "../AdSlot";
 import AdsterraAd from "../AdsterraAd";
+import AdsterraNativeAd from "../AdsterraNativeAd";
 import SocialFollowCard from "../Common/SocialFollowCard";
 import JobPrepFaq from "./JobPrepFaq";
 import { siteConfig } from "../../siteConfig";
@@ -312,6 +313,7 @@ export default function WireframeJobsPage() {
                                         ))}
                                     </div>
                                     {!isFiltered && visible.length > 0 && <AdSlot name="jobList" />}
+                                    <AdsterraNativeAd />
                                     <div className="flex justify-center pb-4">
                                         {hasMore && (
                                             <button onClick={() => setVisibleCount((value) => value + PAGE_SIZE)} className="job-load-more-button">

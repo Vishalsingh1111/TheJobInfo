@@ -12,6 +12,7 @@ import { siteConfig } from '../../siteConfig';
 import { useSeo } from '../../hooks/useSeo';
 import AdSlot from '../AdSlot';
 import AdsterraAd from '../AdsterraAd';
+import AdsterraNativeAd from '../AdsterraNativeAd';
 import ReadingProgressBar from '../Common/ReadingProgressBar';
 import SocialFollowCard from '../Common/SocialFollowCard';
 
@@ -733,6 +734,7 @@ const BlogDetail = () => {
                             </article>
 
                             {/* Related Blogs */}
+                            <AdsterraNativeAd />
                             {otherBlogs.length > 0 && (
                                 <RelatedBlogsGrid blogs={otherBlogs} onGo={goSlug} />
                             )}

@@ -7,29 +7,16 @@ import { baseUrl } from "../Baseurl";
 import { UserDataProvider } from "../Context/UserDataContext";
 import SupportPaymentProvider from "./SupportPaymentProvider";
 import { getSupportPopupCloseEnabled } from "../utils/supportPopupSettings";
-
-function getReturnTo(location) {
-    const search = new URLSearchParams(location.search);
-    search.delete("authError");
-    search.delete("signedOut");
-    const query = search.toString();
-    return `${location.pathname}${query ? `?${query}` : ""}${location.hash}`;
-}
-
-function startGoogleSignIn(returnTo) {
-    const backendUrl = new URL(`${baseUrl.replace(/\/+$/, "")}/`);
-    const loginUrl = new URL("auth/google", backendUrl);
-    loginUrl.searchParams.set("returnTo", returnTo);
-    window.location.assign(loginUrl.toString());
-}
+import { getGoogleSignInReturnTo, startGoogleSignIn } from "../utils/googleSignIn";
 
 export default function GoogleAuthGate({ children }) {
     const location = useLocation();
     const [status, setStatus] = useState("checking");
     const [user, setUser] = useState(null);
+    const [googleSignInRequired, setGoogleSignInRequired] = useState(true);
     const [supportEnabled, setSupportEnabled] = useState(false);
     const [supportPopupCloseEnabled, setSupportPopupCloseEnabled] = useState(true);
-    const returnTo = getReturnTo(location);
+    const returnTo = getGoogleSignInReturnTo(location);
     const hasAuthError = new URLSearchParams(location.search).has("authError");
     const hasSignedOut = new URLSearchParams(location.search).has("signedOut");
 
@@ -40,10 +27,11 @@ export default function GoogleAuthGate({ children }) {
         axios.get(`${baseUrl}/auth/me`, { withCredentials: true })
             .then(({ data }) => {
                 if (isMounted) {
+                    setGoogleSignInRequired(data.googleSignInRequired !== false);
                     if (data.googleSignInRequired === false) {
-                        setUser(null);
+                        setUser(data.user || null);
                         setSupportEnabled(false);
-                        setStatus("optional");
+                        setStatus(data.user ? "authenticated" : "optional");
                         return;
                     }
                     setUser(data.user);
@@ -77,7 +65,7 @@ export default function GoogleAuthGate({ children }) {
 
     if (status === "authenticated") {
         return (
-            <UserDataProvider user={user} googleSignInRequired>
+            <UserDataProvider user={user} googleSignInRequired={googleSignInRequired}>
                 <SupportPaymentProvider
                     supportEnabled={supportEnabled}
                     supportPopupCloseEnabled={supportPopupCloseEnabled}

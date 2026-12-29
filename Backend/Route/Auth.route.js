@@ -174,14 +174,15 @@ router.post("/logout", (req, res) => {
 });
 
 router.get("/me", async (req, res) => {
-    if (!isGoogleSignInRequired()) {
-        return res.json({
-            googleSignInRequired: false,
-            supportEnabled: false,
-            supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
-            user: null,
-        });
-    }
+    const googleSignInRequired = isGoogleSignInRequired();
+    const sendOptionalSignedOut = () => res.json({
+        googleSignInRequired: false,
+        supportEnabled: false,
+        supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
+        user: null,
+    });
+    const token = req.cookies?.[sessionCookieName];
+    if (!token && !googleSignInRequired) return sendOptionalSignedOut();
 
     let config;
     try {
@@ -190,13 +191,13 @@ router.get("/me", async (req, res) => {
         return res.status(503).json({ error: "User authentication is not configured" });
     }
 
-    const token = req.cookies?.[sessionCookieName];
     if (!token) return res.status(401).json({ error: "Authentication required" });
     let claims;
     try {
         claims = verifyGoogleSessionToken(token, config.jwtSecret);
     } catch {
         clearAuthCookie(res, sessionCookieName, getSessionCookieOptions());
+        if (!googleSignInRequired) return sendOptionalSignedOut();
         return res.status(401).json({ error: "Invalid or expired authentication session" });
     }
     try {
@@ -206,10 +207,12 @@ router.get("/me", async (req, res) => {
         );
         if (!user) {
             clearAuthCookie(res, sessionCookieName, getSessionCookieOptions());
+            if (!googleSignInRequired) return sendOptionalSignedOut();
             return res.status(401).json({ error: "User account not found" });
         }
         if (!user.isActive) {
             clearAuthCookie(res, sessionCookieName, getSessionCookieOptions());
+            if (!googleSignInRequired) return sendOptionalSignedOut();
             return res.status(403).json({ error: "User account is deactivated" });
         }
         if (typeof user.name !== "string" || !user.name.trim()) {
@@ -228,8 +231,8 @@ router.get("/me", async (req, res) => {
             res.cookie(sessionCookieName, upgradedToken, getSessionCookieOptions());
         }
         return res.json({
-            googleSignInRequired: true,
-            supportEnabled: process.env.SUPPORT_ENABLED === "true",
+            googleSignInRequired,
+            supportEnabled: googleSignInRequired && process.env.SUPPORT_ENABLED === "true",
             supportPopupCloseEnabled: process.env.SUPPORT_POPUP_CLOSE_ENABLED?.trim().toLowerCase() !== "false",
             user: {
                 id: String(user._id),

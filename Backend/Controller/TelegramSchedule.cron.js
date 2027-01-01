@@ -224,6 +224,5 @@ function schedulePost(schedule, label, post) {
 
 export function startTelegramScheduleCron() {
     schedulePost("30 6 * * *", "morning social-links post", postDailySocialLinks);
-    schedulePost("30 18 * * *", "evening jobs post", postDailyJobs);
-    console.log("[telegram] daily posts scheduled for 06:30 and 18:30 Asia/Kolkata");
+    console.log("[telegram] daily social-links post scheduled for 06:30 Asia/Kolkata");
 }

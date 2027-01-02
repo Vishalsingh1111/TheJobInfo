@@ -1217,15 +1217,17 @@ const JobDetail = () => {
                                                         <p className="mt-2 text-base font-bold text-gray-900 dark:text-white">
                                                             Apply – {item.company} {item.jobType || 'Off Campus'}
                                                         </p>
-                                                        <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">The first Apply Now click in each five-hour period opens an ad in a new tab. Click Apply Now again to continue to the employer’s application.</p>
                                                     </div>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => void handleApplyNow()}
-                                                        disabled={openingApplyLink}
-                                                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
-                                                        {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
-                                                    </button>
+                                                    <div className="flex shrink-0 flex-col items-center gap-2 sm:items-end">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => void handleApplyNow()}
+                                                            disabled={openingApplyLink}
+                                                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
+                                                            {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
+                                                        </button>
+                                                        <p className="max-w-xs text-center text-xs leading-relaxed text-gray-600 dark:text-gray-400 sm:text-right">First click opens an ad in a new tab. Click Apply Now again to continue to the application.</p>
+                                                    </div>
                                                 </div>
                                             )}
                                             <div className="grid gap-3 sm:grid-cols-2">

@@ -485,7 +485,7 @@ const JobDetail = () => {
     const openApplyAd = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
-            toast.error("The ad popup was blocked. Continuing to the application.");
+            toast.error("The ad popup was blocked. Opening the ad in this tab.");
             return false;
         }
         adWindow.opener = null;
@@ -498,21 +498,27 @@ const JobDetail = () => {
                 toast.error("The application link is unavailable.");
                 return;
             }
+            const adPopupOpened = openApplyAd();
             const applyWindow = window.open(item.applyLink, "_blank");
             if (!applyWindow) {
-                window.location.assign(item.applyLink);
+                if (adPopupOpened) {
+                    window.location.assign(item.applyLink);
+                    window.focus();
+                } else {
+                    window.location.assign(siteConfig.ads.applyAdLink);
+                }
                 return;
             }
             applyWindow.opener = null;
-            openApplyAd();
+            if (!adPopupOpened) window.location.assign(siteConfig.ads.applyAdLink);
             applyWindow.focus();
             return;
         }
 
+        const adPopupOpened = openApplyAd();
         const applyWindow = window.open("about:blank", "_blank");
         if (applyWindow) {
             applyWindow.opener = null;
-            openApplyAd();
             applyWindow.focus();
         }
         setOpeningApplyLink(true);
@@ -522,16 +528,27 @@ const JobDetail = () => {
                 if (applyWindow) {
                     applyWindow.location.href = applyLink;
                     applyWindow.focus();
+                    if (!adPopupOpened) {
+                        window.location.assign(siteConfig.ads.applyAdLink);
+                        applyWindow.focus();
+                    }
                 } else {
-                    window.location.assign(applyLink);
+                    if (adPopupOpened) {
+                        window.location.assign(applyLink);
+                        window.focus();
+                    } else {
+                        window.location.assign(siteConfig.ads.applyAdLink);
+                    }
                 }
             } else {
                 applyWindow?.close();
+                if (!adPopupOpened) window.location.assign(siteConfig.ads.applyAdLink);
             }
         } catch (error) {
             applyWindow?.close();
             console.error("Could not retrieve the application link:", error);
             toast.error(error.response?.data?.error || "Could not open this application link. Please try again.");
+            if (!adPopupOpened) window.location.assign(siteConfig.ads.applyAdLink);
         } finally {
             setOpeningApplyLink(false);
         }

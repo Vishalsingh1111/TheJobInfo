@@ -502,21 +502,31 @@ const JobDetail = () => {
             }
             const applyWindow = window.open(item.applyLink, "_blank");
             if (!applyWindow) {
+                window.focus();
                 window.location.assign(item.applyLink);
                 return;
             }
             applyWindow.opener = null;
+            applyWindow.focus();
             return;
         }
 
         const applyWindow = window.open("about:blank", "_blank");
-        if (applyWindow) applyWindow.opener = null;
+        if (applyWindow) {
+            applyWindow.opener = null;
+            applyWindow.focus();
+        }
         setOpeningApplyLink(true);
         try {
             const applyLink = await requestApplyLink(getJobIdentifier(item));
             if (applyLink) {
-                if (applyWindow) applyWindow.location.href = applyLink;
-                else window.location.assign(applyLink);
+                if (applyWindow) {
+                    applyWindow.location.href = applyLink;
+                    applyWindow.focus();
+                } else {
+                    window.focus();
+                    window.location.assign(applyLink);
+                }
             } else {
                 applyWindow?.close();
             }

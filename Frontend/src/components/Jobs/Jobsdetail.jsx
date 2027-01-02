@@ -485,7 +485,7 @@ const JobDetail = () => {
     const openApplyAd = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
-            toast.error("The ad popup was blocked. Opening the ad in this tab.");
+            toast.error("The ad popup was blocked. Continuing to the application.");
             return false;
         }
         adWindow.opener = null;
@@ -504,18 +504,15 @@ const JobDetail = () => {
                 return;
             }
             applyWindow.opener = null;
-            if (!openApplyAd()) {
-                applyWindow.focus();
-                window.location.assign(siteConfig.ads.applyAdLink);
-            }
+            openApplyAd();
             applyWindow.focus();
             return;
         }
 
         const applyWindow = window.open("about:blank", "_blank");
-        const adPopupOpened = applyWindow ? openApplyAd() : false;
         if (applyWindow) {
             applyWindow.opener = null;
+            openApplyAd();
             applyWindow.focus();
         }
         setOpeningApplyLink(true);
@@ -525,10 +522,6 @@ const JobDetail = () => {
                 if (applyWindow) {
                     applyWindow.location.href = applyLink;
                     applyWindow.focus();
-                    if (!adPopupOpened) {
-                        window.location.assign(siteConfig.ads.applyAdLink);
-                        applyWindow.focus();
-                    }
                 } else {
                     window.location.assign(applyLink);
                 }

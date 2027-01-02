@@ -16,6 +16,7 @@ import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
 import { useUserData } from '../../Context/UserDataContext';
 import { useSupportPayments } from '../../Context/useSupportPayments';
+import { APPLY_AD_LAST_OPENED_KEY, shouldOpenApplyAd } from '../../utils/applyAdGate';
 import toast from 'react-hot-toast';
 
 import {
@@ -482,7 +483,55 @@ const JobDetail = () => {
     const [openingApplyLink, setOpeningApplyLink] = useState(false);
     const savedJob = activity.savedJobs.some((job) => (job._id || job.slug) === (item?._id || item?.slug));
 
+    const openApplyAdIfDue = () => {
+        let lastOpenedAt;
+        try {
+            lastOpenedAt = window.localStorage.getItem(APPLY_AD_LAST_OPENED_KEY);
+        } catch (error) {
+            console.error("Could not read the apply-ad browser state:", error);
+            toast.error("Could not open this application. Please check your browser storage settings.");
+            return true;
+        }
+
+        if (!shouldOpenApplyAd(lastOpenedAt)) return false;
+
+        const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
+        if (!adWindow) {
+            toast.error("Allow pop-ups to open the application ad.");
+            return true;
+        }
+        adWindow.opener = null;
+
+        try {
+            window.localStorage.setItem(APPLY_AD_LAST_OPENED_KEY, String(Date.now()));
+        } catch (error) {
+            adWindow.close();
+            console.error("Could not save the apply-ad browser state:", error);
+            toast.error("Could not continue. Please check your browser storage settings.");
+            return true;
+        }
+
+        toast.success("Ad opened in a new tab. Click Apply Now again to continue to the application.");
+        return true;
+    };
+
     const handleApplyNow = async () => {
+        if (openApplyAdIfDue()) return;
+
+        if (!supportEnabled) {
+            if (!item?.applyLink) {
+                toast.error("The application link is unavailable.");
+                return;
+            }
+            const applyWindow = window.open(item.applyLink, "_blank");
+            if (!applyWindow) {
+                toast.error("Allow pop-ups to open the application link.");
+                return;
+            }
+            applyWindow.opener = null;
+            return;
+        }
+
         const applyWindow = window.open("about:blank", "_blank");
         if (!applyWindow) {
             toast.error("Allow pop-ups to open the application link.");
@@ -1168,22 +1217,15 @@ const JobDetail = () => {
                                                         <p className="mt-2 text-base font-bold text-gray-900 dark:text-white">
                                                             Apply – {item.company} {item.jobType || 'Off Campus'}
                                                         </p>
-                                                        <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">Review the employer’s current requirements and submit your application on their website.</p>
+                                                        <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">The first Apply Now click in each five-hour period opens an ad in a new tab. Click Apply Now again to continue to the employer’s application.</p>
                                                     </div>
-                                                    {supportEnabled ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => void handleApplyNow()}
-                                                            disabled={openingApplyLink}
-                                                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
-                                                            {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
-                                                        </button>
-                                                    ) : (
-                                                        <a href={item.applyLink} target="_blank" rel="noopener noreferrer nofollow"
-                                                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
-                                                            Apply Now <ArrowRight className="h-4 w-4" />
-                                                        </a>
-                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void handleApplyNow()}
+                                                        disabled={openingApplyLink}
+                                                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
+                                                        {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
+                                                    </button>
                                                 </div>
                                             )}
                                             <div className="grid gap-3 sm:grid-cols-2">

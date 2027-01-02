@@ -39,7 +39,7 @@ const Navbar = () => {
     const location = useLocation();
     const { pathname } = location;
     const navigate = useNavigate();
-    const { user, googleSignInRequired, activity, addAlert } = useUserData();
+    const { user, activity, addAlert } = useUserData();
     const [globalSearch, setGlobalSearch] = useState('');
     const [searchSuggestions, setSearchSuggestions] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
@@ -561,7 +561,7 @@ const Navbar = () => {
                                 {activity.savedJobs.length > 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-emerald-700 text-[9px] font-extrabold text-white">{activity.savedJobs.length}</span>}
                             </Link>
 
-                            {!googleSignInRequired && !user && (
+                            {!user && (
                                 <button
                                     type="button"
                                     onClick={() => startGoogleSignIn(getGoogleSignInReturnTo(location))}
@@ -573,7 +573,7 @@ const Navbar = () => {
                                 </button>
                             )}
 
-                            {(googleSignInRequired || user) && (
+                            {user && (
                                 <Link
                                     to="/profile"
                                     className={`box-border flex h-10 w-10 min-h-10 min-w-10 flex-none aspect-square items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-sm font-bold text-emerald-800 dark:bg-gray-800 dark:text-emerald-200 sm:h-11 sm:w-11 sm:min-h-11 sm:min-w-11 ${supporterActive ? "supporter-gradient-border supporter-gradient-border--navbar" : "border border-emerald-200 p-0 dark:border-gray-700"}`}

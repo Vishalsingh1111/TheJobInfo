@@ -12,6 +12,7 @@ export const siteConfig = {
     policyUpdated: "2026-12-27",
     ads: {
         enabled: import.meta.env.VITE_ADS_ENABLED === "true",
+        applyAdLink: "https://uplcm.com/4/12575239",
         client: import.meta.env.VITE_ADSENSE_CLIENT || "ca-pub-5353195701572191",
         slots: {
             home: import.meta.env.VITE_ADSENSE_SLOT_HOME || "",

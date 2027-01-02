@@ -22,7 +22,6 @@ export default function GoogleAuthGate({ children }) {
 
     useEffect(() => {
         let isMounted = true;
-        let promptTimer;
 
         axios.get(`${baseUrl}/auth/me`, { withCredentials: true })
             .then(({ data }) => {
@@ -43,11 +42,7 @@ export default function GoogleAuthGate({ children }) {
             .catch((error) => {
                 if (!isMounted) return;
                 if (error.response?.status === 401) {
-                    setStatus("prompt-delay");
-                    promptTimer = window.setTimeout(() => {
-                        if (!isMounted) return;
-                        setStatus(hasSignedOut ? "signed-out" : hasAuthError ? "error" : "login-required");
-                    }, 1000);
+                    setStatus(hasSignedOut ? "signed-out" : hasAuthError ? "error" : "login-required");
                     return;
                 }
                 if (error.response?.status === 403) {
@@ -59,7 +54,6 @@ export default function GoogleAuthGate({ children }) {
 
         return () => {
             isMounted = false;
-            window.clearTimeout(promptTimer);
         };
     }, [hasAuthError, hasSignedOut, returnTo]);
 
@@ -84,7 +78,7 @@ export default function GoogleAuthGate({ children }) {
         }
     };
 
-    const showLoginDialog = ["login-required", "signed-out", "error", "deactivated", "unavailable"].includes(status);
+    const showLoginDialog = status === "error";
 
     return (
         <>

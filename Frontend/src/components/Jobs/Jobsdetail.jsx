@@ -485,7 +485,7 @@ const JobDetail = () => {
     const openApplyAd = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
-            toast.error("The ad was blocked. Continuing to the application.");
+            toast.error("The ad popup was blocked. Opening the ad in this tab.");
             return false;
         }
         adWindow.opener = null;
@@ -493,8 +493,6 @@ const JobDetail = () => {
     };
 
     const handleApplyNow = async () => {
-        openApplyAd();
-
         if (!supportEnabled) {
             if (!item?.applyLink) {
                 toast.error("The application link is unavailable.");
@@ -506,11 +504,16 @@ const JobDetail = () => {
                 return;
             }
             applyWindow.opener = null;
+            if (!openApplyAd()) {
+                applyWindow.focus();
+                window.location.assign(siteConfig.ads.applyAdLink);
+            }
             applyWindow.focus();
             return;
         }
 
         const applyWindow = window.open("about:blank", "_blank");
+        const adPopupOpened = applyWindow ? openApplyAd() : false;
         if (applyWindow) {
             applyWindow.opener = null;
             applyWindow.focus();
@@ -522,6 +525,10 @@ const JobDetail = () => {
                 if (applyWindow) {
                     applyWindow.location.href = applyLink;
                     applyWindow.focus();
+                    if (!adPopupOpened) {
+                        window.location.assign(siteConfig.ads.applyAdLink);
+                        applyWindow.focus();
+                    }
                 } else {
                     window.location.assign(applyLink);
                 }

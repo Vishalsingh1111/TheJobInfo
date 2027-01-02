@@ -25,7 +25,7 @@ const sections = [
     {
         title: "Advertising and external websites",
         paragraphs: [
-            "The site loads Adsterra advertising code and opens a sponsored external link in a separate tab on the first Apply Now click in each five-hour period per browser. Advertising providers and their partners may use cookies or similar technologies and process device or connection information under their own privacy policies. You can manage cookies in your browser and review the choices offered by advertising providers.",
+            "The site loads Adsterra advertising code and may open a sponsored external link when you select Apply Now. Advertising providers and their partners may use cookies or similar technologies and process device or connection information under their own privacy policies. You can manage cookies in your browser and review the choices offered by advertising providers.",
             "Job application links lead to external websites. Those sites have their own privacy practices; review them before sharing personal information.",
         ],
     },

@@ -486,12 +486,15 @@ const JobDetail = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
             toast.error("The ad was blocked. Continuing to the application.");
-            return;
+            return false;
         }
         adWindow.opener = null;
+        return true;
     };
 
     const handleApplyNow = async () => {
+        openApplyAd();
+
         if (!supportEnabled) {
             if (!item?.applyLink) {
                 toast.error("The application link is unavailable.");
@@ -499,12 +502,10 @@ const JobDetail = () => {
             }
             const applyWindow = window.open(item.applyLink, "_blank");
             if (!applyWindow) {
-                window.focus();
                 window.location.assign(item.applyLink);
                 return;
             }
             applyWindow.opener = null;
-            openApplyAd();
             applyWindow.focus();
             return;
         }
@@ -512,7 +513,6 @@ const JobDetail = () => {
         const applyWindow = window.open("about:blank", "_blank");
         if (applyWindow) {
             applyWindow.opener = null;
-            openApplyAd();
             applyWindow.focus();
         }
         setOpeningApplyLink(true);
@@ -523,7 +523,6 @@ const JobDetail = () => {
                     applyWindow.location.href = applyLink;
                     applyWindow.focus();
                 } else {
-                    window.focus();
                     window.location.assign(applyLink);
                 }
             } else {

@@ -16,7 +16,6 @@ import ReadingProgressBar from '../Common/ReadingProgressBar';
 import { LearnJobsSection, LearningResourcesHub } from '../../Learn/LearnConnections';
 import { useUserData } from '../../Context/UserDataContext';
 import { useSupportPayments } from '../../Context/useSupportPayments';
-import { APPLY_AD_LAST_OPENED_KEY, shouldOpenApplyAd } from '../../utils/applyAdGate';
 import toast from 'react-hot-toast';
 
 import {
@@ -483,40 +482,18 @@ const JobDetail = () => {
     const [openingApplyLink, setOpeningApplyLink] = useState(false);
     const savedJob = activity.savedJobs.some((job) => (job._id || job.slug) === (item?._id || item?.slug));
 
-    const openApplyAdIfDue = () => {
-        let lastOpenedAt;
-        try {
-            lastOpenedAt = window.localStorage.getItem(APPLY_AD_LAST_OPENED_KEY);
-        } catch (error) {
-            console.error("Could not read the apply-ad browser state:", error);
-            toast.error("Could not open this application. Please check your browser storage settings.");
-            return true;
-        }
-
-        if (!shouldOpenApplyAd(lastOpenedAt)) return false;
-
+    const openApplyAd = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
             toast.error("Allow pop-ups to open the application ad.");
-            return true;
+            return false;
         }
         adWindow.opener = null;
-
-        try {
-            window.localStorage.setItem(APPLY_AD_LAST_OPENED_KEY, String(Date.now()));
-        } catch (error) {
-            adWindow.close();
-            console.error("Could not save the apply-ad browser state:", error);
-            toast.error("Could not continue. Please check your browser storage settings.");
-            return true;
-        }
-
-        toast.success("Ad opened in a new tab. Click Apply Now again to continue to the application.");
         return true;
     };
 
     const handleApplyNow = async () => {
-        if (openApplyAdIfDue()) return;
+        if (!openApplyAd()) return;
 
         if (!supportEnabled) {
             if (!item?.applyLink) {
@@ -1226,7 +1203,6 @@ const JobDetail = () => {
                                                             className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
                                                             {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
                                                         </button>
-                                                        <p className="max-w-xs text-center text-xs font-medium leading-relaxed text-emerald-700 dark:text-emerald-400 sm:text-right">NOTE: First click opens an ad in a new tab. Click Apply Now again to continue to the application.</p>
                                                     </div>
                                                 </div>
                                             )}

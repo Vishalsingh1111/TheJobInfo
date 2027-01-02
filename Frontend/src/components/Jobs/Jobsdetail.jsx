@@ -485,7 +485,7 @@ const JobDetail = () => {
     const openApplyAd = () => {
         const adWindow = window.open(siteConfig.ads.applyAdLink, "_blank");
         if (!adWindow) {
-            toast.error("Allow pop-ups to open the application ad.");
+            toast.error("The ad was blocked. Continuing to the application.");
             return false;
         }
         adWindow.opener = null;
@@ -493,7 +493,7 @@ const JobDetail = () => {
     };
 
     const handleApplyNow = async () => {
-        if (!openApplyAd()) return;
+        openApplyAd();
 
         if (!supportEnabled) {
             if (!item?.applyLink) {
@@ -502,7 +502,7 @@ const JobDetail = () => {
             }
             const applyWindow = window.open(item.applyLink, "_blank");
             if (!applyWindow) {
-                toast.error("Allow pop-ups to open the application link.");
+                window.location.assign(item.applyLink);
                 return;
             }
             applyWindow.opener = null;
@@ -510,18 +510,18 @@ const JobDetail = () => {
         }
 
         const applyWindow = window.open("about:blank", "_blank");
-        if (!applyWindow) {
-            toast.error("Allow pop-ups to open the application link.");
-            return;
-        }
-        applyWindow.opener = null;
+        if (applyWindow) applyWindow.opener = null;
         setOpeningApplyLink(true);
         try {
             const applyLink = await requestApplyLink(getJobIdentifier(item));
-            if (applyLink) applyWindow.location.href = applyLink;
-            else applyWindow.close();
+            if (applyLink) {
+                if (applyWindow) applyWindow.location.href = applyLink;
+                else window.location.assign(applyLink);
+            } else {
+                applyWindow?.close();
+            }
         } catch (error) {
-            applyWindow.close();
+            applyWindow?.close();
             console.error("Could not retrieve the application link:", error);
             toast.error(error.response?.data?.error || "Could not open this application link. Please try again.");
         } finally {

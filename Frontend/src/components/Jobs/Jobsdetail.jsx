@@ -1211,6 +1211,7 @@ const JobDetail = () => {
                                                             className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-gray-900">
                                                             {openingApplyLink ? "Opening…" : "Apply Now"} <ArrowRight className="h-4 w-4" />
                                                         </button>
+                                                        <p className="max-w-xs text-center text-xs font-medium leading-relaxed text-emerald-700 dark:text-emerald-400 sm:text-right">Note: If an ad opens after you tap Apply Now, come back to this page to continue to the application. If your browser blocks it, allow pop-ups for this site and try again.</p>
                                                     </div>
                                                 </div>
                                             )}
